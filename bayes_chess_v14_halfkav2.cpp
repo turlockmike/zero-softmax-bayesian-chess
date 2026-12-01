@@ -80,7 +80,7 @@ static constexpr int HKP_H1       = 1024; // 1,024 int16 accumulator -> 512 Pair
 static constexpr int HKP_PAIR     = HKP_H1 / 2; // 512 pairwise antisymmetric features
 static constexpr int N_BUCKETS    = 8;    // 8 material-count Exact Bayesian Cholesky Output Heads!
 static constexpr int GEOM_DIM     = 24;
-static constexpr int F_DIM        = HKP_PAIR + 6 + 3 + 7; // 528 exact Cholesky features per bucket (512 pairwise + 6 piece diffs + 3 flags + 7 OOD)
+static constexpr int F_DIM        = HKP_PAIR + 6 + 4 + 7; // 529 exact Cholesky features per bucket (512 pairwise + 6 piece diffs + 4 flags [cK,cQ,chk,tempo] + 7 OOD)
 static constexpr int ACC_STACK_SZ = 80;
 
 static uint64_t splitmix64(uint64_t& x) {
@@ -265,7 +265,7 @@ static void init_tables() {
 // V11.2 Weights: V10 Linear Anchor + Direct-SCReLU 256-Unit HalfKP + Exact 1070x1070 Bayesian Posterior
 // ---------------------------------------------------------------------------
 static constexpr int QA = 255;
-static constexpr int QW = 512;
+static constexpr int QW = 4096;
 static constexpr float Q_INV_SCALE = 4.0f / ((float)QA * (float)QA * (float)QW);
 static constexpr float QA_INV = 1.0f / (float)QA;
 
@@ -321,7 +321,7 @@ struct V11Weights {
     alignas(32) int16_t hkp_b1_q[HKP_H1];                // 1,024 int16
     alignas(32) int16_t hkp_wout_q[N_BUCKETS][HKP_PAIR]; // 8 buckets x 512 int16 pairwise output weights
     alignas(32) float   psqt_base[6][64][N_BUCKETS];     // O(1) incremental 8-bucket PSQT (1 AVX2 register!)
-    alignas(32) float   flag_w[N_BUCKETS][3];            // castling K/Q + in_check weights per bucket
+    alignas(32) float   flag_w[N_BUCKETS][4];            // castling K/Q + in_check + tempo weights per bucket
     alignas(32) float   bayes_w[N_BUCKETS][F_DIM];       // exact 528-dim Cholesky mean per bucket
     alignas(32) float   bayes_sig[N_BUCKETS][F_DIM][F_DIM]; // exact 528x528 Cholesky covariance per bucket
     alignas(32) float   psqt_dvar[6][64];                // O(1) incremental diagonal epistemic variance (H12!)
@@ -1002,7 +1002,8 @@ static inline float eval_v11_fast(const Board& b, int persp, const V11Weights& W
     float ck_diff = (float)(((b.castling >> (cshift + 0)) & 1) - ((b.castling >> (oshift + 0)) & 1));
     float cq_diff = (float)(((b.castling >> (cshift + 1)) & 1) - ((b.castling >> (oshift + 1)) & 1));
     float chk_diff = (b.in_check(opp) ? 1.0f : 0.0f) - (b.in_check(persp) ? 1.0f : 0.0f);
-    mu += ck_diff * W.flag_w[bk][0] + cq_diff * W.flag_w[bk][1] + chk_diff * W.flag_w[bk][2];
+    float tempo_diff = (b.side == opp) ? 1.0f : -1.0f;
+    mu += ck_diff * W.flag_w[bk][0] + cq_diff * W.flag_w[bk][1] + chk_diff * W.flag_w[bk][2] + tempo_diff * W.flag_w[bk][3];
 
     if (W.has_hkp) {
         b.ensure_acc();
@@ -1070,13 +1071,14 @@ static void eval_v11_full(const Board& b, int persp, const V11Weights& W, float&
     for (int p = 0; p < 6; ++p) {
         int cm = popcnt64(b.bb[persp][p]), ce = popcnt64(b.bb[opp][p]);
         phi[HKP_PAIR + p] = (float)(cm - ce);
-        phi[HKP_PAIR + 9 + p] = (float)(cm + ce) * 0.25f;
+        phi[HKP_PAIR + 10 + p] = (float)(cm + ce) * 0.25f;
     }
     int cshift = (persp == 0) ? 0 : 2, oshift = (persp == 0) ? 2 : 0;
     phi[HKP_PAIR + 6] = (float)(((b.castling >> (cshift + 0)) & 1) - ((b.castling >> (oshift + 0)) & 1));
     phi[HKP_PAIR + 7] = (float)(((b.castling >> (cshift + 1)) & 1) - ((b.castling >> (oshift + 1)) & 1));
     phi[HKP_PAIR + 8] = (b.in_check(opp) ? 1.0f : 0.0f) - (b.in_check(persp) ? 1.0f : 0.0f);
-    phi[HKP_PAIR + 15] = 1.0f;
+    phi[HKP_PAIR + 9] = (b.side == opp) ? 1.0f : -1.0f;
+    phi[HKP_PAIR + 16] = 1.0f;
 
     const float* bw = W.bayes_w[bk];
     float mu = 0.0f;
@@ -1807,6 +1809,7 @@ EXPORT void set_weights_v14(const float* hkp_w1, const float* hkp_b1, int has_hk
         GW.flag_w[bk][0] = GW.bayes_w[bk][HKP_PAIR + 6];
         GW.flag_w[bk][1] = GW.bayes_w[bk][HKP_PAIR + 7];
         GW.flag_w[bk][2] = GW.bayes_w[bk][HKP_PAIR + 8];
+        GW.flag_w[bk][3] = GW.bayes_w[bk][HKP_PAIR + 9];
     }
     if (dvar_psqt6x64) std::memcpy(GW.psqt_dvar, dvar_psqt6x64, sizeof(GW.psqt_dvar));
     else std::memset(GW.psqt_dvar, 0, sizeof(GW.psqt_dvar));

@@ -1,0 +1,14 @@
+{
+  "n_all_pos": 583505,
+  "n_quiet_pos": 407822,
+  "n_val_quiet": 102773,
+  "all_pos_chol_mse": 0.026475,
+  "quiet_only_chol_mse": 0.025565,
+  "h2h_quiet_vs_all": {
+    "wins": 16,
+    "draws": 4,
+    "losses": 20,
+    "score": 0.45,
+    "elo_diff": -34.9
+  }
+}
