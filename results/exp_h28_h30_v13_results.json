@@ -1,0 +1,136 @@
+{
+  "kept_flags": [
+    0,
+    0,
+    1,
+    0
+  ],
+  "ablation_40g": {
+    "H28_CorrHist": {
+      "wins": 11,
+      "draws": 15,
+      "losses": 14,
+      "games": 40,
+      "score": 0.4625,
+      "elo_diff": -26.1
+    },
+    "H29a_ContMalus": {
+      "wins": 14,
+      "draws": 12,
+      "losses": 14,
+      "games": 40,
+      "score": 0.5,
+      "elo_diff": -0.0
+    },
+    "H29b_ImprIIR": {
+      "wins": 24,
+      "draws": 5,
+      "losses": 11,
+      "games": 40,
+      "score": 0.6625,
+      "elo_diff": 117.2
+    },
+    "H30_Singular": {
+      "wins": 13,
+      "draws": 10,
+      "losses": 17,
+      "games": 40,
+      "score": 0.45,
+      "elo_diff": -34.9
+    },
+    "V13_Kept_Stack": {
+      "wins": 24,
+      "draws": 5,
+      "losses": 11,
+      "games": 40,
+      "score": 0.6625,
+      "elo_diff": 117.2
+    }
+  },
+  "sf_1t": {
+    "2400": {
+      "wins": 11,
+      "draws": 4,
+      "losses": 5,
+      "games": 20,
+      "score": 0.65,
+      "cap_draws": 1,
+      "ms_per_move": 180.7,
+      "nps": 5226138
+    },
+    "2500": {
+      "wins": 9,
+      "draws": 7,
+      "losses": 4,
+      "games": 20,
+      "score": 0.625,
+      "cap_draws": 0,
+      "ms_per_move": 186.9,
+      "nps": 5375512
+    },
+    "2600": {
+      "wins": 6,
+      "draws": 4,
+      "losses": 10,
+      "games": 20,
+      "score": 0.4,
+      "cap_draws": 0,
+      "ms_per_move": 191.4,
+      "nps": 5513022
+    },
+    "2700": {
+      "wins": 4,
+      "draws": 3,
+      "losses": 13,
+      "games": 20,
+      "score": 0.275,
+      "cap_draws": 0,
+      "ms_per_move": 204.3,
+      "nps": 5506145
+    }
+  },
+  "est_elo_1t": 2540,
+  "sf_8t": {
+    "2600": {
+      "wins": 10,
+      "draws": 5,
+      "losses": 5,
+      "games": 20,
+      "score": 0.625,
+      "cap_draws": 0,
+      "ms_per_move": 341.0,
+      "nps": 33087822
+    },
+    "2700": {
+      "wins": 5,
+      "draws": 9,
+      "losses": 6,
+      "games": 20,
+      "score": 0.475,
+      "cap_draws": 0,
+      "ms_per_move": 360.2,
+      "nps": 32829561
+    },
+    "2800": {
+      "wins": 3,
+      "draws": 6,
+      "losses": 11,
+      "games": 20,
+      "score": 0.3,
+      "cap_draws": 1,
+      "ms_per_move": 305.2,
+      "nps": 34212907
+    },
+    "2900": {
+      "wins": 0,
+      "draws": 10,
+      "losses": 10,
+      "games": 20,
+      "score": 0.25,
+      "cap_draws": 0,
+      "ms_per_move": 347.3,
+      "nps": 33245818
+    }
+  },
+  "est_elo_8t": 2680
+}

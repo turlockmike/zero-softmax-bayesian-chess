@@ -1,11 +1,11 @@
-# Zero-Softmax Bayesian Chess — Complete Experiment Log (H1–H27)
+# Zero-Softmax Bayesian Chess — Complete Experiment Log (H1–H30)
 
-Complete living research log of all **27 controlled experiments** in `zero-softmax-bayesian-chess`.  
+Complete living research log of all **30 controlled experiments** in `zero-softmax-bayesian-chess`.  
 Every experiment obeys **100% Pure Self-Play RL**: zero softmax anywhere, zero Stockfish/PGN imitation, zero hardcoded piece values (`+1 checkmate / -1 checkmated / 0 draw` + `TD-Leaf(λ)` only). Raw verified JSON logs live in [`results/`](results/).
 
 ---
 
-## Master Scoreboard (H1–H27)
+## Master Scoreboard (H1–H30)
 
 | ID | Hypothesis | Artifact | Measured Outcome | Verdict |
 | :--- | :--- | :--- | :--- | :---: |
@@ -35,11 +35,15 @@ Every experiment obeys **100% Pure Self-Play RL**: zero softmax anywhere, zero S
 | **H24** | `HalfKP` Width Scaling (`128 / 256 / 512 / 768` on clean `H17+H10` data). | [`exp_h24_results.json`](results/exp_h24_results.json) | `H1=256` hit **`+5.17%`** on only `466k` clean pos (`512`: `+5.21%`, `768`: `+5.25%` at `2–3×` cost) → **`256` is the clear Pareto winner.** | **KEEP `256`** |
 | **H25 / H25b** | O(1) Epistemic Uncertainty-Modulated RFP & Futility (`0.80×` on `dvar < P25`, `1.25×` on `dvar > P75`) + Blanket `0.80×` Control. | [`exp_h21_h25_results.json`](results/exp_h21_h25_results.json), [`exp_h25b_h26_results.json`](results/exp_h25b_h26_results.json), [`exp_h27_results.json`](results/exp_h27_results.json) | Blanket `0.80×` lost **`-137.0` Elo**, while Bayesian gating won **`+107.5` Elo** in self-play H2H; however on external SF19 `2400` (`V12.2`), `H12_only` scored `60.0%` (`193ms`) vs `H12+H25` `52.5%` (`156ms`, faster but slightly weaker at fixed nodes). | **CONDITIONAL** *(off by default)* |
 | **H26** | Bayesian Student-$t$ IRLS on final exact `1,070×1,070` Cholesky readout. | [`exp_h25b_h26_results.json`](results/exp_h25b_h26_results.json) | **Failed (`-79.5` Elo, `13W–5D–22L`):** improved MAE (`+0.85%`) but hurt MSE (`-0.18%`). Minimax requires unweighted `E[y\|s]`, not median. | **DISCARD** |
-| **H27** | *(From H23)* **True Constant Bayesian Prior on `HalfKP` Cholesky (`lambda_hkp = 500` vs $N$-scaled `209k`)**. | [`exp_h27_results.json`](results/exp_h27_results.json) | **HUGE BREAKTHROUGH:** Unlocked **`+16.49%` unseen Val MSE reduction** (`||w_hkp||: 0.133 → 3.937`), preserved `14.7×` OOD $\sigma^2$ & `0.000000` symmetry, vaulted **V12.2 1T to `~2,455` Verified SF19 MLE Elo (`+115` over V12 1T!)** (`60.0%` vs `2400`, `52.5%` vs `2500`, `40.0%` vs `2600` on 1 core!) and **8T to `~2,670` Verified Full-FIDE SF19 MLE Elo (`+120` over V12 8T!)** (`65.0%` vs `2500`, `55.0%` vs `2600`, **`55.0%` (`5W–12D–3L`) vs `2700`**, `35.0%` (`0W–14D–6L`) vs `2800`)! | **KEEP** |
+| **H27** | *(From H23)* **True Constant Bayesian Prior on `HalfKP` Cholesky (`lambda_hkp = 500` vs $N$-scaled `209k`)**. | [`exp_h27_results.json`](results/exp_h27_results.json) | **HUGE BREAKTHROUGH:** Unlocked **`+16.49%` unseen Val MSE reduction** (`||w_hkp||: 0.133 → 3.937`), preserved `14.7×` OOD $\sigma^2$ & `0.000000` symmetry, vaulted **V12.2 1T to `~2,455` Verified SF19 MLE Elo (`+115` over V12 1T!)** and **8T to `~2,670` (`+120` over V12 8T!)**. | **KEEP** |
+| **H28** | Pawn-Hash Online Bayesian Correction History (`±0.035` running residual per pawn structure). | [`exp_h28_h30_v13_results.json`](results/exp_h28_h30_v13_results.json) | `11W–15D–14L (46.2%, -26.1 Elo)` vs V12.2 at fixed `220k` nodes. Pawn-hash noise slightly hurt fixed-node tactical search. | **DISCARD** |
+| **H29a** | 1-Ply Continuation History + Failed-Quiet History Malus (`cont_hist[2][6][64][6][64]`). | [`exp_h28_h30_v13_results.json`](results/exp_h28_h30_v13_results.json) | `14W–12D–14L (50.0%, 0.0 Elo)` vs V12.2 at fixed `220k` nodes (neutral at current depth). | **DISCARD** |
+| **H29b** | **Frontier Search: `improving` Flag LMR + Internal Iterative Reductions (IIR) + Depth-1 Razoring (`V13`)**. | [`exp_h28_h30_v13_results.json`](results/exp_h28_h30_v13_results.json) | **MASSIVE SEARCH WIN:** Crushed V12.2 **`24W–5D–11L (66.2%, +117.2 Elo)`** at fixed `220k` nodes! Lifted **V13 1-Thread to `~2,540` Verified SF19 MLE Elo (`+85` Elo on ONE core!)** (`65%` vs `2400`, `62.5%` vs `2500`, `40%` vs `2600`, `27.5%` vs `2700`, `5.51M nps`) and **8-Thread Lazy SMP to `~2,680`** (`62.5%` vs `2600`, `47.5%` vs `2700`, **`30%` (`3W–6D–11L`) vs `2800`**, **`25%` (`10D–10L`) vs `2900`**, `33–34M nps`)! Bookmarked as Release **`v13.0`**. | **KEEP (`V13`)** |
+| **H30** | Singular Extensions + Multi-Cut (`d >= 7`, `s_beta = tt_val - 0.04*lp*d`). | [`exp_h28_h30_v13_results.json`](results/exp_h28_h30_v13_results.json) | `13W–10D–17L (45.0%, -34.9 Elo)` vs V12.2 at fixed `220k` nodes (reduced verification search overhead outweighed tactical gain at `220k` nodes). | **DISCARD** |
 
 ---
 
-## Future Scaling Queue
+## Active Frontier Scaling Queue (V14)
 
-- **H14 (Colab Scale-Up to `100k+` Clean Games / `10–20M` Pos):** Scale `H17 + H10 + H20 + H21 + H27` to `10–20M` positions (`≤ 50` Colab CU) targeting **`2,700–2,850+` Elo**.
-- **H28 (CCRL Open-Engine Gauntlet):** Benchmark `V12.2` against diverse open-source CCRL engines (e.g., Texel, Ethereal, Weiss, Rustic) at standard TC for cross-rating-pool calibration.
+- **H31 (Quiet-Leaf Self-Play Filtering):** Filter tactical captures/checks/promotions out of `TD-Leaf` targets when generating GM self-play data from the `v13.0` bookmark (`exp_h31_quiet_v13_train.py`).
+- **V14 (`HalfKAv2_hm 22,528 → 1,024 → 512 Pairwise Mul` + `8` Exact Bayesian Cholesky Buckets + ZERO `compute_geom24`):** `9×` larger pure-RL NNUE brain (`bayes_chess_v14_halfkav2.cpp`, Perft & lazy-walk verified) bootstrapped cleanly from `v13.0` quiet self-play (`train_v14_halfkav2.py`), scaling toward **`2,800–3,000+` Elo**.

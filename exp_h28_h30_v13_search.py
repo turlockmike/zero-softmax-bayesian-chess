@@ -182,15 +182,19 @@ def main():
 
     # Combined kept stack vs V12.2 baseline!
     kept_t = tuple(kept)
-    if sum(kept) == 0:
-        kept_t = (1, 1, 1, 1)
-    r_all = play_v13_flag_h2h(lib, kept_t, base, p25, p75, n_pairs=20, depth=12, node_limit=220000)
-    ablation["V13_Kept_Stack"] = r_all
-    print(
-        f"  [V13_Kept {kept_t}] vs V12.2 (40g): {r_all['wins']:2d}W-{r_all['draws']:2d}D-{r_all['losses']:2d}L "
-        f"({r_all['score']*100:5.1f}%, {r_all['elo_diff']:+5.1f} Elo!)",
-        flush=True,
-    )
+    if sum(kept) > 0:
+        r_all = play_v13_flag_h2h(lib, kept_t, base, p25, p75, n_pairs=20, depth=12, node_limit=220000)
+        ablation["V13_Kept_Stack"] = r_all
+        print(
+            f"  [V13_Kept {kept_t}] vs V12.2 (40g): {r_all['wins']:2d}W-{r_all['draws']:2d}D-{r_all['losses']:2d}L "
+            f"({r_all['score']*100:5.1f}%, {r_all['elo_diff']:+5.1f} Elo!)",
+            flush=True,
+        )
+    else:
+        print("  [V13_Kept] No V13 search flags beat V12.2 baseline; skipping redundant SF19 audit.", flush=True)
+        out_p = work_dir / "results" / "exp_h28_h30_v13_results.json"
+        out_p.write_text(json.dumps({"kept_flags": kept_t, "ablation_40g": ablation}, indent=2), encoding="utf-8")
+        return
 
     # 3. External Full-FIDE Stockfish 19 Audit of V13 Kept Stack (1T 2400–2700 & 8T 2600–2900!)
     lib.set_ulmr_config(1, ctypes.c_float(p25), ctypes.c_float(p75))

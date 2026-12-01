@@ -27,7 +27,7 @@ from chess_v11_nnue import (
     HalfKPResidualNNUE,
     sync_weights_v11,
 )
-from exp_h21_h25_lazy_urfp import load_cpp_lazy
+from exp_h28_h30_v13_search import load_cpp_v13
 
 HTML_PAGE = r"""<!doctype html>
 <html lang="en">
@@ -85,8 +85,8 @@ HTML_PAGE = r"""<!doctype html>
   </div>
   <div class="panel">
     <div>
-      <h1>V12.2 Zero-Softmax Bayesian HalfKP Chess (~2,455 1T / ~2,670 8T Elo)</h1>
-      <div class="sub">100% Pure RL (+1/0/−1 checkmate only, zero softmax, zero hardcoded piece values, Lazy int16 AVX2 HalfKP + H27 Constant Cholesky + O(1) Epistemic LMR + 8T Lazy SMP)</div>
+      <h1>V13 Zero-Softmax Bayesian HalfKP Chess (~2,540 1T / ~2,680 8T Elo)</h1>
+      <div class="sub">100% Pure RL (+1/0/−1 checkmate only, zero softmax, zero hardcoded piece values, Lazy int16 AVX2 HalfKP + H27 Constant Cholesky + O(1) Epistemic LMR + H29b Improving/IIR/Razoring + 8T Lazy SMP)</div>
     </div>
     <div id="status" class="status">Your move (White)</div>
     <div class="controls">
@@ -254,7 +254,7 @@ def main():
     args = ap.parse_args()
 
     work_dir = Path(__file__).parent
-    lib = load_cpp_lazy(work_dir)
+    lib = load_cpp_v13(work_dir)
     nnue = HalfKPResidualNNUE().to(DEVICE)
     head = ExactBayesianHead846()
     ck = torch.load(args.ckpt, map_location=DEVICE, weights_only=True)
@@ -269,7 +269,8 @@ def main():
     p75 = float(ck.get("h12_p75", 0.000018))
     lib.set_ulmr_config(1, ctypes.c_float(p25), ctypes.c_float(p75))
     lib.set_urfp_config(0, ctypes.c_float(p25), ctypes.c_float(p75))
-    print(f"Loaded V12.2 (Lazy int16 AVX2 + H27 Unlocked + H12 Epistemic LMR) Bayesian Chess: {args.ckpt}", flush=True)
+    lib.set_v13_flags(0, 0, 1, 0, 0)
+    print(f"Loaded V13 (Lazy int16 AVX2 + H27 Unlocked + H12 Epistemic LMR + H29b Frontier Search) Bayesian Chess: {args.ckpt}", flush=True)
 
     u64p = ctypes.POINTER(ctypes.c_uint64)
 

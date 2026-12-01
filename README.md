@@ -3,7 +3,7 @@
 **100% Pure Self-Play RL Chess Engine — Zero Softmax, Zero Stockfish/PGN Imitation, Zero Hardcoded Piece Values, Single Consumer Desktop (`0.00` Cloud Compute Hours).**
 
 Read the full research paper: **[WHITEPAPER.md](WHITEPAPER.md)**  
-Browse all 27 controlled experiments (wins, failures & root-cause diagnoses): **[EXPERIMENTS.md](EXPERIMENTS.md)**
+Browse all 30 controlled experiments (wins, failures & root-cause diagnoses): **[EXPERIMENTS.md](EXPERIMENTS.md)**
 
 ---
 
@@ -13,7 +13,8 @@ Browse all 27 controlled experiments (wins, failures & root-cause diagnoses): **
 | :--- | :--- | :---: | :---: | :---: |
 | **H17 Linear** | Strictly Linear `814×814` Exact Cholesky + Opening-Only Thompson + Active `d=2→6` (`0` Neural Nets!) | **`95 sec`** (`10.6k` games) | `~9M nps` (1T) | **`~2,205` (1T)** (`72.5%` vs `2000`, `70%` vs `2100`, `50%` vs `2200`) |
 | **V12** | `int16` AVX2 `HalfKP-256` SCReLU + Exact `1,070×1,070` Cholesky + O(1) Epistemic LMR | `~22 min` (`36k` games) | `5.36M` (1T) / `33.8–40.5M` (8T) | **`~2,340` (1T) / `~2,550` (8T)** |
-| **V12.2 (H27)** | Clean `H17+H10` `HalfKP-256` + Lazy Fused-AVX2 `int16` (`H21`) + Epistemic LMR (`H12`) + True Constant Bayesian Prior (`H27`, **`+16.49%`** Val MSE!) | `~25 min` (`~24k` clean games) | `5.0–5.6M` (1T) / `31.4–36.1M` (8T) | **`~2,455` (1T)** (`60%` vs `2400`, `52.5%` vs `2500`, `40%` vs `2600`!) / **`~2,670` (8T)** (`65%` vs `2500`, `55%` vs `2600`, **`55%` (`5W–12D–3L`) vs `2700`**, `35%` (`0W–14D–6L`) vs `2800`!) |
+| **V12.2 (H27)** | Clean `H17+H10` `HalfKP-256` + Lazy Fused-AVX2 `int16` (`H21`) + Epistemic LMR (`H12`) + True Constant Bayesian Prior (`H27`, **`+16.49%`** Val MSE!) | `~25 min` (`~24k` clean games) | `5.0–5.6M` (1T) / `31.4–36.1M` (8T) | **`~2,455` (1T) / `~2,670` (8T)** (`60%` vs `2400` 1T; `55%` vs `2700` 8T) |
+| **V13 (`v13.0` Bookmark)** | V12.2 + **H29b Frontier Search** (Improving LMR + IIR + Depth-1 Razoring: **`+117.2` Elo H2H** over V12.2!) | Same (`~25 min`) | `5.2–5.5M` (1T) / `32.8–34.2M` (8T) | **`~2,540` (1T)** (`65%` vs `2400`, `62.5%` vs `2500`, `40%` vs `2600`, `27.5%` vs `2700`!) / **`~2,680` (8T)** (`62.5%` vs `2600`, `47.5%` vs `2700`, **`30%` (`3W–6D–11L`) vs `2800`**, **`25%` (`10D–10L`) vs `2900`**!) |
 
 ### Key Scientific Breakthroughs
 1. **Strict Purity:** Zero softmax anywhere, zero Stockfish/PGN labels, zero hardcoded piece values anywhere in eval **or** search (`SEE`, `MVV-LVA`, `RFP`, and `Futility` calibrate purely from emergent learned weights; exact `0.000000` zero-sum antisymmetry + `14.7×–109×` OOD epistemic $\sigma^2$).
@@ -51,8 +52,8 @@ python play_chess_server.py --port 8765
 
 ## Repository Map
 
-- **[WHITEPAPER.md](WHITEPAPER.md)** — Full research whitepaper with mathematical derivations, architecture diagrams, H1–H27 ablation ladder, and literature comparison (AlphaZero, Braun 2026, Lc0, Stormphrax, Giraffe, TreeStrap).
-- **[EXPERIMENTS.md](EXPERIMENTS.md)** — Complete keep/discard/spawned log for all 27 controlled experiments.
-- **C++17 / OpenMP / AVX2 Cores:** `bayes_chess_v12_lazy.cpp` (flagship V12.2 Lazy `int16` `HalfKP` + O(1) Epistemic LMR), `bayes_chess_v12_crp.cpp` (Multi-Habit CRP + King-of-the-Hill), `bayes_chess_v10.cpp` (Tier-1 Linear), `bayes_chess_v11.cpp` (float32 `HalfKP`).
-- **Trainers & UI:** `chess_v10_train.py`, `chess_v11_nnue.py`, `train_v12_1_synthesis.py`, `play_chess_server.py`.
+- **[WHITEPAPER.md](WHITEPAPER.md)** — Full research whitepaper with mathematical derivations, architecture diagrams, H1–H30 ablation ladder, and literature comparison (AlphaZero, Braun 2026, Lc0, Stormphrax, Giraffe, TreeStrap).
+- **[EXPERIMENTS.md](EXPERIMENTS.md)** — Complete keep/discard/spawned log for all 30 controlled experiments.
+- **C++17 / OpenMP / AVX2 Cores:** `bayes_chess_v13.cpp` (flagship `v13.0` bookmark: Lazy `int16` `HalfKP` + O(1) Epistemic LMR + `H29b` Improving/IIR/Razoring), `bayes_chess_v14_halfkav2.cpp` (next-gen `HalfKAv2_hm 22,528 → 1,024 → 512 Pairwise Mul` + `8` Exact Cholesky Buckets), `bayes_chess_v12_lazy.cpp`, `bayes_chess_v12_crp.cpp` (Multi-Habit CRP + King-of-the-Hill), `bayes_chess_v10.cpp`, `bayes_chess_v11.cpp`.
+- **Trainers & UI:** `chess_v10_train.py`, `chess_v11_nnue.py`, `train_v12_1_synthesis.py`, `train_v14_halfkav2.py`, `play_chess_server.py`.
 - **Reproducible Experiment Suite (`exp_h*.py`) & Raw Verified Audit Logs ([`results/`](results/))**.

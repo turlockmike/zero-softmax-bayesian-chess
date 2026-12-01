@@ -1360,16 +1360,15 @@ struct Searcher {
             ss_eval[ply] = (ply >= 2) ? ss_eval[ply - 2] : 0.0f;
         }
 
-        // Reverse Futility Pruning (RFP)
+        // Reverse Futility Pruning (RFP — never over-tighten; H25b proved blanket tightening hurts!)
         if (!pv_node && !in_chk && excluded_move == 0 && depth <= 4 && has_static) {
-            float rfp_base = (V13_IMPR_IIR && !improving) ? 1.25f : 1.45f;
-            float rfp_margin = rfp_base * urfp_mult * lp * (float)depth;
+            float rfp_margin = 1.45f * urfp_mult * lp * (float)depth;
             if (static_eval - rfp_margin >= beta && static_eval < 0.88f) return static_eval - rfp_margin;
         }
 
-        // H29b: Razoring (shallow qsearch verification when far below alpha)
-        if (V13_IMPR_IIR && !pv_node && !in_chk && excluded_move == 0 && depth <= 2 && has_static) {
-            if (static_eval + 2.8f * lp * (float)depth < alpha) {
+        // H29b: Conservative Razoring (depth == 1 only, wide 3.5*lp margin)
+        if (V13_IMPR_IIR && !pv_node && !in_chk && excluded_move == 0 && depth == 1 && has_static) {
+            if (static_eval + 3.5f * lp < alpha) {
                 float qv = qsearch(b, alpha, beta, ply, 0);
                 if (qv <= alpha) return qv;
             }
@@ -1433,16 +1432,16 @@ struct Searcher {
                 if (static_eval + 2.2f * urfp_mult * lp * (float)depth <= alpha) continue;
             }
 
-            // H30: Singular Extensions + Multi-Cut on TT move!
+            // H30: Singular Extensions + Sound Multi-Cut (strict s_beta >= beta guard + 0.04*lp*depth margin!)
             int ext = (pawn_7th && ply < 24) ? 1 : 0;
             if (V13_SINGULAR && depth >= 7 && ply > 0 && ply < 24 && excluded_move == 0 &&
                 m.d == tt_move && tte_hit && tte_depth >= depth - 3 &&
                 (tte_flag == 1 || tte_flag == 2) && std::fabs(tte_val) < 0.85f) {
-                float s_beta = std::max(-0.90f, tte_val - 0.35f * lp * (float)depth);
+                float s_beta = std::max(-0.90f, tte_val - 0.04f * lp * (float)depth);
                 float s_val = negamax(b, (depth - 1) / 2, s_beta - 1e-4f, s_beta, ply, hist, hlen, false, prev_move, prev_pt, m.d);
                 if (aborted) return 0.0f;
                 if (s_val < s_beta) ext = 1;
-                else if (s_val >= beta) return s_beta;
+                else if (s_beta >= beta && s_val >= s_beta) return s_beta;
             }
 
             if (!b.make_move_check(m, u)) continue;
@@ -1516,14 +1515,14 @@ struct Searcher {
             uint8_t flag = (best_val <= orig_alpha) ? 3 : ((best_val >= beta) ? 2 : 1);
             tte.key = b.hash; tte.val = best_val; tte.best_move = best_m; tte.depth = (int8_t)depth; tte.flag = flag;
 
-            // H28: Online Bayesian Pawn-Hash Correction History update!
+            // H28: Gentle Online Bayesian Pawn-Hash Correction History (clamped to +-0.6 pawns = +-0.035!)
             if (V13_CORR_HIST && !in_chk && has_static && std::fabs(best_val) < 0.85f) {
                 bool quiet_best = (best_m == 0) || (!Move{best_m}.is_cap() && !Move{best_m}.promo());
                 if (quiet_best && (flag == 1 || (flag == 2 && best_val > static_eval) || (flag == 3 && best_val < static_eval))) {
-                    float w_lr = std::min(0.25f, (float)(depth * depth + 1) / 140.0f);
-                    float err = std::max(-0.20f, std::min(0.20f, best_val - raw_eval));
+                    float w_lr = std::min(0.06f, (float)(depth * depth + 1) / 512.0f);
+                    float err = std::max(-0.04f, std::min(0.04f, best_val - raw_eval));
                     float& ce = pawn_corr[(size_t)b.side * CORR_SIZE + (b.pawn_hash & CORR_MASK)];
-                    ce = std::max(-0.18f, std::min(0.18f, ce + w_lr * (err - ce)));
+                    ce = std::max(-0.035f, std::min(0.035f, ce + w_lr * (err - ce)));
                 }
             }
         }
