@@ -58,8 +58,8 @@ EXPORT void extract_v15_samples(
     const V15TrainSample* samples,
     float w_score,
     float cp_k,
-    int32_t* idx_stm,
-    int32_t* idx_nstm,
+    int16_t* idx_stm,
+    int16_t* idx_nstm,
     int64_t* bk_out,
     float* ex8_out,
     float* y_out
@@ -104,16 +104,16 @@ EXPORT void extract_v15_samples(
         king_bucket_sq(ksq[stm], stm, kb_s, hm_s);
         king_bucket_sq(ksq[nstm], nstm, kb_n, hm_n);
 
-        int32_t* ds = idx_stm + (size_t)i * 32;
-        int32_t* dn = idx_nstm + (size_t)i * 32;
+        int16_t* ds = idx_stm + (size_t)i * 32;
+        int16_t* dn = idx_nstm + (size_t)i * 32;
         int ns = 0, nn = 0;
         for (int k = 0; k < np; ++k) {
             int c = p_col[k], pt = p_pt[k], sq = p_sq[k];
-            if (!(pt == 5 && c == stm) && ns < 32) ds[ns++] = feat_idx(kb_s, hm_s, stm, c, pt, sq);
-            if (!(pt == 5 && c == nstm) && nn < 32) dn[nn++] = feat_idx(kb_n, hm_n, nstm, c, pt, sq);
+            if (!(pt == 5 && c == stm) && ns < 32) ds[ns++] = (int16_t)feat_idx(kb_s, hm_s, stm, c, pt, sq);
+            if (!(pt == 5 && c == nstm) && nn < 32) dn[nn++] = (int16_t)feat_idx(kb_n, hm_n, nstm, c, pt, sq);
         }
-        while (ns < 32) ds[ns++] = HKP_IN;
-        while (nn < 32) dn[nn++] = HKP_IN;
+        while (ns < 32) ds[ns++] = (int16_t)HKP_IN;
+        while (nn < 32) dn[nn++] = (int16_t)HKP_IN;
 
         int tot_np = 0;
         for (int p = 0; p < 5; ++p) tot_np += cnt[0][p] + cnt[1][p];

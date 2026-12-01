@@ -49,8 +49,11 @@ static bool TABLES_INIT = false;
 
 static constexpr int HKP_BUCKETS  = 32;
 static constexpr int HKP_IN       = HKP_BUCKETS * 11 * 64; // 22,528
-static constexpr int HKP_H1       = 1024;
-static constexpr int HKP_PAIR     = HKP_H1 / 2;            // 512
+#ifndef HKP_H1_VAL
+#define HKP_H1_VAL 1024
+#endif
+static constexpr int HKP_H1       = HKP_H1_VAL;
+static constexpr int HKP_PAIR     = HKP_H1 / 2;
 static constexpr int N_BUCKETS    = 8;
 static constexpr int V15_L2_OUT   = 16;
 static constexpr int V15_L3_IN    = 30;
@@ -60,7 +63,7 @@ static constexpr int ACC_STACK_SZ = 144;
 
 static constexpr int QA           = 255;
 static constexpr int QW_V14       = 4096;
-static constexpr int QW2_V15      = 64;
+static constexpr int QW2_V15      = 128;
 static constexpr float Q_INV_V14  = 4.0f / ((float)QA * (float)QA * (float)QW_V14);
 static constexpr float Q_INV_L2   = 512.0f / ((float)QA * (float)QA * (float)QW2_V15);
 
@@ -220,6 +223,7 @@ struct NNUEWeights {
     alignas(32) int8_t  v15_w2_q[N_BUCKETS][V15_L2_OUT][2 * HKP_PAIR];
     alignas(32) float   v15_b2[N_BUCKETS][V15_L2_OUT];
     alignas(32) float   v15_w3[N_BUCKETS][V15_L3_OUT][V15_L3_IN];
+    alignas(32) float   v15_w3_pad[N_BUCKETS][V15_L3_OUT][32];
     alignas(32) float   v15_b3[N_BUCKETS][V15_L3_OUT];
     alignas(32) float   v15_wout[N_BUCKETS][V15_PHI_P1];
 
@@ -287,6 +291,10 @@ struct NNUEWeights {
             if (!ok) return false;
             std::memset(psqt_base, 0, sizeof(psqt_base));
             std::memset(psqt_dvar, 0, sizeof(psqt_dvar));
+            std::memset(v15_w3_pad, 0, sizeof(v15_w3_pad));
+            for (int b = 0; b < N_BUCKETS; ++b)
+                for (int k = 0; k < V15_L3_OUT; ++k)
+                    std::memcpy(v15_w3_pad[b][k], v15_w3[b][k], V15_L3_IN * sizeof(float));
             format = 15;
             finalize_pv();
             return true;
@@ -972,27 +980,37 @@ static inline float eval_v15_deep_raw(const Board& b, const NNUEWeights& W) {
     }
     #endif
 
-    // 2. Bucketed L2 (1024 uint8 -> 16 float via AVX2 int8 _mm256_maddubs_epi16!)
+    // 2. Bucketed L2 (2*HKP_PAIR uint8 -> 16 float via 4-row-unrolled AVX2 int8 _mm256_maddubs_epi16!)
     float u2[V15_L2_OUT];
     #ifdef __AVX2__
     __m256i v_ones = _mm256_set1_epi16(1);
-    for (int k = 0; k < V15_L2_OUT; ++k) {
-        const int8_t* wk = W.v15_w2_q[bk][k];
-        __m256i acc0 = _mm256_setzero_si256();
-        __m256i acc1 = _mm256_setzero_si256();
-        for (int j = 0; j < 2 * HKP_PAIR; j += 64) {
-            __m256i m0 = _mm256_maddubs_epi16(_mm256_load_si256((const __m256i*)(x2 + j)), _mm256_load_si256((const __m256i*)(wk + j)));
-            __m256i m1 = _mm256_maddubs_epi16(_mm256_load_si256((const __m256i*)(x2 + j + 32)), _mm256_load_si256((const __m256i*)(wk + j + 32)));
-            acc0 = _mm256_add_epi32(acc0, _mm256_madd_epi16(m0, v_ones));
-            acc1 = _mm256_add_epi32(acc1, _mm256_madd_epi16(m1, v_ones));
+    for (int k = 0; k < V15_L2_OUT; k += 4) {
+        const int8_t* w0 = W.v15_w2_q[bk][k + 0];
+        const int8_t* w1 = W.v15_w2_q[bk][k + 1];
+        const int8_t* w2 = W.v15_w2_q[bk][k + 2];
+        const int8_t* w3 = W.v15_w2_q[bk][k + 3];
+        __m256i a0 = _mm256_setzero_si256();
+        __m256i a1 = _mm256_setzero_si256();
+        __m256i a2 = _mm256_setzero_si256();
+        __m256i a3 = _mm256_setzero_si256();
+        for (int j = 0; j < 2 * HKP_PAIR; j += 32) {
+            __m256i vx = _mm256_load_si256((const __m256i*)(x2 + j));
+            a0 = _mm256_add_epi32(a0, _mm256_madd_epi16(_mm256_maddubs_epi16(vx, _mm256_load_si256((const __m256i*)(w0 + j))), v_ones));
+            a1 = _mm256_add_epi32(a1, _mm256_madd_epi16(_mm256_maddubs_epi16(vx, _mm256_load_si256((const __m256i*)(w1 + j))), v_ones));
+            a2 = _mm256_add_epi32(a2, _mm256_madd_epi16(_mm256_maddubs_epi16(vx, _mm256_load_si256((const __m256i*)(w2 + j))), v_ones));
+            a3 = _mm256_add_epi32(a3, _mm256_madd_epi16(_mm256_maddubs_epi16(vx, _mm256_load_si256((const __m256i*)(w3 + j))), v_ones));
         }
-        __m256i tot = _mm256_add_epi32(acc0, acc1);
-        __m128i lo = _mm256_castsi256_si128(tot);
-        __m128i hi = _mm256_extracti128_si256(tot, 1);
-        __m128i s = _mm_add_epi32(lo, hi);
-        s = _mm_add_epi32(s, _mm_shuffle_epi32(s, _MM_SHUFFLE(1, 0, 3, 2)));
-        s = _mm_add_epi32(s, _mm_shuffle_epi32(s, _MM_SHUFFLE(2, 3, 0, 1)));
-        u2[k] = (float)_mm_cvtsi128_si32(s) * Q_INV_L2 + W.v15_b2[bk][k];
+        // Horizontal reduce 4 x 256-bit int32 accumulators into 4 int32 lanes simultaneously!
+        __m256i h01 = _mm256_hadd_epi32(a0, a1);
+        __m256i h23 = _mm256_hadd_epi32(a2, a3);
+        __m256i h0123 = _mm256_hadd_epi32(h01, h23);
+        __m128i sum4 = _mm_add_epi32(_mm256_castsi256_si128(h0123), _mm256_extracti128_si256(h0123, 1));
+        alignas(16) int32_t tmp4[4];
+        _mm_store_si128((__m128i*)tmp4, sum4);
+        u2[k + 0] = (float)tmp4[0] * Q_INV_L2 + W.v15_b2[bk][k + 0];
+        u2[k + 1] = (float)tmp4[1] * Q_INV_L2 + W.v15_b2[bk][k + 1];
+        u2[k + 2] = (float)tmp4[2] * Q_INV_L2 + W.v15_b2[bk][k + 2];
+        u2[k + 3] = (float)tmp4[3] * Q_INV_L2 + W.v15_b2[bk][k + 3];
     }
     #else
     for (int k = 0; k < V15_L2_OUT; ++k) {
@@ -1003,16 +1021,38 @@ static inline float eval_v15_deep_raw(const Board& b, const NNUEWeights& W) {
     }
     #endif
 
-    // 3. Dual Activation (CReLU + SCReLU -> 30) + L3 (30 -> 32 SCReLU) + Exact Cholesky Head!
-    float x3[V15_L3_IN];
+    // 3. Dual Activation (CReLU + SCReLU -> 32 padded) + AVX2 L3 (32 -> 32 SCReLU) + Exact Cholesky Head!
+    alignas(32) float x3[32];
     for (int k = 0; k < 15; ++k) {
         float c = (u2[k] < 0.0f) ? 0.0f : ((u2[k] > 1.0f) ? 1.0f : u2[k]);
         x3[k] = c;
         x3[15 + k] = c * c;
     }
+    x3[30] = 0.0f; x3[31] = 0.0f;
 
     const float* wo = W.v15_wout[bk];
     float out = wo[57]; // Learned STM bias/tempo
+    #ifdef __AVX2__
+    __m256 vx0 = _mm256_load_ps(x3);
+    __m256 vx1 = _mm256_load_ps(x3 + 8);
+    __m256 vx2 = _mm256_load_ps(x3 + 16);
+    __m256 vx3 = _mm256_load_ps(x3 + 24);
+    for (int k = 0; k < V15_L3_OUT; ++k) {
+        const float* w3k = W.v15_w3_pad[bk][k];
+        __m256 acc = _mm256_mul_ps(vx0, _mm256_load_ps(w3k));
+        acc = _mm256_fmadd_ps(vx1, _mm256_load_ps(w3k + 8), acc);
+        acc = _mm256_fmadd_ps(vx2, _mm256_load_ps(w3k + 16), acc);
+        acc = _mm256_fmadd_ps(vx3, _mm256_load_ps(w3k + 24), acc);
+        __m128 lo = _mm256_castps256_ps128(acc);
+        __m128 hi = _mm256_extractf128_ps(acc, 1);
+        __m128 s4 = _mm_add_ps(lo, hi);
+        s4 = _mm_add_ps(s4, _mm_movehl_ps(s4, s4));
+        s4 = _mm_add_ss(s4, _mm_shuffle_ps(s4, s4, 1));
+        float s = _mm_cvtss_f32(s4) + W.v15_b3[bk][k];
+        float c = (s < 0.0f) ? 0.0f : ((s > 1.0f) ? 1.0f : s);
+        out += (c * c) * wo[k];
+    }
+    #else
     for (int k = 0; k < V15_L3_OUT; ++k) {
         const float* w3k = W.v15_w3[bk][k];
         float s = W.v15_b3[bk][k];
@@ -1020,6 +1060,7 @@ static inline float eval_v15_deep_raw(const Board& b, const NNUEWeights& W) {
         float c = (s < 0.0f) ? 0.0f : ((s > 1.0f) ? 1.0f : s);
         out += (c * c) * wo[k];
     }
+    #endif
     for (int k = 0; k < 15; ++k) out += x3[k] * wo[32 + k];
     out += u2[15] * wo[47]; // h2_skip
     float psqt_diff = 0.5f * (ae.psqt_k[stm][bk] - ae.psqt_k[nstm][bk]);
