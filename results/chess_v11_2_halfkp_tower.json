@@ -1,0 +1,212 @@
+{
+  "tag": "v11_2_halfkp_tower",
+  "version": 11,
+  "has_hkp": true,
+  "gpu": "NVIDIA GeForce RTX 5080",
+  "cpus": 16,
+  "train_elapsed_s": 1250.6,
+  "generations": [
+    {
+      "gen": 1,
+      "pool_positions": 1231989,
+      "has_hkp": false,
+      "anchor_val_mse": 0.024918,
+      "halfkp_val_mse": 0.024813,
+      "val_mse_reduction_pct": 0.42,
+      "halfkp_bayes_w_l2": 0.0
+    },
+    {
+      "gen": 2,
+      "pool_positions": 2431081,
+      "has_hkp": true,
+      "anchor_val_mse": 0.025915,
+      "halfkp_val_mse": 0.025313,
+      "val_mse_reduction_pct": 2.32,
+      "halfkp_bayes_w_l2": 0.2385
+    },
+    {
+      "gen": 3,
+      "pool_positions": 3625832,
+      "has_hkp": true,
+      "anchor_val_mse": 0.026375,
+      "halfkp_val_mse": 0.02553,
+      "val_mse_reduction_pct": 3.21,
+      "halfkp_bayes_w_l2": 0.1999
+    }
+  ],
+  "learned_piece_values": {
+    "Queen (d1)": 0.2695,
+    "Rook (a1)": 0.1826,
+    "Bishop (c4)": 0.1572,
+    "Knight (f3)": 0.1043,
+    "Pawn (a2)": -0.0025,
+    "Pawn (e4)": 0.0451
+  },
+  "uncertainty": {
+    "opening": 1.3e-05,
+    "alien_7queens": 0.000107,
+    "ood_ratio": 7.94
+  },
+  "sf_1t": {
+    "2000": {
+      "games": 20,
+      "wins": 5,
+      "draws": 8,
+      "losses": 7,
+      "fide_draws": 8,
+      "cap_draws": 0,
+      "score": 0.45,
+      "ms_per_move": 241.2,
+      "avg_nodes": 1038032,
+      "nps": 4304387
+    },
+    "2100": {
+      "games": 20,
+      "wins": 9,
+      "draws": 9,
+      "losses": 2,
+      "fide_draws": 9,
+      "cap_draws": 0,
+      "score": 0.675,
+      "ms_per_move": 231.4,
+      "avg_nodes": 976852,
+      "nps": 4222250
+    },
+    "2200": {
+      "games": 20,
+      "wins": 5,
+      "draws": 9,
+      "losses": 6,
+      "fide_draws": 9,
+      "cap_draws": 0,
+      "score": 0.475,
+      "ms_per_move": 251.0,
+      "avg_nodes": 1055336,
+      "nps": 4204019
+    },
+    "2300": {
+      "games": 20,
+      "wins": 8,
+      "draws": 6,
+      "losses": 6,
+      "fide_draws": 6,
+      "cap_draws": 0,
+      "score": 0.55,
+      "ms_per_move": 233.4,
+      "avg_nodes": 1048408,
+      "nps": 4492254
+    },
+    "2400": {
+      "games": 20,
+      "wins": 9,
+      "draws": 3,
+      "losses": 8,
+      "fide_draws": 3,
+      "cap_draws": 0,
+      "score": 0.525,
+      "ms_per_move": 237.5,
+      "avg_nodes": 1046286,
+      "nps": 4405939
+    },
+    "2500": {
+      "games": 20,
+      "wins": 6,
+      "draws": 7,
+      "losses": 7,
+      "fide_draws": 7,
+      "cap_draws": 0,
+      "score": 0.475,
+      "ms_per_move": 213.7,
+      "avg_nodes": 950378,
+      "nps": 4447560
+    }
+  },
+  "est_sf_elo_1t": 2270,
+  "sf_smp": {
+    "2200": {
+      "games": 20,
+      "wins": 12,
+      "draws": 4,
+      "losses": 4,
+      "fide_draws": 4,
+      "cap_draws": 0,
+      "score": 0.7,
+      "ms_per_move": 290.2,
+      "avg_nodes": 8513585,
+      "nps": 29332641
+    },
+    "2300": {
+      "games": 20,
+      "wins": 8,
+      "draws": 6,
+      "losses": 6,
+      "fide_draws": 6,
+      "cap_draws": 0,
+      "score": 0.55,
+      "ms_per_move": 285.5,
+      "avg_nodes": 8591527,
+      "nps": 30094901
+    },
+    "2400": {
+      "games": 20,
+      "wins": 7,
+      "draws": 8,
+      "losses": 5,
+      "fide_draws": 8,
+      "cap_draws": 0,
+      "score": 0.55,
+      "ms_per_move": 254.1,
+      "avg_nodes": 8718753,
+      "nps": 34306152
+    },
+    "2500": {
+      "games": 20,
+      "wins": 12,
+      "draws": 4,
+      "losses": 4,
+      "fide_draws": 4,
+      "cap_draws": 0,
+      "score": 0.7,
+      "ms_per_move": 308.0,
+      "avg_nodes": 8768005,
+      "nps": 28470132
+    },
+    "2600": {
+      "games": 20,
+      "wins": 6,
+      "draws": 10,
+      "losses": 4,
+      "fide_draws": 10,
+      "cap_draws": 0,
+      "score": 0.55,
+      "ms_per_move": 247.7,
+      "avg_nodes": 8490144,
+      "nps": 34269358
+    },
+    "2700": {
+      "games": 20,
+      "wins": 3,
+      "draws": 10,
+      "losses": 7,
+      "fide_draws": 10,
+      "cap_draws": 0,
+      "score": 0.4,
+      "ms_per_move": 246.1,
+      "avg_nodes": 8572709,
+      "nps": 34836930
+    },
+    "2800": {
+      "games": 20,
+      "wins": 2,
+      "draws": 9,
+      "losses": 9,
+      "fide_draws": 8,
+      "cap_draws": 1,
+      "score": 0.325,
+      "ms_per_move": 248.6,
+      "avg_nodes": 8575181,
+      "nps": 34497653
+    }
+  },
+  "est_sf_elo_smp": 2535
+}

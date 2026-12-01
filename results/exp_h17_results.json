@@ -1,0 +1,197 @@
+{
+  "stats": {
+    "greedy_d4": {
+      "name": "greedy_d4",
+      "games": 9440,
+      "mates": 5572,
+      "mate_pct": 59.0,
+      "pos": 878056,
+      "wake_pct": 97.6,
+      "mg_diffs": [
+        0.057,
+        0.1486,
+        0.1611,
+        0.2068,
+        0.4242
+      ]
+    },
+    "open_thomp_d4": {
+      "name": "open_thomp_d4",
+      "games": 14080,
+      "mates": 8882,
+      "mate_pct": 63.1,
+      "pos": 1177112,
+      "wake_pct": 97.1,
+      "mg_diffs": [
+        0.0517,
+        0.1429,
+        0.1606,
+        0.2132,
+        0.4821
+      ]
+    },
+    "open_thomp_act26": {
+      "name": "open_thomp_act26",
+      "games": 10560,
+      "mates": 6475,
+      "mate_pct": 61.3,
+      "pos": 824987,
+      "wake_pct": 91.6,
+      "mg_diffs": [
+        0.0564,
+        0.1395,
+        0.1514,
+        0.2192,
+        0.4814
+      ]
+    }
+  },
+  "h2h": {
+    "open_thomp_d4_vs_greedy_d4": {
+      "wins": 18,
+      "draws": 8,
+      "losses": 14,
+      "games": 40,
+      "score": 0.55,
+      "elo_diff": 34.9,
+      "cap_draws": 1
+    },
+    "open_thomp_act26_vs_greedy_d4": {
+      "wins": 23,
+      "draws": 0,
+      "losses": 17,
+      "games": 40,
+      "score": 0.575,
+      "elo_diff": 52.5,
+      "cap_draws": 0
+    },
+    "open_thomp_act26_vs_open_thomp_d4": {
+      "wins": 16,
+      "draws": 3,
+      "losses": 21,
+      "games": 40,
+      "score": 0.4375,
+      "elo_diff": -43.7,
+      "cap_draws": 0
+    }
+  },
+  "sf_audit": {
+    "greedy_d4": {
+      "2000": {
+        "games": 20,
+        "wins": 6,
+        "draws": 6,
+        "losses": 8,
+        "fide_draws": 6,
+        "cap_draws": 0,
+        "score": 0.45,
+        "ms_per_move": 50.6,
+        "avg_nodes": 395390,
+        "nps": 7809628
+      },
+      "2100": {
+        "games": 20,
+        "wins": 13,
+        "draws": 4,
+        "losses": 3,
+        "fide_draws": 4,
+        "cap_draws": 0,
+        "score": 0.75,
+        "ms_per_move": 58.3,
+        "avg_nodes": 444165,
+        "nps": 7622789
+      },
+      "2200": {
+        "games": 20,
+        "wins": 8,
+        "draws": 6,
+        "losses": 6,
+        "fide_draws": 6,
+        "cap_draws": 0,
+        "score": 0.55,
+        "ms_per_move": 46.7,
+        "avg_nodes": 363782,
+        "nps": 7793300
+      },
+      "mle_elo": 2160
+    },
+    "open_thomp_d4": {
+      "2000": {
+        "games": 20,
+        "wins": 11,
+        "draws": 5,
+        "losses": 4,
+        "fide_draws": 5,
+        "cap_draws": 0,
+        "score": 0.675,
+        "ms_per_move": 60.6,
+        "avg_nodes": 428580,
+        "nps": 7073159
+      },
+      "2100": {
+        "games": 20,
+        "wins": 6,
+        "draws": 9,
+        "losses": 5,
+        "fide_draws": 8,
+        "cap_draws": 1,
+        "score": 0.525,
+        "ms_per_move": 48.0,
+        "avg_nodes": 363495,
+        "nps": 7571314
+      },
+      "2200": {
+        "games": 20,
+        "wins": 7,
+        "draws": 5,
+        "losses": 8,
+        "fide_draws": 5,
+        "cap_draws": 0,
+        "score": 0.475,
+        "ms_per_move": 51.6,
+        "avg_nodes": 396007,
+        "nps": 7669701
+      },
+      "mle_elo": 2145
+    },
+    "open_thomp_act26": {
+      "2000": {
+        "games": 20,
+        "wins": 12,
+        "draws": 5,
+        "losses": 3,
+        "fide_draws": 5,
+        "cap_draws": 0,
+        "score": 0.725,
+        "ms_per_move": 59.1,
+        "avg_nodes": 455854,
+        "nps": 7713463
+      },
+      "2100": {
+        "games": 20,
+        "wins": 12,
+        "draws": 4,
+        "losses": 4,
+        "fide_draws": 4,
+        "cap_draws": 0,
+        "score": 0.7,
+        "ms_per_move": 58.5,
+        "avg_nodes": 449159,
+        "nps": 7675031
+      },
+      "2200": {
+        "games": 20,
+        "wins": 7,
+        "draws": 6,
+        "losses": 7,
+        "fide_draws": 5,
+        "cap_draws": 1,
+        "score": 0.5,
+        "ms_per_move": 51.8,
+        "avg_nodes": 412304,
+        "nps": 7960445
+      },
+      "mle_elo": 2205
+    }
+  }
+}

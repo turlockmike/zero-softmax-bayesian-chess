@@ -1,0 +1,78 @@
+{
+  "uniform": {
+    "name": "uniform",
+    "base_val_mse": 0.023827,
+    "best_sgd_val_mse": 0.023827,
+    "sgd_gain_pct": 0.0,
+    "best_ep": 0,
+    "cholesky_val_mse": 0.023808,
+    "cholesky_gain_pct": 0.082,
+    "ep_curve": [
+      0.024041,
+      0.024869,
+      0.02486,
+      0.025105,
+      0.025224,
+      0.025249,
+      0.025369,
+      0.025364
+    ]
+  },
+  "surprise_up": {
+    "name": "surprise_up",
+    "base_val_mse": 0.023827,
+    "best_sgd_val_mse": 0.023827,
+    "sgd_gain_pct": 0.0,
+    "best_ep": 0,
+    "cholesky_val_mse": 0.023808,
+    "cholesky_gain_pct": 0.082,
+    "ep_curve": [
+      0.030779,
+      0.030619,
+      0.029755,
+      0.029204,
+      0.029118,
+      0.028631,
+      0.028672,
+      0.028546
+    ]
+  },
+  "epistemic_sigma": {
+    "name": "epistemic_sigma",
+    "base_val_mse": 0.023827,
+    "best_sgd_val_mse": 0.023827,
+    "sgd_gain_pct": 0.0,
+    "best_ep": 0,
+    "cholesky_val_mse": 0.023808,
+    "cholesky_gain_pct": 0.082,
+    "ep_curve": [
+      0.024197,
+      0.024923,
+      0.024904,
+      0.025132,
+      0.025199,
+      0.025236,
+      0.025358,
+      0.025346
+    ]
+  },
+  "student_t_down": {
+    "name": "student_t_down",
+    "base_val_mse": 0.023827,
+    "best_sgd_val_mse": 0.023624,
+    "sgd_gain_pct": 0.853,
+    "best_ep": 1,
+    "cholesky_val_mse": 0.023185,
+    "cholesky_gain_pct": 2.695,
+    "ep_curve": [
+      0.023624,
+      0.024284,
+      0.024349,
+      0.024661,
+      0.024757,
+      0.02485,
+      0.024977,
+      0.024987
+    ]
+  }
+}

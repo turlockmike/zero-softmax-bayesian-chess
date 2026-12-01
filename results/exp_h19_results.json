@@ -1,0 +1,34 @@
+{
+  "RootLocked_K4_Soft": {
+    "wins": 9,
+    "draws": 4,
+    "losses": 27,
+    "games": 40,
+    "score": 0.275,
+    "elo_diff": -168.4
+  },
+  "RootLocked_K4_Hard": {
+    "wins": 13,
+    "draws": 8,
+    "losses": 19,
+    "games": 40,
+    "score": 0.425,
+    "elo_diff": -52.5
+  },
+  "RootLocked_K2_Soft": {
+    "wins": 5,
+    "draws": 9,
+    "losses": 26,
+    "games": 40,
+    "score": 0.2375,
+    "elo_diff": -202.6
+  },
+  "RootLocked_K4_HiReg_Soft": {
+    "wins": 15,
+    "draws": 6,
+    "losses": 19,
+    "games": 40,
+    "score": 0.45,
+    "elo_diff": -34.9
+  }
+}

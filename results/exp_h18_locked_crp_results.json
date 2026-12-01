@@ -1,0 +1,321 @@
+{
+  "mse_1habit": 0.023827,
+  "best_K": 4,
+  "sweep": {
+    "K2": {
+      "K": 2,
+      "mse_hard": 0.022876,
+      "gain_hard_pct": 3.99,
+      "mse_soft": 0.022856,
+      "gain_soft_pct": 4.08,
+      "habits": [
+        {
+          "habit": 0,
+          "share_pct": 65.9,
+          "Q": 0.59,
+          "ph": 0.78,
+          "cst": 0.19,
+          "open": 0.1,
+          "PV": [
+            0.0457,
+            0.098,
+            0.1314,
+            0.2035,
+            0.2942
+          ],
+          "geom": {
+            "bishop_pair": 0.0034,
+            "eg_pass_r6": 0.1002,
+            "eg_pass_r7": 0.2109,
+            "king_zone_atk": 0.0583,
+            "eg_king_pp": 0.1128
+          }
+        },
+        {
+          "habit": 1,
+          "share_pct": 34.1,
+          "Q": 0.16,
+          "ph": 0.16,
+          "cst": 0.0,
+          "open": 0.74,
+          "PV": [
+            0.0457,
+            0.098,
+            0.1314,
+            0.2035,
+            0.2942
+          ],
+          "geom": {
+            "bishop_pair": 0.0013,
+            "eg_pass_r6": 0.1417,
+            "eg_pass_r7": 0.2202,
+            "king_zone_atk": 0.0052,
+            "eg_king_pp": 0.0938
+          }
+        }
+      ]
+    },
+    "K4": {
+      "K": 4,
+      "mse_hard": 0.022696,
+      "gain_hard_pct": 4.75,
+      "mse_soft": 0.022663,
+      "gain_soft_pct": 4.89,
+      "habits": [
+        {
+          "habit": 0,
+          "share_pct": 56.1,
+          "Q": 0.67,
+          "ph": 0.84,
+          "cst": 0.22,
+          "open": 0.06,
+          "PV": [
+            0.0457,
+            0.098,
+            0.1314,
+            0.2035,
+            0.2942
+          ],
+          "geom": {
+            "bishop_pair": 0.0041,
+            "eg_pass_r6": 0.1056,
+            "eg_pass_r7": 0.2663,
+            "king_zone_atk": 0.0546,
+            "eg_king_pp": 0.1182
+          }
+        },
+        {
+          "habit": 1,
+          "share_pct": 30.5,
+          "Q": 0.01,
+          "ph": 0.25,
+          "cst": 0.0,
+          "open": 0.61,
+          "PV": [
+            0.0457,
+            0.098,
+            0.1314,
+            0.2035,
+            0.2942
+          ],
+          "geom": {
+            "bishop_pair": 0.0052,
+            "eg_pass_r6": 0.1309,
+            "eg_pass_r7": 0.2212,
+            "king_zone_atk": -0.0114,
+            "eg_king_pp": 0.0992
+          }
+        },
+        {
+          "habit": 2,
+          "share_pct": 4.5,
+          "Q": 0.53,
+          "ph": 0.45,
+          "cst": 0.0,
+          "open": 0.35,
+          "PV": [
+            0.0457,
+            0.098,
+            0.1314,
+            0.2035,
+            0.2942
+          ],
+          "geom": {
+            "bishop_pair": -0.0076,
+            "eg_pass_r6": 0.0609,
+            "eg_pass_r7": 0.1557,
+            "king_zone_atk": 0.0931,
+            "eg_king_pp": 0.0694
+          }
+        },
+        {
+          "habit": 3,
+          "share_pct": 8.9,
+          "Q": 0.53,
+          "ph": 0.07,
+          "cst": 0.0,
+          "open": 0.93,
+          "PV": [
+            0.0457,
+            0.098,
+            0.1314,
+            0.2035,
+            0.2942
+          ],
+          "geom": {
+            "bishop_pair": 0.0052,
+            "eg_pass_r6": 0.1352,
+            "eg_pass_r7": 0.1718,
+            "king_zone_atk": 0.1719,
+            "eg_king_pp": 0.1226
+          }
+        }
+      ]
+    },
+    "K6": {
+      "K": 6,
+      "mse_hard": 0.02275,
+      "gain_hard_pct": 4.52,
+      "mse_soft": 0.022693,
+      "gain_soft_pct": 4.76,
+      "habits": [
+        {
+          "habit": 0,
+          "share_pct": 51.0,
+          "Q": 0.71,
+          "ph": 0.86,
+          "cst": 0.24,
+          "open": 0.05,
+          "PV": [
+            0.0457,
+            0.098,
+            0.1314,
+            0.2035,
+            0.2942
+          ],
+          "geom": {
+            "bishop_pair": 0.0035,
+            "eg_pass_r6": 0.1213,
+            "eg_pass_r7": 0.3036,
+            "king_zone_atk": 0.0532,
+            "eg_king_pp": 0.1188
+          }
+        },
+        {
+          "habit": 1,
+          "share_pct": 32.9,
+          "Q": 0.01,
+          "ph": 0.26,
+          "cst": 0.0,
+          "open": 0.59,
+          "PV": [
+            0.0457,
+            0.098,
+            0.1314,
+            0.2035,
+            0.2942
+          ],
+          "geom": {
+            "bishop_pair": 0.0069,
+            "eg_pass_r6": 0.1255,
+            "eg_pass_r7": 0.2177,
+            "king_zone_atk": 0.0047,
+            "eg_king_pp": 0.0987
+          }
+        },
+        {
+          "habit": 2,
+          "share_pct": 7.1,
+          "Q": 0.5,
+          "ph": 0.53,
+          "cst": 0.0,
+          "open": 0.27,
+          "PV": [
+            0.0457,
+            0.098,
+            0.1314,
+            0.2035,
+            0.2942
+          ],
+          "geom": {
+            "bishop_pair": -0.0013,
+            "eg_pass_r6": 0.0581,
+            "eg_pass_r7": 0.1792,
+            "king_zone_atk": 0.0767,
+            "eg_king_pp": 0.0677
+          }
+        },
+        {
+          "habit": 3,
+          "share_pct": 4.7,
+          "Q": 0.52,
+          "ph": 0.06,
+          "cst": 0.0,
+          "open": 0.96,
+          "PV": [
+            0.0457,
+            0.098,
+            0.1314,
+            0.2035,
+            0.2942
+          ],
+          "geom": {
+            "bishop_pair": -0.0076,
+            "eg_pass_r6": 0.1227,
+            "eg_pass_r7": 0.1611,
+            "king_zone_atk": 0.1628,
+            "eg_king_pp": 0.1717
+          }
+        },
+        {
+          "habit": 4,
+          "share_pct": 0.0,
+          "Q": 0.51,
+          "ph": 0.28,
+          "cst": 0.0,
+          "open": 0.61,
+          "PV": [
+            0.0457,
+            0.098,
+            0.1314,
+            0.2035,
+            0.2942
+          ],
+          "geom": {
+            "bishop_pair": 0.0028,
+            "eg_pass_r6": 0.1245,
+            "eg_pass_r7": 0.2074,
+            "king_zone_atk": 0.0597,
+            "eg_king_pp": 0.0935
+          }
+        },
+        {
+          "habit": 5,
+          "share_pct": 4.2,
+          "Q": 0.53,
+          "ph": 0.09,
+          "cst": 0.0,
+          "open": 0.89,
+          "PV": [
+            0.0457,
+            0.098,
+            0.1314,
+            0.2035,
+            0.2942
+          ],
+          "geom": {
+            "bishop_pair": 0.0187,
+            "eg_pass_r6": 0.1345,
+            "eg_pass_r7": 0.1706,
+            "king_zone_atk": 0.0947,
+            "eg_king_pp": 0.1089
+          }
+        }
+      ]
+    }
+  },
+  "h2h": {
+    "H18_K4_Hard_vs_1Habit": {
+      "wins": 8,
+      "draws": 12,
+      "losses": 20,
+      "games": 40,
+      "score": 0.35,
+      "elo_diff": -107.5,
+      "cap_draws": 0,
+      "nps_a_m": 7.95,
+      "nps_b_m": 7.81
+    },
+    "H18_K4_Soft_vs_1Habit": {
+      "wins": 10,
+      "draws": 9,
+      "losses": 21,
+      "games": 40,
+      "score": 0.3625,
+      "elo_diff": -98.1,
+      "cap_draws": 1,
+      "nps_a_m": 6.64,
+      "nps_b_m": 6.87
+    }
+  }
+}

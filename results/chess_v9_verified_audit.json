@@ -1,0 +1,208 @@
+{
+  "checkpoint": "C:\\workspace\\shock-rl-digits\\chess_v9_tower10m_model.pt",
+  "depth": 11,
+  "node_limit": 1200000,
+  "sf_time_s": 0.15,
+  "max_plies": 350,
+  "perft_startpos_d5": 4865609,
+  "perft_kiwipete_d4": 4085603,
+  "purity_issues": [],
+  "ood_probes": {
+    "Opening_Italian": {
+      "mu": 0.065273,
+      "sigma2": 1.1e-05,
+      "ratio_vs_opening": 1.0
+    },
+    "Middlegame_Kiwipete": {
+      "mu": -0.028631,
+      "sigma2": 0.000616,
+      "ratio_vs_opening": 56.9
+    },
+    "Endgame_KP": {
+      "mu": 0.060477,
+      "sigma2": 0.000569,
+      "ratio_vs_opening": 52.55
+    },
+    "OOD_Alien_7Queens": {
+      "mu": -1e-06,
+      "sigma2": 0.000163,
+      "ratio_vs_opening": 15.06
+    },
+    "OOD_16Knights": {
+      "mu": -1e-06,
+      "sigma2": 0.000406,
+      "ratio_vs_opening": 37.57
+    },
+    "OOD_12Rooks": {
+      "mu": 0.146381,
+      "sigma2": 0.000314,
+      "ratio_vs_opening": 28.98
+    }
+  },
+  "sf_full_paired": {
+    "skill0": {
+      "games": 20,
+      "wins": 19,
+      "draws": 1,
+      "losses": 0,
+      "fide_draws": 1,
+      "cap_draws": 0,
+      "white_score": 0.95,
+      "black_score": 1.0,
+      "score": 0.975,
+      "ms_per_move": 127.5,
+      "avg_nodes": 1032888,
+      "nps": 8104228
+    },
+    "1320": {
+      "games": 20,
+      "wins": 18,
+      "draws": 2,
+      "losses": 0,
+      "fide_draws": 2,
+      "cap_draws": 0,
+      "white_score": 1.0,
+      "black_score": 0.9,
+      "score": 0.95,
+      "ms_per_move": 116.6,
+      "avg_nodes": 947162,
+      "nps": 8123619
+    },
+    "1400": {
+      "games": 20,
+      "wins": 20,
+      "draws": 0,
+      "losses": 0,
+      "fide_draws": 0,
+      "cap_draws": 0,
+      "white_score": 1.0,
+      "black_score": 1.0,
+      "score": 1.0,
+      "ms_per_move": 134.7,
+      "avg_nodes": 1072888,
+      "nps": 7962864
+    },
+    "1500": {
+      "games": 30,
+      "wins": 14,
+      "draws": 9,
+      "losses": 7,
+      "fide_draws": 9,
+      "cap_draws": 0,
+      "white_score": 0.667,
+      "black_score": 0.567,
+      "score": 0.617,
+      "ms_per_move": 104.3,
+      "avg_nodes": 852524,
+      "nps": 8175959
+    },
+    "1600": {
+      "games": 30,
+      "wins": 14,
+      "draws": 3,
+      "losses": 13,
+      "fide_draws": 3,
+      "cap_draws": 0,
+      "white_score": 0.567,
+      "black_score": 0.467,
+      "score": 0.517,
+      "ms_per_move": 113.7,
+      "avg_nodes": 934304,
+      "nps": 8220812
+    },
+    "1700": {
+      "games": 20,
+      "wins": 7,
+      "draws": 7,
+      "losses": 6,
+      "fide_draws": 7,
+      "cap_draws": 0,
+      "white_score": 0.6,
+      "black_score": 0.45,
+      "score": 0.525,
+      "ms_per_move": 114.4,
+      "avg_nodes": 932520,
+      "nps": 8152215
+    },
+    "1800": {
+      "games": 20,
+      "wins": 7,
+      "draws": 6,
+      "losses": 7,
+      "fide_draws": 6,
+      "cap_draws": 0,
+      "white_score": 0.55,
+      "black_score": 0.45,
+      "score": 0.5,
+      "ms_per_move": 108.4,
+      "avg_nodes": 894210,
+      "nps": 8252664
+    },
+    "1900": {
+      "games": 20,
+      "wins": 3,
+      "draws": 6,
+      "losses": 11,
+      "fide_draws": 6,
+      "cap_draws": 0,
+      "white_score": 0.25,
+      "black_score": 0.35,
+      "score": 0.3,
+      "ms_per_move": 114.1,
+      "avg_nodes": 919718,
+      "nps": 8061489
+    },
+    "2000": {
+      "games": 20,
+      "wins": 5,
+      "draws": 7,
+      "losses": 8,
+      "fide_draws": 7,
+      "cap_draws": 0,
+      "white_score": 0.4,
+      "black_score": 0.45,
+      "score": 0.425,
+      "ms_per_move": 114.3,
+      "avg_nodes": 942810,
+      "nps": 8247551
+    }
+  },
+  "verified_mle_sf19_elo": 1730,
+  "sf_meta_pareto_1500": {
+    "meta_balanced": {
+      "z_thresh": 1.2,
+      "var_thresh": 0.001,
+      "games": 30,
+      "wins": 14,
+      "draws": 6,
+      "losses": 10,
+      "fide_draws": 6,
+      "cap_draws": 0,
+      "white_score": 0.533,
+      "black_score": 0.6,
+      "score": 0.567,
+      "ms_per_move": 102.9,
+      "avg_nodes": 867742,
+      "nps": 8436633,
+      "s2_wake_pct": 79.3
+    },
+    "meta_frugal": {
+      "z_thresh": 0.65,
+      "var_thresh": 0.0015,
+      "games": 30,
+      "wins": 16,
+      "draws": 4,
+      "losses": 10,
+      "fide_draws": 4,
+      "cap_draws": 0,
+      "white_score": 0.633,
+      "black_score": 0.567,
+      "score": 0.6,
+      "ms_per_move": 103.1,
+      "avg_nodes": 845216,
+      "nps": 8198431,
+      "s2_wake_pct": 79.6
+    }
+  },
+  "audit_elapsed_s": 3716.4
+}

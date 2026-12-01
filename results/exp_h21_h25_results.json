@@ -1,0 +1,42 @@
+{
+  "h21": {
+    "walk_drift_sp": 7.152557373046875e-07,
+    "walk_drift_kw": 5.960464477539062e-07,
+    "nps_f32_1t_m": 4.21,
+    "nps_q16_1t_m": 5.05,
+    "nps_lazy_1t_m": 5.61,
+    "speedup_1t_vs_f32": 1.333,
+    "speedup_1t_vs_eager": 1.111,
+    "nps_f32_8t_m": 26.23,
+    "nps_q16_8t_m": 32.06,
+    "nps_lazy_8t_m": 35.46,
+    "speedup_8t_vs_f32": 1.352,
+    "speedup_8t_vs_eager": 1.106
+  },
+  "h25": {
+    "urfp_both": {
+      "wins": 21,
+      "draws": 10,
+      "losses": 9,
+      "games": 40,
+      "score": 0.65,
+      "elo_diff": 107.5
+    },
+    "urfp_widen_only": {
+      "wins": 15,
+      "draws": 12,
+      "losses": 13,
+      "games": 40,
+      "score": 0.525,
+      "elo_diff": 17.4
+    },
+    "urfp_tighten_only": {
+      "wins": 22,
+      "draws": 8,
+      "losses": 10,
+      "games": 40,
+      "score": 0.65,
+      "elo_diff": 107.5
+    }
+  }
+}

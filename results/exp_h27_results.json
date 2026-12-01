@@ -1,0 +1,166 @@
+{
+  "base_mse": 0.02436,
+  "sweep": {
+    "old_N_scaled": {
+      "lambda": 100223.9,
+      "val_mse": 0.024049,
+      "gain_pct": 1.28,
+      "hkp_l2": 0.1327,
+      "hkp_max": 0.0156
+    },
+    "const_10000": {
+      "lambda": 10000.0,
+      "val_mse": 0.02226,
+      "gain_pct": 8.62,
+      "hkp_l2": 1.0445,
+      "hkp_max": 0.1216
+    },
+    "const_2000": {
+      "lambda": 2000.0,
+      "val_mse": 0.020502,
+      "gain_pct": 15.84,
+      "hkp_l2": 2.7081,
+      "hkp_max": 0.3194
+    },
+    "const_500": {
+      "lambda": 500.0,
+      "val_mse": 0.020343,
+      "gain_pct": 16.49,
+      "hkp_l2": 3.9375,
+      "hkp_max": 0.464
+    },
+    "const_100": {
+      "lambda": 100.0,
+      "val_mse": 0.020561,
+      "gain_pct": 15.6,
+      "hkp_l2": 4.5332,
+      "hkp_max": 0.5986
+    },
+    "const_20": {
+      "lambda": 20.0,
+      "val_mse": 0.020642,
+      "gain_pct": 15.26,
+      "hkp_l2": 4.6847,
+      "hkp_max": 0.6427
+    }
+  },
+  "best_lam": "const_500",
+  "h2h_best_vs_old": {
+    "wins": 8,
+    "draws": 6,
+    "losses": 26,
+    "games": 40,
+    "score": 0.275,
+    "elo_diff": -168.4
+  },
+  "ood_ratio": 14.71,
+  "alien_mu": -1e-06,
+  "h25_sf2400_chk": {
+    "H12_only": {
+      "wins": 10,
+      "draws": 4,
+      "losses": 6,
+      "games": 20,
+      "score": 0.6,
+      "cap_draws": 0,
+      "ms_per_move": 193.0,
+      "nps": 5080817
+    },
+    "H12_plus_H25": {
+      "wins": 8,
+      "draws": 5,
+      "losses": 7,
+      "games": 20,
+      "score": 0.525,
+      "cap_draws": 0,
+      "ms_per_move": 155.6,
+      "nps": 5076242
+    }
+  },
+  "sf_1t": {
+    "2300": {
+      "wins": 6,
+      "draws": 8,
+      "losses": 6,
+      "games": 20,
+      "score": 0.5,
+      "cap_draws": 0,
+      "ms_per_move": 198.5,
+      "nps": 5011610
+    },
+    "2400": {
+      "wins": 10,
+      "draws": 4,
+      "losses": 6,
+      "games": 20,
+      "score": 0.6,
+      "cap_draws": 0,
+      "ms_per_move": 193.0,
+      "nps": 5080817
+    },
+    "2500": {
+      "wins": 7,
+      "draws": 7,
+      "losses": 6,
+      "games": 20,
+      "score": 0.525,
+      "cap_draws": 1,
+      "ms_per_move": 187.7,
+      "nps": 4984281
+    },
+    "2600": {
+      "wins": 4,
+      "draws": 8,
+      "losses": 8,
+      "games": 20,
+      "score": 0.4,
+      "cap_draws": 0,
+      "ms_per_move": 181.8,
+      "nps": 5090625
+    }
+  },
+  "est_elo_1t": 2455,
+  "sf_8t": {
+    "2500": {
+      "wins": 9,
+      "draws": 8,
+      "losses": 3,
+      "games": 20,
+      "score": 0.65,
+      "cap_draws": 0,
+      "ms_per_move": 316.1,
+      "nps": 34755920
+    },
+    "2600": {
+      "wins": 6,
+      "draws": 10,
+      "losses": 4,
+      "games": 20,
+      "score": 0.55,
+      "cap_draws": 1,
+      "ms_per_move": 259.1,
+      "nps": 36094456
+    },
+    "2700": {
+      "wins": 5,
+      "draws": 12,
+      "losses": 3,
+      "games": 20,
+      "score": 0.55,
+      "cap_draws": 1,
+      "ms_per_move": 263.3,
+      "nps": 31358226
+    },
+    "2800": {
+      "wins": 0,
+      "draws": 14,
+      "losses": 6,
+      "games": 20,
+      "score": 0.35,
+      "cap_draws": 1,
+      "ms_per_move": 294.8,
+      "nps": 32410079
+    }
+  },
+  "est_elo_8t": 2670
+}

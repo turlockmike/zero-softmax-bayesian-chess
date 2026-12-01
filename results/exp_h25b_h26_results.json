@@ -1,0 +1,46 @@
+{
+  "h25b": {
+    "const_080x_vs_base_100x": {
+      "wins": 7,
+      "draws": 11,
+      "losses": 22,
+      "games": 40,
+      "score": 0.3125,
+      "elo_diff": -137.0
+    },
+    "bayes_both_vs_const_080x": {
+      "wins": 16,
+      "draws": 8,
+      "losses": 16,
+      "games": 40,
+      "score": 0.5,
+      "elo_diff": -0.0
+    },
+    "bayes_tight_vs_const_080x": {
+      "wins": 17,
+      "draws": 8,
+      "losses": 15,
+      "games": 40,
+      "score": 0.525,
+      "elo_diff": 17.4
+    }
+  },
+  "h26": {
+    "n_train": 466253,
+    "n_val": 94875,
+    "std_mse": 0.01975,
+    "std_mae": 0.08693,
+    "irls1_mse": 0.019786,
+    "irls1_mae": 0.08619,
+    "irls2_mse": 0.019787,
+    "irls2_mae": 0.08615,
+    "h2h_irls1_vs_std": {
+      "wins": 13,
+      "draws": 5,
+      "losses": 22,
+      "games": 40,
+      "score": 0.3875,
+      "elo_diff": -79.5
+    }
+  }
+}

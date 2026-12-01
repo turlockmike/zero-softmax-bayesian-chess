@@ -1,0 +1,65 @@
+{
+  "phase1_king_psqt": {
+    "king_hill_mg": 0.0004,
+    "king_backrank_mg": -0.0037,
+    "hill_minus_safe": 0.0041
+  },
+  "phase1_cal_std": {
+    "mse": 0.02906331287700427,
+    "z2": 0.2075165169411713,
+    "nll": 0.03981011629862162
+  },
+  "phase2_shock_koth": {
+    "mse": 0.11046805721686309,
+    "z2": 0.7887917396806854,
+    "nll": 0.3304363723986966
+  },
+  "phase2_shock_ratio": 3.801,
+  "spawned_at_round": 1,
+  "phase2_king_psqt_koth": {
+    "king_hill_mg": 0.0926,
+    "king_backrank_mg": -0.0919,
+    "hill_minus_safe": 0.1845
+  },
+  "koth_h2h_habit1_vs_habit0": {
+    "wins": 3,
+    "draws": 0,
+    "losses": 27,
+    "games": 30,
+    "score": 0.1,
+    "elo_diff": -381.7
+  },
+  "phase3_nll_h0": {
+    "mse": 0.02906331287700427,
+    "z2": 0.2075165169411713,
+    "nll": 0.03981011629862162
+  },
+  "phase3_nll_h1": {
+    "mse": 0.05934083298496862,
+    "z2": 0.42340214949677124,
+    "nll": 0.14808052508530878
+  },
+  "recalled_habit": 0,
+  "sf_2000_retention": {
+    "CRP_Recalled_Habit0": {
+      "wins": 5,
+      "draws": 8,
+      "losses": 7,
+      "games": 20,
+      "score": 0.45,
+      "cap_draws": 0,
+      "ms_per_move": 32.5,
+      "nps": 7411339
+    },
+    "SingleHabit_AfterKOTH": {
+      "wins": 0,
+      "draws": 2,
+      "losses": 18,
+      "games": 20,
+      "score": 0.05,
+      "cap_draws": 0,
+      "ms_per_move": 22.1,
+      "nps": 6110669
+    }
+  }
+}

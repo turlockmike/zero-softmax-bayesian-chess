@@ -1,0 +1,51 @@
+{
+  "mse_1habit": 0.023827,
+  "arms": {
+    "Geom24_K4": {
+      "val_mse": 0.023239,
+      "gain_pct": 2.47,
+      "leaf_h2h": {
+        "wins": 15,
+        "draws": 10,
+        "losses": 15,
+        "games": 40,
+        "score": 0.5,
+        "elo_diff": -0.0,
+        "cap_draws": 1,
+        "nps_a_m": 7.73,
+        "nps_b_m": 7.85
+      },
+      "root_h2h": {
+        "wins": 18,
+        "draws": 4,
+        "losses": 18,
+        "games": 40,
+        "score": 0.5,
+        "elo_diff": -0.0
+      }
+    },
+    "ProperPrior_K4": {
+      "val_mse": 0.023046,
+      "gain_pct": 3.28,
+      "leaf_h2h": {
+        "wins": 11,
+        "draws": 6,
+        "losses": 23,
+        "games": 40,
+        "score": 0.35,
+        "elo_diff": -107.5,
+        "cap_draws": 0,
+        "nps_a_m": 7.91,
+        "nps_b_m": 8.02
+      },
+      "root_h2h": {
+        "wins": 11,
+        "draws": 10,
+        "losses": 19,
+        "games": 40,
+        "score": 0.4,
+        "elo_diff": -70.4
+      }
+    }
+  }
+}

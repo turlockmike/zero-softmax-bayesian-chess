@@ -1,0 +1,88 @@
+{
+  "h13": {
+    "walk_drift": 7.152557373046875e-07,
+    "max_f32_diff": 0.00013,
+    "max_antisym": 0.0,
+    "nps_f32_1t_m": 4.19,
+    "nps_q16_1t_m": 4.98,
+    "speedup_1t": 1.19,
+    "nps_f32_8t_m": 23.58,
+    "nps_q16_8t_m": 29.18,
+    "speedup_8t": 1.237,
+    "matched_node_limit": 1484705,
+    "sf_q16_8t": {
+      "2500": {
+        "wins": 3,
+        "draws": 11,
+        "losses": 6,
+        "games": 20,
+        "score": 0.425,
+        "cap_draws": 0,
+        "ms_per_move": 198.3,
+        "nps": 32705183
+      },
+      "2600": {
+        "wins": 5,
+        "draws": 6,
+        "losses": 9,
+        "games": 20,
+        "score": 0.4,
+        "cap_draws": 0,
+        "ms_per_move": 155.3,
+        "nps": 39756053
+      },
+      "2700": {
+        "wins": 3,
+        "draws": 9,
+        "losses": 8,
+        "games": 20,
+        "score": 0.375,
+        "cap_draws": 0,
+        "ms_per_move": 154.3,
+        "nps": 40525958
+      },
+      "2800": {
+        "wins": 1,
+        "draws": 5,
+        "losses": 14,
+        "games": 20,
+        "score": 0.175,
+        "cap_draws": 1,
+        "ms_per_move": 153.0,
+        "nps": 38324415
+      }
+    },
+    "est_elo_q16_8t": 2525
+  },
+  "h12": {
+    "diag_var_p25": 5.2e-05,
+    "diag_var_p50": 5.5e-05,
+    "diag_var_p75": 5.8e-05,
+    "h2h": {
+      "epistemic_lmr_both": {
+        "wins": 20,
+        "draws": 7,
+        "losses": 13,
+        "games": 40,
+        "score": 0.5875,
+        "elo_diff": 61.4
+      },
+      "extend_uncertain_only": {
+        "wins": 15,
+        "draws": 9,
+        "losses": 16,
+        "games": 40,
+        "score": 0.4875,
+        "elo_diff": -8.7
+      },
+      "prune_confident_only": {
+        "wins": 17,
+        "draws": 9,
+        "losses": 14,
+        "games": 40,
+        "score": 0.5375,
+        "elo_diff": 26.1
+      }
+    }
+  }
+}

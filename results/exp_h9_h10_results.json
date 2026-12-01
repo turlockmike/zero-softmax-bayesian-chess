@@ -1,0 +1,573 @@
+{
+  "gold_ref_mse": 0.02516,
+  "h9_stats": {
+    "thomp_std": {
+      "name": "thomp_std",
+      "explore_mode": 0,
+      "scale_mult": 1.0,
+      "games": 8384,
+      "mates": 2754,
+      "pos": 780260,
+      "gold_mse": 0.02664,
+      "mg_diffs": [
+        0.0454,
+        0.1031,
+        0.1205,
+        0.1959,
+        0.3136
+      ],
+      "curve": [
+        {
+          "rd": 1,
+          "t": 4.1,
+          "games": 256,
+          "gold_mse": 0.10073,
+          "sig": 0.4719
+        },
+        {
+          "rd": 3,
+          "t": 5.0,
+          "games": 768,
+          "gold_mse": 0.05913,
+          "sig": 0.0255
+        },
+        {
+          "rd": 6,
+          "t": 6.5,
+          "games": 1536,
+          "gold_mse": 0.04128,
+          "sig": 0.0152
+        },
+        {
+          "rd": 10,
+          "t": 9.4,
+          "games": 2528,
+          "gold_mse": 0.03382,
+          "sig": 0.011
+        },
+        {
+          "rd": 15,
+          "t": 15.5,
+          "games": 3648,
+          "gold_mse": 0.03011,
+          "sig": 0.0105
+        },
+        {
+          "rd": 22,
+          "t": 23.7,
+          "games": 5216,
+          "gold_mse": 0.02798,
+          "sig": 0.0105
+        },
+        {
+          "rd": 30,
+          "t": 40.3,
+          "games": 6624,
+          "gold_mse": 0.02702,
+          "sig": 0.0118
+        },
+        {
+          "rd": 41,
+          "t": 65.5,
+          "games": 8384,
+          "gold_mse": 0.02676,
+          "sig": 0.0114
+        }
+      ]
+    },
+    "const_std": {
+      "name": "const_std",
+      "explore_mode": 1,
+      "scale_mult": 1.0,
+      "games": 9760,
+      "mates": 3024,
+      "pos": 882637,
+      "gold_mse": 0.02732,
+      "mg_diffs": [
+        0.0479,
+        0.0948,
+        0.1386,
+        0.1856,
+        0.3204
+      ],
+      "curve": [
+        {
+          "rd": 1,
+          "t": 0.2,
+          "games": 256,
+          "gold_mse": 0.09466,
+          "sig": 0.5083
+        },
+        {
+          "rd": 3,
+          "t": 0.9,
+          "games": 768,
+          "gold_mse": 0.05468,
+          "sig": 0.0257
+        },
+        {
+          "rd": 6,
+          "t": 2.3,
+          "games": 1536,
+          "gold_mse": 0.04279,
+          "sig": 0.0154
+        },
+        {
+          "rd": 10,
+          "t": 4.8,
+          "games": 2560,
+          "gold_mse": 0.04033,
+          "sig": 0.0109
+        },
+        {
+          "rd": 15,
+          "t": 8.2,
+          "games": 3840,
+          "gold_mse": 0.03396,
+          "sig": 0.0106
+        },
+        {
+          "rd": 22,
+          "t": 17.1,
+          "games": 5408,
+          "gold_mse": 0.03037,
+          "sig": 0.011
+        },
+        {
+          "rd": 30,
+          "t": 27.1,
+          "games": 7200,
+          "gold_mse": 0.02872,
+          "sig": 0.0108
+        },
+        {
+          "rd": 46,
+          "t": 65.2,
+          "games": 9760,
+          "gold_mse": 0.02739,
+          "sig": 0.0114
+        }
+      ]
+    },
+    "greedy": {
+      "name": "greedy",
+      "explore_mode": 2,
+      "scale_mult": 1.0,
+      "games": 10336,
+      "mates": 5851,
+      "pos": 869158,
+      "gold_mse": 0.03554,
+      "mg_diffs": [
+        0.0477,
+        0.1383,
+        0.172,
+        0.2353,
+        0.4536
+      ],
+      "curve": [
+        {
+          "rd": 1,
+          "t": 0.2,
+          "games": 256,
+          "gold_mse": 0.14006,
+          "sig": 0.5173
+        },
+        {
+          "rd": 3,
+          "t": 0.8,
+          "games": 768,
+          "gold_mse": 0.04624,
+          "sig": 0.0241
+        },
+        {
+          "rd": 6,
+          "t": 2.1,
+          "games": 1536,
+          "gold_mse": 0.03988,
+          "sig": 0.0144
+        },
+        {
+          "rd": 10,
+          "t": 4.4,
+          "games": 2560,
+          "gold_mse": 0.03657,
+          "sig": 0.0109
+        },
+        {
+          "rd": 15,
+          "t": 7.7,
+          "games": 3840,
+          "gold_mse": 0.03866,
+          "sig": 0.0101
+        },
+        {
+          "rd": 22,
+          "t": 15.7,
+          "games": 5440,
+          "gold_mse": 0.03644,
+          "sig": 0.0108
+        },
+        {
+          "rd": 30,
+          "t": 25.7,
+          "games": 7232,
+          "gold_mse": 0.03588,
+          "sig": 0.0106
+        },
+        {
+          "rd": 49,
+          "t": 66.0,
+          "games": 10336,
+          "gold_mse": 0.03567,
+          "sig": 0.0108
+        }
+      ]
+    },
+    "thomp_true": {
+      "name": "thomp_true",
+      "explore_mode": 0,
+      "scale_mult": 7.0,
+      "games": 9760,
+      "mates": 3134,
+      "pos": 876237,
+      "gold_mse": 0.02745,
+      "mg_diffs": [
+        0.0445,
+        0.0988,
+        0.1346,
+        0.1825,
+        0.3028
+      ],
+      "curve": [
+        {
+          "rd": 1,
+          "t": 0.2,
+          "games": 256,
+          "gold_mse": 0.10498,
+          "sig": 0.4722
+        },
+        {
+          "rd": 3,
+          "t": 0.9,
+          "games": 768,
+          "gold_mse": 0.05662,
+          "sig": 0.0256
+        },
+        {
+          "rd": 6,
+          "t": 2.3,
+          "games": 1536,
+          "gold_mse": 0.04075,
+          "sig": 0.0153
+        },
+        {
+          "rd": 10,
+          "t": 4.9,
+          "games": 2560,
+          "gold_mse": 0.03624,
+          "sig": 0.0109
+        },
+        {
+          "rd": 15,
+          "t": 8.2,
+          "games": 3840,
+          "gold_mse": 0.03512,
+          "sig": 0.0107
+        },
+        {
+          "rd": 22,
+          "t": 16.9,
+          "games": 5408,
+          "gold_mse": 0.03027,
+          "sig": 0.0111
+        },
+        {
+          "rd": 30,
+          "t": 26.6,
+          "games": 7200,
+          "gold_mse": 0.02856,
+          "sig": 0.0107
+        },
+        {
+          "rd": 46,
+          "t": 66.1,
+          "games": 9760,
+          "gold_mse": 0.02742,
+          "sig": 0.0116
+        }
+      ]
+    },
+    "const_true": {
+      "name": "const_true",
+      "explore_mode": 1,
+      "scale_mult": 7.0,
+      "games": 9152,
+      "mates": 2842,
+      "pos": 831120,
+      "gold_mse": 0.02717,
+      "mg_diffs": [
+        0.0437,
+        0.0862,
+        0.1142,
+        0.1883,
+        0.3099
+      ],
+      "curve": [
+        {
+          "rd": 1,
+          "t": 0.3,
+          "games": 256,
+          "gold_mse": 0.09725,
+          "sig": 0.5109
+        },
+        {
+          "rd": 3,
+          "t": 0.9,
+          "games": 768,
+          "gold_mse": 0.05801,
+          "sig": 0.0248
+        },
+        {
+          "rd": 6,
+          "t": 2.2,
+          "games": 1536,
+          "gold_mse": 0.04599,
+          "sig": 0.0153
+        },
+        {
+          "rd": 10,
+          "t": 4.8,
+          "games": 2560,
+          "gold_mse": 0.03567,
+          "sig": 0.011
+        },
+        {
+          "rd": 15,
+          "t": 8.3,
+          "games": 3840,
+          "gold_mse": 0.03461,
+          "sig": 0.0108
+        },
+        {
+          "rd": 22,
+          "t": 18.5,
+          "games": 5408,
+          "gold_mse": 0.03007,
+          "sig": 0.011
+        },
+        {
+          "rd": 30,
+          "t": 31.9,
+          "games": 7072,
+          "gold_mse": 0.0281,
+          "sig": 0.0118
+        },
+        {
+          "rd": 43,
+          "t": 66.3,
+          "games": 9152,
+          "gold_mse": 0.02727,
+          "sig": 0.0113
+        }
+      ]
+    }
+  },
+  "h9_h2h": {
+    "thomp_std_vs_const_std": {
+      "wins": 15,
+      "draws": 3,
+      "losses": 12,
+      "games": 30,
+      "score": 0.55,
+      "elo_diff": 34.9,
+      "cap_draws": 0
+    },
+    "thomp_std_vs_greedy": {
+      "wins": 9,
+      "draws": 5,
+      "losses": 16,
+      "games": 30,
+      "score": 0.3833,
+      "elo_diff": -82.6,
+      "cap_draws": 0
+    },
+    "thomp_true_vs_const_true": {
+      "wins": 15,
+      "draws": 4,
+      "losses": 11,
+      "games": 30,
+      "score": 0.5667,
+      "elo_diff": 46.6,
+      "cap_draws": 1
+    },
+    "thomp_true_vs_greedy": {
+      "wins": 4,
+      "draws": 3,
+      "losses": 23,
+      "games": 30,
+      "score": 0.1833,
+      "elo_diff": -259.5,
+      "cap_draws": 0
+    },
+    "thomp_true_vs_thomp_std": {
+      "wins": 10,
+      "draws": 3,
+      "losses": 17,
+      "games": 30,
+      "score": 0.3833,
+      "elo_diff": -82.6,
+      "cap_draws": 0
+    }
+  },
+  "h10_warm_mse": 0.02772,
+  "h10_stats": {
+    "uniform_d4": {
+      "name": "uniform_d4",
+      "depth": 4,
+      "active_meta": 0,
+      "guard_d": 2,
+      "games": 3840,
+      "games_per_s": 56.14,
+      "pos": 381254,
+      "mates": 2202,
+      "wake_pct": 98.8,
+      "gold_mse": 0.02581
+    },
+    "uniform_d5": {
+      "name": "uniform_d5",
+      "depth": 5,
+      "active_meta": 0,
+      "guard_d": 2,
+      "games": 1792,
+      "games_per_s": 25.32,
+      "pos": 182844,
+      "mates": 951,
+      "wake_pct": 99.0,
+      "gold_mse": 0.02669
+    },
+    "active_d2_6": {
+      "name": "active_d2_6",
+      "depth": 6,
+      "active_meta": 1,
+      "guard_d": 2,
+      "games": 1536,
+      "games_per_s": 22.98,
+      "pos": 158217,
+      "mates": 772,
+      "wake_pct": 75.9,
+      "gold_mse": 0.02568
+    },
+    "active_d3_6": {
+      "name": "active_d3_6",
+      "depth": 6,
+      "active_meta": 1,
+      "guard_d": 3,
+      "games": 1280,
+      "games_per_s": 19.2,
+      "pos": 132026,
+      "mates": 651,
+      "wake_pct": 83.9,
+      "gold_mse": 0.02593
+    }
+  },
+  "h10_h2h": {
+    "active_d2_6_vs_uniform_d4": {
+      "wins": 15,
+      "draws": 7,
+      "losses": 8,
+      "games": 30,
+      "score": 0.6167,
+      "elo_diff": 82.6,
+      "cap_draws": 0
+    },
+    "active_d3_6_vs_uniform_d4": {
+      "wins": 6,
+      "draws": 4,
+      "losses": 20,
+      "games": 30,
+      "score": 0.2667,
+      "elo_diff": -175.7,
+      "cap_draws": 0
+    },
+    "active_d3_6_vs_uniform_d5": {
+      "wins": 16,
+      "draws": 4,
+      "losses": 10,
+      "games": 30,
+      "score": 0.6,
+      "elo_diff": 70.4,
+      "cap_draws": 1
+    },
+    "active_d2_6_vs_uniform_d5": {
+      "wins": 17,
+      "draws": 1,
+      "losses": 12,
+      "games": 30,
+      "score": 0.5833,
+      "elo_diff": 58.5,
+      "cap_draws": 0
+    }
+  },
+  "sf_2000": {
+    "H9_thomp_std": {
+      "games": 20,
+      "wins": 4,
+      "draws": 7,
+      "losses": 9,
+      "fide_draws": 7,
+      "cap_draws": 0,
+      "score": 0.375,
+      "ms_per_move": 28.1,
+      "avg_nodes": 213336,
+      "nps": 7582928
+    },
+    "H9_thomp_true": {
+      "games": 20,
+      "wins": 2,
+      "draws": 6,
+      "losses": 12,
+      "fide_draws": 6,
+      "cap_draws": 0,
+      "score": 0.25,
+      "ms_per_move": 38.5,
+      "avg_nodes": 269275,
+      "nps": 6999550
+    },
+    "H9_greedy": {
+      "games": 20,
+      "wins": 9,
+      "draws": 6,
+      "losses": 5,
+      "fide_draws": 6,
+      "cap_draws": 0,
+      "score": 0.6,
+      "ms_per_move": 30.4,
+      "avg_nodes": 209386,
+      "nps": 6877471
+    },
+    "H10_uniform_d4": {
+      "games": 20,
+      "wins": 8,
+      "draws": 4,
+      "losses": 8,
+      "fide_draws": 4,
+      "cap_draws": 0,
+      "score": 0.5,
+      "ms_per_move": 33.5,
+      "avg_nodes": 234509,
+      "nps": 7000952
+    },
+    "H10_active_d3_6": {
+      "games": 20,
+      "wins": 1,
+      "draws": 6,
+      "losses": 13,
+      "fide_draws": 6,
+      "cap_draws": 0,
+      "score": 0.2,
+      "ms_per_move": 32.5,
+      "avg_nodes": 235032,
+      "nps": 7225383
+    }
+  }
+}

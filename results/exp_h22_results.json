@@ -1,0 +1,44 @@
+{
+  "king_psqt_std": {
+    "king_hill_mg": 0.0004,
+    "king_backrank_mg": -0.0037,
+    "hill_minus_safe": 0.0041
+  },
+  "king_psqt_koth_anchored": {
+    "king_hill_mg": 0.1775,
+    "king_backrank_mg": -0.0894,
+    "hill_minus_safe": 0.2668
+  },
+  "mg_std": [
+    0.0286,
+    0.0862,
+    0.1187,
+    0.1824,
+    0.2635
+  ],
+  "mg_koth": [
+    0.068,
+    0.1854,
+    0.1876,
+    0.1768,
+    0.448
+  ],
+  "koth_h2h_40g": {
+    "wins": 28,
+    "draws": 0,
+    "losses": 12,
+    "games": 40,
+    "score": 0.7,
+    "elo_diff": 147.2
+  },
+  "return_nll_h0": {
+    "mse": 0.01958522592767175,
+    "z2": 0.13984328029807075,
+    "nll": 0.005958888203529988
+  },
+  "return_nll_h1": {
+    "mse": 0.03814378390204147,
+    "z2": 0.2722158574711415,
+    "nll": 0.07234834733810523
+  }
+}
