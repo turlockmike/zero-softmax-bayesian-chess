@@ -572,6 +572,7 @@ struct SearchWorker {
                 }
             }
             if (!b.make_move_check(m, u)) continue;
+            __builtin_prefetch(&tt->buckets[b.hash & tt->mask]);
             legal++;
             int sc = -qsearch(b, -beta, -alpha, ply + 1, qply + 1);
             b.unmake_move(m, u);
@@ -750,6 +751,7 @@ struct SearchWorker {
                 else if (!pv_node && tt_score >= beta) ext = -1;
             }
             if (b.make_move_check(tt_m, u)) {
+                __builtin_prefetch(&tt->buckets[b.hash & tt->mask]);
                 tried_tt_m16 = tt_mv16;
                 legal++;
                 rep_hist[hlen] = b.hash;
@@ -881,6 +883,7 @@ struct SearchWorker {
             }
 
             if (!b.make_move_check(m, u)) continue;
+            __builtin_prefetch(&tt->buckets[b.hash & tt->mask]);
             legal++;
             rep_hist[hlen] = b.hash;
             ss[ply].move = m; ss[ply].moved_pt = moved_pt;

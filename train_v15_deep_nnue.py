@@ -46,11 +46,15 @@ QW2 = 128
 
 
 class V15DeepBayesianNNUE(nn.Module):
-    def __init__(self, use_factorizer: bool = True, drop_p: float = 0.08, h1: int = HKP_H1):
+    def __init__(self, use_factorizer: bool = True, drop_p: float = 0.08, h1: int = HKP_H1, l2_out: int = L2_OUT):
         super().__init__()
         self.use_factorizer = use_factorizer
         self.h1 = h1
         self.pair = h1 // 2
+        self.l2_out = l2_out
+        self.l2_nl = l2_out - 1
+        self.l3_in = 2 * self.l2_nl
+        self.phi_dim = L3_OUT + self.l2_nl + 1 + 1 + 6 + 2
 
         # L1 Feature Transformer + 3-Level Factorizer (Zero runtime cost when folded!)
         self.emb = nn.EmbeddingBag(HKP_IN + 1, self.h1, mode="sum", padding_idx=HKP_IN)
@@ -63,14 +67,14 @@ class V15DeepBayesianNNUE(nn.Module):
         self.psqt_rank = nn.EmbeddingBag(8 * 11 * 64 + 1, N_BUCKETS, mode="sum", padding_idx=8 * 11 * 64)
         self.psqt_shared = nn.EmbeddingBag(11 * 64 + 1, N_BUCKETS, mode="sum", padding_idx=11 * 64)
 
-        # Bucketed L2 (h1 -> 16) and L3 (30 -> 32)
-        self.w2 = nn.Parameter(torch.empty(N_BUCKETS, L2_OUT, 2 * self.pair))
-        self.b2 = nn.Parameter(torch.zeros(N_BUCKETS, L2_OUT))
-        self.w3 = nn.Parameter(torch.empty(N_BUCKETS, L3_OUT, L3_IN))
+        # Bucketed L2 (h1 -> l2_out) and L3 (l3_in -> 32)
+        self.w2 = nn.Parameter(torch.empty(N_BUCKETS, self.l2_out, 2 * self.pair))
+        self.b2 = nn.Parameter(torch.zeros(N_BUCKETS, self.l2_out))
+        self.w3 = nn.Parameter(torch.empty(N_BUCKETS, L3_OUT, self.l3_in))
         self.b3 = nn.Parameter(torch.zeros(N_BUCKETS, L3_OUT))
 
         # Bucketed Linear Head (replaced by Exact Closed-Form Bayesian Cholesky after SGD!)
-        self.out_w = nn.Parameter(torch.zeros(N_BUCKETS, PHI_DIM))
+        self.out_w = nn.Parameter(torch.zeros(N_BUCKETS, self.phi_dim))
         self.out_b = nn.Parameter(torch.zeros(N_BUCKETS))
         self.drop = nn.Dropout(drop_p)
 
@@ -91,8 +95,8 @@ class V15DeepBayesianNNUE(nn.Module):
             self.w3.mul_(0.6)
             self.b2.fill_(0.10)
             self.b3.fill_(0.05)
-            self.out_w[:, L3_OUT + 15].fill_(0.5)   # h2_skip anchor
-            self.out_w[:, L3_OUT + 16].fill_(1.0)   # psqt_diff anchor
+            self.out_w[:, L3_OUT + self.l2_nl].fill_(0.5)   # h2_skip anchor
+            self.out_w[:, L3_OUT + self.l2_nl + 1].fill_(1.0)   # psqt_diff anchor
             self.emb.weight[HKP_IN].zero_()
             self.emb_rank.weight[8 * 11 * 64].zero_()
             self.emb_shared.weight[11 * 64].zero_()
@@ -158,10 +162,10 @@ class V15DeepBayesianNNUE(nn.Module):
         b2_b = self.b2[bk]  # [B, 16]
         u2 = torch.bmm(w2_b, x2.unsqueeze(2)).squeeze(2) + b2_b  # [B, 16]
 
-        c2 = torch.clamp(u2[:, :15], 0.0, 1.0)
+        c2 = torch.clamp(u2[:, :self.l2_nl], 0.0, 1.0)
         s2 = c2 * c2
-        h2_skip = u2[:, 15:16]
-        x3 = torch.cat([c2, s2], dim=1)  # [B, 30]
+        h2_skip = u2[:, self.l2_nl:self.l2_out]
+        x3 = torch.cat([c2, s2], dim=1)
 
         # Bucketed L3 (30 -> 32, SCReLU)
         w3_b = self.w3[bk]  # [B, 32, 30]
@@ -269,6 +273,29 @@ def load_v15_bin_loader(work_dir: Path):
     return lib
 
 
+def fit_auto_wdl_k(bin_paths, max_shards: int = 4) -> float:
+    """100% Pure-RL FIDE Calibration: find k > 0 minimizing E[(sc/(k+|sc|) - wdl)^2] directly from self-play data."""
+    dt = np.dtype([('pcs', '32u1'), ('stm', 'u1'), ('castle', 'u1'), ('sc', '<i2'), ('wdl', 'i1'), ('ply', 'u1'), ('flags', '<u2')])
+    chunks = []
+    for p in list(bin_paths)[:max_shards]:
+        arr = np.fromfile(p, dtype=dt)
+        if len(arr) > 0:
+            chunks.append(arr)
+    if not chunks:
+        return 400.0
+    all_s = np.concatenate(chunks)
+    sc = all_s['sc'].astype(np.float64)
+    abs_sc = np.abs(sc)
+    wdl = all_s['wdl'].astype(np.float64)
+    best_k, best_mse = 400.0, 1e9
+    for k in range(60, 1001, 10):
+        pred = sc / (float(k) + abs_sc)
+        mse = float(np.mean((pred - wdl) ** 2))
+        if mse < best_mse:
+            best_mse, best_k = mse, float(k)
+    return best_k
+
+
 def load_v15_bin_shards(work_dir: Path, bin_paths, w_score: float = 0.55, cp_k: float = 400.0, max_pos: int = 0):
     """Load ultra-compact Gen-3/Gen-4 C++ bitpacked .bin shards (40 bytes/pos) into int16 via OpenMP C++ extractor!"""
     lib = load_v15_bin_loader(work_dir)
@@ -318,7 +345,7 @@ def solve_8bucket_cholesky_v15(
     Solves [phi(57), 1.0(bias)] -> exact posterior mean W8_out [8, 58] and covariance Sigma8 [8, 58, 58].
     """
     net.eval()
-    D = PHI_DIM + 1  # +1 for learned per-bucket STM tempo/bias intercept!
+    D = net.phi_dim + 1  # +1 for learned per-bucket STM tempo/bias intercept!
     inv_v = 1.0 / obs_var
     n = len(y_tr)
     grams = [torch.zeros((D, D), device=DEVICE, dtype=torch.float64) for _ in range(N_BUCKETS)]
@@ -403,7 +430,7 @@ def solve_8bucket_laplace_cholesky_v15(
     net: V15DeepBayesianNNUE,
     tr_stm, tr_nstm, tr_bk, tr_ex8, y_tr,
     va_stm, va_nstm, va_bk, va_ex8, y_va_t,
-    priors=(1.0, 10.0, 50.0, 200.0),
+    priors=(10.0, 100.0, 500.0, 2000.0, 10000.0, 50000.0),
     n_iters: int = 4,
 ):
     """
@@ -414,7 +441,7 @@ def solve_8bucket_laplace_cholesky_v15(
     Returns exact posterior mean W8 [8, 58] and Laplace covariance Sigma8 [8, 58, 58].
     """
     net.eval()
-    D = PHI_DIM + 1
+    D = net.phi_dim + 1
     n = len(y_tr)
     eye = torch.eye(D, device=DEVICE, dtype=torch.float64)
 
@@ -440,8 +467,8 @@ def solve_8bucket_laplace_cholesky_v15(
 
     # Initialize from trained SGD linear head
     W_init = torch.zeros((N_BUCKETS, D), device=DEVICE, dtype=torch.float64)
-    W_init[:, :PHI_DIM] = net.out_w.detach().to(torch.float64)
-    W_init[:, PHI_DIM] = net.out_b.detach().to(torch.float64)
+    W_init[:, :net.phi_dim] = net.out_w.detach().to(torch.float64)
+    W_init[:, net.phi_dim] = net.out_b.detach().to(torch.float64)
     init_mse = eval_w8_mse(W_init.to(torch.float32))
     print(f"    [Laplace Cholesky] Init SGD head Val Rational-WDL MSE = {init_mse:.6f}", flush=True)
 
@@ -505,7 +532,7 @@ def solve_8bucket_laplace_cholesky_v15(
                 dw = torch.cholesky_solve(rhs.unsqueeze(-1), Lb).squeeze(-1)
                 W_cand[b] = W_cur[b] + dw
                 S_cand[b] = torch.cholesky_inverse(Lb).to(torch.float32)
-            for step in (1.0, 0.5):
+            for step in (1.0, 0.5, 0.25):
                 Wt = W_cur + step * (W_cand - W_cur)
                 mse = eval_w8_mse(Wt.to(torch.float32))
                 if mse < it_best_mse:
@@ -612,7 +639,7 @@ def export_bv15(net: V15DeepBayesianNNUE, W8: torch.Tensor, learned_pv6: np.ndar
 
     with open(out_path, "wb") as f:
         f.write(b"BV15NNUE")
-        f.write(struct.pack("<6I", HKP_IN, net.h1, N_BUCKETS, L2_OUT, L3_OUT, PHI_DIM + 1))
+        f.write(struct.pack("<6I", HKP_IN, net.h1, N_BUCKETS, net.l2_out, L3_OUT, net.phi_dim + 1))
         f.write(w1_q.tobytes())
         f.write(b1_q.tobytes())
         f.write(psqt.tobytes())
@@ -634,6 +661,7 @@ def main():
     ap.add_argument("--bin-dir", type=str, default="")
     ap.add_argument("--extra-bin-dir", type=str, default="")
     ap.add_argument("--h1", type=int, default=HKP_H1)
+    ap.add_argument("--l2-out", type=int, default=L2_OUT)
     ap.add_argument("--w-score", type=float, default=0.55)
     ap.add_argument("--cp-k", type=float, default=400.0)
     ap.add_argument("--init-pt", type=str, default="")
@@ -644,6 +672,7 @@ def main():
     ap.add_argument("--emb-wd", type=float, default=0.04)
     ap.add_argument("--pure-mse", action="store_true")
     ap.add_argument("--linear-cp", action="store_true", help="Output unbounded linear CP (z); apply zero-softmax rational squash z/(1+|z|) ONLY in loss + Laplace Cholesky!")
+    ap.add_argument("--auto-wdl-k", action="store_true", help="Auto-calibrate per-directory rational cp_k against FIDE WDL outcomes (prevents multi-gen squash contraction!)")
     ap.add_argument("--out-pt", type=str, default="C:/workspace/zero-softmax-bayesian-chess/chess_v15_deep_model.pt")
     ap.add_argument("--out-bv15", type=str, default="C:/workspace/zero-softmax-bayesian-chess/v15_1.bv15")
     ap.add_argument("--out-json", type=str, default="C:/workspace/zero-softmax-bayesian-chess/results/chess_v15_deep_net.json")
@@ -654,20 +683,31 @@ def main():
 
     t0 = time.perf_counter()
     if args.bin_dir and Path(args.bin_dir).is_dir():
-        bin_paths = sorted(p for p in Path(args.bin_dir).glob("*.bin") if p.stat().st_size >= 39_000_000)
+        main_bins = sorted(p for p in Path(args.bin_dir).glob("*.bin") if p.stat().st_size >= 39_000_000)
+        extra_bins = []
         if args.extra_bin_dir and Path(args.extra_bin_dir).is_dir():
-            bin_paths += sorted(p for p in Path(args.extra_bin_dir).glob("*.bin") if p.stat().st_size >= 39_000_000)
-        print(f"=== V15-NET DEEP ZERO-SOFTMAX BAYESIAN NNUE TRAINER | h1={args.h1} | {len(bin_paths)} complete .bin shards | device={DEVICE} ===", flush=True)
-        val_bins = [bin_paths[-1]]
-        tr_bins = bin_paths[:-1] if len(bin_paths) > 1 else bin_paths
-        print(f"Train .bin shards: {len(tr_bins)} | Unseen Val .bin shard: {[p.name for p in val_bins]}", flush=True)
-        tr_stm, tr_nstm, tr_bk, tr_ex8, y_tr = load_v15_bin_shards(work_dir, tr_bins, w_score=args.w_score, cp_k=args.cp_k)
-        if len(bin_paths) == 1:
+            extra_bins = sorted(p for p in Path(args.extra_bin_dir).glob("*.bin") if p.stat().st_size >= 39_000_000)
+        tot_bins = len(main_bins) + len(extra_bins)
+        print(f"=== V15-NET DEEP ZERO-SOFTMAX BAYESIAN NNUE TRAINER | h1={args.h1} | {tot_bins} complete .bin shards | device={DEVICE} ===", flush=True)
+        val_bins = [main_bins[-1]]
+        tr_main = main_bins[:-1] if len(main_bins) > 1 else main_bins
+        k_main = fit_auto_wdl_k(main_bins) if args.auto_wdl_k else args.cp_k
+        k_extra = fit_auto_wdl_k(extra_bins) if (args.auto_wdl_k and extra_bins) else args.cp_k
+        print(f"Train .bin shards: {len(tr_main)} main (cp_k={k_main:.0f}) + {len(extra_bins)} extra (cp_k={k_extra:.0f}) | Unseen Val: {[p.name for p in val_bins]}", flush=True)
+        tr_stm, tr_nstm, tr_bk, tr_ex8, y_tr = load_v15_bin_shards(work_dir, tr_main, w_score=args.w_score, cp_k=k_main)
+        if extra_bins:
+            e_stm, e_nstm, e_bk, e_ex8, y_e = load_v15_bin_shards(work_dir, extra_bins, w_score=args.w_score, cp_k=k_extra)
+            tr_stm = torch.cat([tr_stm, e_stm], dim=0)
+            tr_nstm = torch.cat([tr_nstm, e_nstm], dim=0)
+            tr_bk = torch.cat([tr_bk, e_bk], dim=0)
+            tr_ex8 = torch.cat([tr_ex8, e_ex8], dim=0)
+            y_tr = np.concatenate([y_tr, y_e], axis=0)
+        if len(main_bins) == 1 and not extra_bins:
             n_v = min(300_000, len(y_tr) // 10)
             va_stm, va_nstm, va_bk, va_ex8, y_va = tr_stm[-n_v:], tr_nstm[-n_v:], tr_bk[-n_v:], tr_ex8[-n_v:], y_tr[-n_v:]
             tr_stm, tr_nstm, tr_bk, tr_ex8, y_tr = tr_stm[:-n_v], tr_nstm[:-n_v], tr_bk[:-n_v], tr_ex8[:-n_v], y_tr[:-n_v]
         else:
-            va_stm, va_nstm, va_bk, va_ex8, y_va = load_v15_bin_shards(work_dir, val_bins, w_score=args.w_score, cp_k=args.cp_k)
+            va_stm, va_nstm, va_bk, va_ex8, y_va = load_v15_bin_shards(work_dir, val_bins, w_score=args.w_score, cp_k=k_main)
     else:
         shard_paths = sorted(Path(args.shards_dir).glob("*.npz"))
         val_paths = [shard_paths[-1]]
@@ -680,7 +720,7 @@ def main():
         va_stm, va_nstm, va_bk, va_ex8, y_va = load_v14_shards_as_stm(lib_v14, val_paths)
     print(f"Loaded {len(y_tr):,} train / {len(y_va):,} unseen val STM positions in {time.perf_counter()-t0:.1f}s", flush=True)
 
-    net = V15DeepBayesianNNUE(use_factorizer=True, drop_p=args.drop, h1=args.h1).to(DEVICE)
+    net = V15DeepBayesianNNUE(use_factorizer=True, drop_p=args.drop, h1=args.h1, l2_out=args.l2_out).to(DEVICE)
     if args.init_pt and Path(args.init_pt).is_file():
         ck_init = torch.load(args.init_pt, map_location="cpu", weights_only=True)
         net.load_state_dict(ck_init["nnue"], strict=False)

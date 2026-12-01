@@ -1,0 +1,24 @@
+{
+  "arch": "V15-Net (HalfKAv2_hm 22528->1024(STM+NSTM)->L2(16)->L3(32)->8x58 Exact Bayesian Cholesky + King-Rel PSQT)",
+  "train_pos": 38000000,
+  "val_pos": 1000000,
+  "sgd_val_mse": 0.0330834724009037,
+  "chol_val_mse": 0.0330834724009037,
+  "best_prior": 10.0,
+  "emergent_pv5": [
+    0.4658,
+    1.3566,
+    1.6019,
+    1.7699,
+    3.0453
+  ],
+  "emergent_ratios": [
+    1.0,
+    2.91,
+    3.44,
+    3.8,
+    6.54
+  ],
+  "color_sym_err": 4.470348358154297e-08,
+  "train_sec": 721.1
+}

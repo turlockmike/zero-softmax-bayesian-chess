@@ -55,10 +55,15 @@ static constexpr int HKP_IN       = HKP_BUCKETS * 11 * 64; // 22,528
 static constexpr int HKP_H1       = HKP_H1_VAL;
 static constexpr int HKP_PAIR     = HKP_H1 / 2;
 static constexpr int N_BUCKETS    = 8;
-static constexpr int V15_L2_OUT   = 16;
-static constexpr int V15_L3_IN    = 30;
+#ifndef V15_L2_OUT_VAL
+#define V15_L2_OUT_VAL 16
+#endif
+static constexpr int V15_L2_OUT   = V15_L2_OUT_VAL;
+static constexpr int V15_L2_NL    = V15_L2_OUT - 1;
+static constexpr int V15_L3_IN    = 2 * V15_L2_NL;
+static constexpr int V15_L3_PAD   = ((V15_L3_IN + 7) / 8) * 8;
 static constexpr int V15_L3_OUT   = 32;
-static constexpr int V15_PHI_P1   = 58; // 32 h3 + 15 c2 + 1 h2_skip + 1 psqt_diff + 6 diff6 + 2 castle + 1 bias
+static constexpr int V15_PHI_P1   = V15_L3_OUT + V15_L2_NL + 1 + 1 + 6 + 2 + 1; // 58 (L2=16) or 74 (L2=32)
 static constexpr int ACC_STACK_SZ = 144;
 
 static constexpr int QA           = 255;
@@ -224,7 +229,7 @@ struct NNUEWeights {
     alignas(32) int8_t  v15_w2_sparse[N_BUCKETS][(2 * HKP_PAIR) / 4][V15_L2_OUT * 4];
     alignas(32) float   v15_b2[N_BUCKETS][V15_L2_OUT];
     alignas(32) float   v15_w3[N_BUCKETS][V15_L3_OUT][V15_L3_IN];
-    alignas(32) float   v15_w3_pad[N_BUCKETS][V15_L3_OUT][32];
+    alignas(32) float   v15_w3_pad[N_BUCKETS][V15_L3_OUT][V15_L3_PAD];
     alignas(32) float   v15_b3[N_BUCKETS][V15_L3_OUT];
     alignas(32) float   v15_wout[N_BUCKETS][V15_PHI_P1];
 
@@ -1071,35 +1076,40 @@ static inline float eval_v15_deep_raw(const Board& b, const NNUEWeights& W) {
         }
     }
 
-    // 2. Bucketed L2 (2*HKP_PAIR uint8 -> 16 float via branchless 4-row-unrolled 32-byte AVX2 maddubs!)
+    // 2. Bucketed L2 (2*HKP_PAIR uint8 -> V15_L2_OUT float via 8-row-unrolled 32-byte AVX2 maddubs!)
     alignas(32) float u2[V15_L2_OUT];
     __m256i v_ones = _mm256_set1_epi16(1);
-    for (int k = 0; k < V15_L2_OUT; k += 4) {
+    for (int k = 0; k < V15_L2_OUT; k += 8) {
         const int8_t* w0 = W.v15_w2_q[bk][k + 0];
         const int8_t* w1 = W.v15_w2_q[bk][k + 1];
         const int8_t* w2 = W.v15_w2_q[bk][k + 2];
         const int8_t* w3 = W.v15_w2_q[bk][k + 3];
-        __m256i a0 = _mm256_setzero_si256();
-        __m256i a1 = _mm256_setzero_si256();
-        __m256i a2 = _mm256_setzero_si256();
-        __m256i a3 = _mm256_setzero_si256();
+        const int8_t* w4 = W.v15_w2_q[bk][k + 4];
+        const int8_t* w5 = W.v15_w2_q[bk][k + 5];
+        const int8_t* w6 = W.v15_w2_q[bk][k + 6];
+        const int8_t* w7 = W.v15_w2_q[bk][k + 7];
+        __m256i a0 = _mm256_setzero_si256(), a1 = _mm256_setzero_si256();
+        __m256i a2 = _mm256_setzero_si256(), a3 = _mm256_setzero_si256();
+        __m256i a4 = _mm256_setzero_si256(), a5 = _mm256_setzero_si256();
+        __m256i a6 = _mm256_setzero_si256(), a7 = _mm256_setzero_si256();
         for (int j = 0; j < 2 * HKP_PAIR; j += 32) {
             __m256i vx = _mm256_load_si256((const __m256i*)(x2 + j));
             a0 = _mm256_add_epi32(a0, _mm256_madd_epi16(_mm256_maddubs_epi16(vx, _mm256_load_si256((const __m256i*)(w0 + j))), v_ones));
             a1 = _mm256_add_epi32(a1, _mm256_madd_epi16(_mm256_maddubs_epi16(vx, _mm256_load_si256((const __m256i*)(w1 + j))), v_ones));
             a2 = _mm256_add_epi32(a2, _mm256_madd_epi16(_mm256_maddubs_epi16(vx, _mm256_load_si256((const __m256i*)(w2 + j))), v_ones));
             a3 = _mm256_add_epi32(a3, _mm256_madd_epi16(_mm256_maddubs_epi16(vx, _mm256_load_si256((const __m256i*)(w3 + j))), v_ones));
+            a4 = _mm256_add_epi32(a4, _mm256_madd_epi16(_mm256_maddubs_epi16(vx, _mm256_load_si256((const __m256i*)(w4 + j))), v_ones));
+            a5 = _mm256_add_epi32(a5, _mm256_madd_epi16(_mm256_maddubs_epi16(vx, _mm256_load_si256((const __m256i*)(w5 + j))), v_ones));
+            a6 = _mm256_add_epi32(a6, _mm256_madd_epi16(_mm256_maddubs_epi16(vx, _mm256_load_si256((const __m256i*)(w6 + j))), v_ones));
+            a7 = _mm256_add_epi32(a7, _mm256_madd_epi16(_mm256_maddubs_epi16(vx, _mm256_load_si256((const __m256i*)(w7 + j))), v_ones));
         }
-        __m256i h01 = _mm256_hadd_epi32(a0, a1);
-        __m256i h23 = _mm256_hadd_epi32(a2, a3);
-        __m256i h0123 = _mm256_hadd_epi32(h01, h23);
-        __m128i sum4 = _mm_add_epi32(_mm256_castsi256_si128(h0123), _mm256_extracti128_si256(h0123, 1));
-        alignas(16) int32_t tmp4[4];
-        _mm_store_si128((__m128i*)tmp4, sum4);
-        u2[k + 0] = (float)tmp4[0] * Q_INV_L2 + W.v15_b2[bk][k + 0];
-        u2[k + 1] = (float)tmp4[1] * Q_INV_L2 + W.v15_b2[bk][k + 1];
-        u2[k + 2] = (float)tmp4[2] * Q_INV_L2 + W.v15_b2[bk][k + 2];
-        u2[k + 3] = (float)tmp4[3] * Q_INV_L2 + W.v15_b2[bk][k + 3];
+        __m256i h0123 = _mm256_hadd_epi32(_mm256_hadd_epi32(a0, a1), _mm256_hadd_epi32(a2, a3));
+        __m256i h4567 = _mm256_hadd_epi32(_mm256_hadd_epi32(a4, a5), _mm256_hadd_epi32(a6, a7));
+        __m128i s03 = _mm_add_epi32(_mm256_castsi256_si128(h0123), _mm256_extracti128_si256(h0123, 1));
+        __m128i s47 = _mm_add_epi32(_mm256_castsi256_si128(h4567), _mm256_extracti128_si256(h4567, 1));
+        __m256  s8f = _mm256_cvtepi32_ps(_mm256_set_m128i(s47, s03));
+        __m256  res = _mm256_fmadd_ps(s8f, _mm256_set1_ps(Q_INV_L2), _mm256_loadu_ps(&W.v15_b2[bk][k]));
+        _mm256_storeu_ps(&u2[k], res);
     }
     #else
     for (int j = 0; j < HKP_PAIR; ++j) {
@@ -1119,37 +1129,47 @@ static inline float eval_v15_deep_raw(const Board& b, const NNUEWeights& W) {
     }
     #endif
 
-    // 3. Dual Activation (CReLU + SCReLU -> 32 padded) + AVX2 L3 (32 -> 32 SCReLU) + Exact Cholesky Head!
-    alignas(32) float x3[32];
-    for (int k = 0; k < 15; ++k) {
+    // 3. Dual Activation (CReLU + SCReLU -> V15_L3_PAD) + AVX2 L3 (V15_L3_PAD -> 32 SCReLU) + Exact Cholesky Head!
+    alignas(32) float x3[V15_L3_PAD];
+    for (int k = 0; k < V15_L2_NL; ++k) {
         float c = (u2[k] < 0.0f) ? 0.0f : ((u2[k] > 1.0f) ? 1.0f : u2[k]);
         x3[k] = c;
-        x3[15 + k] = c * c;
+        x3[V15_L2_NL + k] = c * c;
     }
-    x3[30] = 0.0f; x3[31] = 0.0f;
+    for (int k = V15_L3_IN; k < V15_L3_PAD; ++k) x3[k] = 0.0f;
 
     const float* wo = W.v15_wout[bk];
-    float out = wo[57]; // Learned STM bias/tempo
+    float out = wo[V15_PHI_P1 - 1]; // Learned STM bias/tempo
     #ifdef __AVX2__
-    __m256 vx0 = _mm256_load_ps(x3);
-    __m256 vx1 = _mm256_load_ps(x3 + 8);
-    __m256 vx2 = _mm256_load_ps(x3 + 16);
-    __m256 vx3 = _mm256_load_ps(x3 + 24);
-    for (int k = 0; k < V15_L3_OUT; ++k) {
-        const float* w3k = W.v15_w3_pad[bk][k];
-        __m256 acc = _mm256_mul_ps(vx0, _mm256_load_ps(w3k));
-        acc = _mm256_fmadd_ps(vx1, _mm256_load_ps(w3k + 8), acc);
-        acc = _mm256_fmadd_ps(vx2, _mm256_load_ps(w3k + 16), acc);
-        acc = _mm256_fmadd_ps(vx3, _mm256_load_ps(w3k + 24), acc);
-        __m128 lo = _mm256_castps256_ps128(acc);
-        __m128 hi = _mm256_extractf128_ps(acc, 1);
-        __m128 s4 = _mm_add_ps(lo, hi);
-        s4 = _mm_add_ps(s4, _mm_movehl_ps(s4, s4));
-        s4 = _mm_add_ss(s4, _mm_shuffle_ps(s4, s4, 1));
-        float s = _mm_cvtss_f32(s4) + W.v15_b3[bk][k];
-        float c = (s < 0.0f) ? 0.0f : ((s > 1.0f) ? 1.0f : s);
-        out += (c * c) * wo[k];
+    __m128 v_out4 = _mm_setzero_ps();
+    __m128 v_z4 = _mm_setzero_ps();
+    __m128 v_14 = _mm_set1_ps(1.0f);
+    for (int k = 0; k < V15_L3_OUT; k += 4) {
+        const float* w0 = W.v15_w3_pad[bk][k + 0];
+        const float* w1 = W.v15_w3_pad[bk][k + 1];
+        const float* w2 = W.v15_w3_pad[bk][k + 2];
+        const float* w3 = W.v15_w3_pad[bk][k + 3];
+        __m256 vx0 = _mm256_load_ps(x3);
+        __m256 r0 = _mm256_mul_ps(vx0, _mm256_load_ps(w0));
+        __m256 r1 = _mm256_mul_ps(vx0, _mm256_load_ps(w1));
+        __m256 r2 = _mm256_mul_ps(vx0, _mm256_load_ps(w2));
+        __m256 r3 = _mm256_mul_ps(vx0, _mm256_load_ps(w3));
+        for (int j = 8; j < V15_L3_PAD; j += 8) {
+            __m256 vx = _mm256_load_ps(x3 + j);
+            r0 = _mm256_fmadd_ps(vx, _mm256_load_ps(w0 + j), r0);
+            r1 = _mm256_fmadd_ps(vx, _mm256_load_ps(w1 + j), r1);
+            r2 = _mm256_fmadd_ps(vx, _mm256_load_ps(w2 + j), r2);
+            r3 = _mm256_fmadd_ps(vx, _mm256_load_ps(w3 + j), r3);
+        }
+        __m256 h0123 = _mm256_hadd_ps(_mm256_hadd_ps(r0, r1), _mm256_hadd_ps(r2, r3));
+        __m128 s4 = _mm_add_ps(_mm256_castps256_ps128(h0123), _mm256_extractf128_ps(h0123, 1));
+        s4 = _mm_add_ps(s4, _mm_loadu_ps(&W.v15_b3[bk][k]));
+        __m128 c4 = _mm_min_ps(_mm_max_ps(s4, v_z4), v_14);
+        v_out4 = _mm_fmadd_ps(_mm_mul_ps(c4, c4), _mm_loadu_ps(&wo[k]), v_out4);
     }
+    v_out4 = _mm_add_ps(v_out4, _mm_movehl_ps(v_out4, v_out4));
+    v_out4 = _mm_add_ss(v_out4, _mm_shuffle_ps(v_out4, v_out4, 1));
+    out += _mm_cvtss_f32(v_out4);
     #else
     for (int k = 0; k < V15_L3_OUT; ++k) {
         const float* w3k = W.v15_w3[bk][k];
@@ -1159,15 +1179,18 @@ static inline float eval_v15_deep_raw(const Board& b, const NNUEWeights& W) {
         out += (c * c) * wo[k];
     }
     #endif
-    for (int k = 0; k < 15; ++k) out += x3[k] * wo[32 + k];
-    out += u2[15] * wo[47]; // h2_skip
+    int off = V15_L3_OUT;
+    for (int k = 0; k < V15_L2_NL; ++k) out += x3[k] * wo[off + k];
+    off += V15_L2_NL;
+    out += u2[V15_L2_NL] * wo[off++]; // h2_skip
     float psqt_diff = 0.5f * (ae.psqt_k[stm][bk] - ae.psqt_k[nstm][bk]);
-    out += psqt_diff * wo[48];
-    for (int p = 0; p < 6; ++p) out += (float)(popcnt64(b.bb[stm][p]) - popcnt64(b.bb[nstm][p])) * wo[49 + p];
+    out += psqt_diff * wo[off++];
+    for (int p = 0; p < 6; ++p) out += (float)(popcnt64(b.bb[stm][p]) - popcnt64(b.bb[nstm][p])) * wo[off + p];
+    off += 6;
     int cshift = (stm == 0) ? 0 : 2, oshift = (stm == 0) ? 2 : 0;
     float ck_d = (float)(((b.castling >> (cshift + 0)) & 1) - ((b.castling >> (oshift + 0)) & 1));
     float cq_d = (float)(((b.castling >> (cshift + 1)) & 1) - ((b.castling >> (oshift + 1)) & 1));
-    out += ck_d * wo[55] + cq_d * wo[56];
+    out += ck_d * wo[off] + cq_d * wo[off + 1];
     return out;
 }
 
