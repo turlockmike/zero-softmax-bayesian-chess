@@ -1,0 +1,1006 @@
+/*
+ * Zero-Softmax Bayesian Chess V15 — Standalone Frontier UCI Engine (C++17 / AVX2 / Lockless Lazy SMP)
+ * ===================================================================================================
+ * 100% Pure Self-Play RL: ZERO softmax, ZERO Stockfish/PGN imitation, ZERO hardcoded piece values.
+ * Every piece value (SEE, MVV-LVA, centipawn scale) derives strictly from emergent learned_pv[].
+ *
+ * V15 Frontier Search Upgrades over V14:
+ *   - Exact integer centipawn search (100 cp = 1.0 emergent learned pawn) + exact mate ply TT adjustment
+ *   - Lockless XOR 4-Bucket Aging Transposition Table (64 bytes/bucket = 1 cache line, zero torn SMP reads!)
+ *   - Unlimited SEE-pruned Quiescence Search with TT probe/store + Delta Pruning
+ *   - Tight Gradual Aspiration Windows (25 cp initial)
+ *   - Multi-Table Online Bayesian Correction History (pawn + W/B non-pawn)
+ *   - RFP (d<=7, improving), Razoring (d<=2), Dynamic NMP, ProbCut (d>=5), IIR (d>=4)
+ *   - LMP, Futility (d<=6), Main-Search SEE Pruning (d<=7)
+ *   - Singular Extensions + Double Extensions + Multi-Cut (d>=7)
+ *   - 1-ply & 2-ply Continuation History + Capture History + Gravity Malus
+ *   - History-Modulated + TT-PV + H12 O(1) Epistemic Variance LMR
+ *   - Persistent Multi-Thread Lazy SMP + Full UCI Protocol + Dynamic Clock Time Management
+ *
+ * Compile:
+ *   g++ -O3 -march=native -ffast-math -funroll-loops -pthread -static-libgcc -static-libstdc++ bayes_chess_v15_uci.cpp -o bayes_chess_v15.exe
+ */
+
+#include "bayes_chess_v15_board.hpp"
+
+#include <atomic>
+#include <chrono>
+#include <iostream>
+#include <memory>
+#include <sstream>
+#include <string>
+#include <thread>
+#include <vector>
+
+static constexpr int MAX_PLY      = 128;
+static constexpr int SCORE_INF    = 32000;
+static constexpr int SCORE_MATE   = 30000;
+static constexpr int SCORE_TB_WIN = 28000;
+static constexpr int SCORE_NONE   = 32001;
+
+// UCI configurable flags (for clean fastchess SPRT ablations!)
+static int OPT_THREADS    = 1;
+static int OPT_HASH_MB    = 64;
+static int OPT_USE_V15    = 1;
+static int OPT_CORR_HIST  = 1;
+static int OPT_SINGULAR   = 1;
+static int OPT_PROBCUT    = 1;
+static int OPT_H12_LMR    = 1;
+
+// ---------------------------------------------------------------------------
+// Lockless XOR 4-Bucket Aging Transposition Table (16 bytes/entry, 64 bytes/bucket)
+// ---------------------------------------------------------------------------
+enum TTFlag : uint8_t { TT_NONE = 0, TT_EXACT = 1, TT_LOWER = 2, TT_UPPER = 3 };
+
+struct TTEntry {
+    uint64_t key_xor;
+    uint64_t data;
+};
+
+struct alignas(64) TTBucket {
+    TTEntry e[4];
+};
+
+static inline uint64_t pack_tt_data(int16_t score, int16_t eval, uint16_t move16, int8_t depth, uint8_t flag, uint8_t gen, bool tt_pv) {
+    uint64_t d = 0;
+    d |= (uint64_t)(uint16_t)score;
+    d |= ((uint64_t)(uint16_t)eval) << 16;
+    d |= ((uint64_t)move16) << 32;
+    d |= ((uint64_t)(uint8_t)depth) << 48;
+    uint8_t meta = (uint8_t)((flag & 3) | ((tt_pv ? 1 : 0) << 2) | ((gen & 31) << 3));
+    d |= ((uint64_t)meta) << 56;
+    return d;
+}
+
+static inline void unpack_tt_data(uint64_t d, int& score, int& eval, uint16_t& move16, int& depth, uint8_t& flag, uint8_t& gen, bool& tt_pv) {
+    score  = (int)(int16_t)(d & 0xFFFFULL);
+    eval   = (int)(int16_t)((d >> 16) & 0xFFFFULL);
+    move16 = (uint16_t)((d >> 32) & 0xFFFFULL);
+    depth  = (int)(int8_t)((d >> 48) & 0xFFULL);
+    uint8_t meta = (uint8_t)((d >> 56) & 0xFFULL);
+    flag  = meta & 3;
+    tt_pv = ((meta >> 2) & 1) != 0;
+    gen   = (meta >> 3) & 31;
+}
+
+static inline int score_to_tt(int s, int ply) {
+    if (s > SCORE_TB_WIN) return s + ply;
+    if (s < -SCORE_TB_WIN) return s - ply;
+    return s;
+}
+static inline int score_from_tt(int s, int ply) {
+    if (s > SCORE_TB_WIN) return s - ply;
+    if (s < -SCORE_TB_WIN) return s + ply;
+    return s;
+}
+
+struct TranspositionTable {
+    std::vector<TTBucket> buckets;
+    uint64_t mask = 0;
+    uint8_t gen = 1;
+
+    void resize_mb(int mb) {
+        size_t bytes = (size_t)std::max(1, mb) * 1024ULL * 1024ULL;
+        size_t n_b = 1;
+        while ((n_b << 1) * sizeof(TTBucket) <= bytes) n_b <<= 1;
+        buckets.assign(n_b, TTBucket{});
+        mask = (uint64_t)(n_b - 1);
+        gen = 1;
+    }
+
+    void clear() {
+        std::memset(buckets.data(), 0, buckets.size() * sizeof(TTBucket));
+        gen = 1;
+    }
+
+    void next_gen() { gen = (uint8_t)((gen + 1) & 31); if (gen == 0) gen = 1; }
+
+    inline bool probe(uint64_t key, int ply, int& out_score, int& out_eval, uint16_t& out_mv16, int& out_depth, uint8_t& out_flag, bool& out_ttpv) const {
+        const TTBucket& bk = buckets[key & mask];
+        for (int i = 0; i < 4; ++i) {
+            uint64_t d = bk.e[i].data;
+            uint64_t kx = bk.e[i].key_xor;
+            if ((kx ^ d) == key && d != 0) {
+                uint8_t g;
+                unpack_tt_data(d, out_score, out_eval, out_mv16, out_depth, out_flag, g, out_ttpv);
+                out_score = score_from_tt(out_score, ply);
+                return out_flag != TT_NONE;
+            }
+        }
+        return false;
+    }
+
+    inline void store(uint64_t key, int ply, int score, int eval, uint16_t mv16, int depth, uint8_t flag, bool tt_pv) {
+        TTBucket& bk = buckets[key & mask];
+        int rep = 0, worst_val = 1000000;
+        for (int i = 0; i < 4; ++i) {
+            uint64_t d = bk.e[i].data;
+            uint64_t kx = bk.e[i].key_xor;
+            if (d == 0) { rep = i; break; }
+            if ((kx ^ d) == key) {
+                int os, oe, od; uint16_t om; uint8_t of, og; bool opv;
+                unpack_tt_data(d, os, oe, om, od, of, og, opv);
+                if (mv16 == 0) mv16 = om;
+                if (flag != TT_EXACT && od > depth + 3 && og == gen) return;
+                rep = i;
+                break;
+            }
+            int os, oe, od; uint16_t om; uint8_t of, og; bool opv;
+            unpack_tt_data(d, os, oe, om, od, of, og, opv);
+            int age = ((int)gen - (int)og) & 31;
+            int val = od - 4 * age + (of == TT_EXACT ? 2 : 0);
+            if (val < worst_val) { worst_val = val; rep = i; }
+        }
+        uint64_t nd = pack_tt_data((int16_t)score_to_tt(score, ply), (int16_t)eval, mv16, (int8_t)std::max(-1, std::min(127, depth)), flag, gen, tt_pv);
+        bk.e[rep].key_xor = key ^ nd;
+        bk.e[rep].data = nd;
+    }
+};
+
+static TranspositionTable GTT;
+
+// ---------------------------------------------------------------------------
+// Search Limits & Global Stop Control
+// ---------------------------------------------------------------------------
+struct SearchLimits {
+    uint64_t max_nodes = 0;
+    int max_depth = 64;
+    int soft_ms = 0;
+    int hard_ms = 0;
+    bool infinite = false;
+    std::chrono::steady_clock::time_point start_tp;
+};
+
+static std::atomic<bool> G_STOP{false};
+static int V15_LMR[64][64];
+
+static void init_v15_lmr() {
+    for (int d = 0; d < 64; ++d) {
+        for (int m = 0; m < 64; ++m) {
+            if (d >= 2 && m >= 2)
+                V15_LMR[d][m] = std::max(1, (int)(0.75 + std::log((double)d) * std::log((double)m) / 2.25));
+            else
+                V15_LMR[d][m] = 1;
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Persistent Worker Thread State (Zero Per-Move Heap Allocations!)
+// ---------------------------------------------------------------------------
+static constexpr int CORR_SZ = 16384;
+static constexpr int CORR_MK = CORR_SZ - 1;
+
+struct SearchStack {
+    int static_eval = SCORE_NONE;
+    Move move{0};
+    int moved_pt = -1;
+    uint16_t excluded = 0;
+    bool tt_pv = false;
+};
+
+struct SearchWorker {
+    int tid = 0;
+    uint64_t nodes = 0;
+    int seldepth = 0;
+    bool aborted = false;
+    SearchLimits lim;
+
+    uint16_t killers[MAX_PLY][2];
+    int16_t  history[2][64][64];
+    uint16_t counter[2][64][64];
+    int16_t  cap_hist[2][6][64][6];       // [side][piece][to][captured]
+    std::vector<int16_t> cont_hist;       // [2][6][64][6][64] (590 KB)
+    std::vector<int32_t> pawn_corr;       // [2][16384] (16 = 1 cp)
+    std::vector<int32_t> np_corr;         // [2][2][16384] (side x piece_color)
+
+    Move pv_table[MAX_PLY][MAX_PLY];
+    int  pv_len[MAX_PLY];
+    SearchStack ss[MAX_PLY + 4];
+    uint64_t rep_hist[1024];
+    Board work_b;
+
+    SearchWorker(int id = 0)
+        : tid(id), cont_hist(2 * 6 * 64 * 6 * 64, 0), pawn_corr(2 * CORR_SZ, 0), np_corr(4 * CORR_SZ, 0) {
+        clear_all();
+    }
+
+    void clear_all() {
+        std::memset(killers, 0, sizeof(killers));
+        std::memset(history, 0, sizeof(history));
+        std::memset(counter, 0, sizeof(counter));
+        std::memset(cap_hist, 0, sizeof(cap_hist));
+        std::fill(cont_hist.begin(), cont_hist.end(), (int16_t)0);
+        std::fill(pawn_corr.begin(), pawn_corr.end(), 0);
+        std::fill(np_corr.begin(), np_corr.end(), 0);
+    }
+
+    void age_heuristics() {
+        for (int c = 0; c < 2; ++c)
+            for (int f = 0; f < 64; ++f)
+                for (int t = 0; t < 64; ++t) history[c][f][t] >>= 1;
+        for (auto& x : cont_hist) x = (int16_t)(x >> 1);
+        for (int c = 0; c < 2; ++c)
+            for (int p = 0; p < 6; ++p)
+                for (int t = 0; t < 64; ++t)
+                    for (int v = 0; v < 6; ++v) cap_hist[c][p][t][v] >>= 1;
+    }
+
+    inline int16_t& ch_slot(int pc_col, int prev_pt, int prev_to, int cur_pt, int cur_to) {
+        size_t idx = (((((size_t)pc_col * 6 + prev_pt) * 64 + prev_to) * 6 + cur_pt) * 64 + cur_to);
+        return cont_hist[idx];
+    }
+
+    static inline void update_gravity(int16_t& h, int bonus) {
+        int c = std::max(-1600, std::min(1600, bonus));
+        int v = (int)h + c - ((int)h * std::abs(c)) / 16384;
+        h = (int16_t)std::max(-16384, std::min(16384, v));
+    }
+
+    inline int corr_eval(const Board& b, int raw_cp) const {
+        if (!OPT_USE_V15 || !OPT_CORR_HIST) return raw_cp;
+        int c = 0;
+        c += pawn_corr[(size_t)b.side * CORR_SZ + (b.pawn_hash & CORR_MK)];
+        c += np_corr[((size_t)b.side * 2 + 0) * CORR_SZ + (b.nonpawn_hash[0] & CORR_MK)];
+        c += np_corr[((size_t)b.side * 2 + 1) * CORR_SZ + (b.nonpawn_hash[1] & CORR_MK)];
+        int adj = std::max(-180, std::min(180, c / 32));
+        return std::max(-25000, std::min(25000, raw_cp + adj));
+    }
+
+    inline void update_corr(const Board& b, int depth, int diff) {
+        if (!OPT_USE_V15 || !OPT_CORR_HIST) return;
+        int w = std::min(depth * depth + 2 * depth + 1, 128);
+        int scaled = std::max(-256, std::min(256, diff)) * 16;
+        auto upd = [&](int32_t& slot) {
+            slot = (slot * (256 - w) + scaled * w) / 256;
+            slot = std::max(-3200, std::min(3200, slot));
+        };
+        upd(pawn_corr[(size_t)b.side * CORR_SZ + (b.pawn_hash & CORR_MK)]);
+        upd(np_corr[((size_t)b.side * 2 + 0) * CORR_SZ + (b.nonpawn_hash[0] & CORR_MK)]);
+        upd(np_corr[((size_t)b.side * 2 + 1) * CORR_SZ + (b.nonpawn_hash[1] & CORR_MK)]);
+    }
+
+    inline bool check_stop() {
+        if (aborted) return true;
+        if ((nodes & 2047) == 0) {
+            if (G_STOP.load(std::memory_order_relaxed)) { aborted = true; return true; }
+            if (tid == 0) {
+                if (lim.max_nodes > 0 && nodes >= lim.max_nodes) {
+                    aborted = true; G_STOP.store(true, std::memory_order_relaxed); return true;
+                }
+                if (lim.hard_ms > 0) {
+                    auto el = std::chrono::duration_cast<std::chrono::milliseconds>(
+                        std::chrono::steady_clock::now() - lim.start_tp).count();
+                    if (el >= lim.hard_ms) {
+                        aborted = true; G_STOP.store(true, std::memory_order_relaxed); return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    // Fast O(1)-early-out purely emergent SEE using GW.see_val[0..5] (works for BOTH captures AND quiet moves!)
+    bool see_ge(const Board& b, Move m, int thresh) const {
+        int to = m.to(), from = m.from();
+        int vic = m.is_ep() ? 0 : b.pc[to];
+        int atk = b.pc[from];
+        if (atk < 0 || atk >= 6) return true;
+        int cur_pt = m.promo() ? m.promo() : atk;
+        int val = ((vic >= 0 && vic < 6) ? GW.see_val[vic] : 0)
+                + (m.promo() ? (GW.see_val[m.promo()] - GW.see_val[0]) : 0) - thresh;
+        if (val < 0) return false;
+        val -= GW.see_val[cur_pt];
+        if (val >= 0) return true;
+
+        uint64_t occ = b.all_occ ^ (1ULL << from) ^ (1ULL << to);
+        if (m.is_ep()) occ ^= (1ULL << ((b.side == 0) ? (to - 8) : (to + 8)));
+        uint64_t atks = b.attackers_to(to, occ) & occ;
+        uint64_t diag_sl = b.bb[0][2] | b.bb[1][2] | b.bb[0][4] | b.bb[1][4];
+        uint64_t orth_sl = b.bb[0][3] | b.bb[1][3] | b.bb[0][4] | b.bb[1][4];
+
+        int stm = b.side ^ 1;
+        int res = 1; // 1 = mover currently winning >= thresh
+        while (true) {
+            uint64_t mine = atks & b.occ[stm];
+            if (!mine) break;
+            int lva_pt = -1, lva_sq = -1;
+            for (int p = 0; p < 6; ++p) {
+                uint64_t mp = mine & b.bb[stm][p];
+                if (mp) { lva_pt = p; lva_sq = ctz64(mp); break; }
+            }
+            if (lva_pt < 0) break;
+            res ^= 1;
+            val = -val - 1 - GW.see_val[lva_pt];
+            if (val >= 0) {
+                if (lva_pt == 5 && (atks & b.occ[stm ^ 1])) res ^= 1;
+                break;
+            }
+            occ ^= (1ULL << lva_sq);
+            if (lva_pt == 0 || lva_pt == 2 || lva_pt == 4) atks |= bishop_attacks(to, occ) & diag_sl;
+            if (lva_pt == 3 || lva_pt == 4) atks |= rook_attacks(to, occ) & orth_sl;
+            atks &= occ;
+            stm ^= 1;
+        }
+        return res != 0;
+    }
+
+    inline int cap_mvvlva(const Board& b, Move m) const {
+        int vic = m.is_ep() ? 0 : b.pc[m.to()];
+        int atk = b.pc[m.from()];
+        int vv = (vic >= 0 && vic < 6) ? GW.see_val[vic] : 0;
+        int av = (atk >= 0 && atk < 6) ? GW.see_val[atk] : 0;
+        int pv = (m.promo() > 0 && m.promo() < 6) ? GW.see_val[m.promo()] : 0;
+        int ch = (vic >= 0 && vic < 6 && atk >= 0 && atk < 6) ? (int)cap_hist[b.side][atk][m.to()][vic] : 0;
+        return 10 * (vv + pv) - av + (OPT_USE_V15 ? ch / 8 : 0);
+    }
+
+    int qsearch(Board& b, int alpha, int beta, int ply) {
+        nodes++;
+        if (ply > seldepth) seldepth = ply;
+        if (check_stop()) return 0;
+        if (b.is_insufficient_material() || b.halfmove >= 100) return 0;
+        if (ply >= MAX_PLY - 1) return eval_stm_cp(b, GW);
+
+        bool pv_node = (beta - alpha) > 1;
+        bool in_chk = b.in_check(b.side);
+
+        // TT Probe in Quiescence Search!
+        int tt_score = 0, tt_eval = SCORE_NONE, tt_depth = -2;
+        uint16_t tt_mv16 = 0; uint8_t tt_flag = TT_NONE; bool tt_pv = false;
+        bool tt_hit = false;
+        if (OPT_USE_V15) {
+            tt_hit = GTT.probe(b.hash, ply, tt_score, tt_eval, tt_mv16, tt_depth, tt_flag, tt_pv);
+            if (tt_hit && !pv_node) {
+                if (tt_flag == TT_EXACT) return tt_score;
+                if (tt_flag == TT_LOWER && tt_score >= beta) return tt_score;
+                if (tt_flag == TT_UPPER && tt_score <= alpha) return tt_score;
+            }
+        }
+
+        int raw_eval = SCORE_NONE, best_val = -SCORE_INF;
+        if (!in_chk) {
+            raw_eval = (tt_hit && tt_eval != SCORE_NONE) ? tt_eval : eval_stm_cp(b, GW);
+            best_val = corr_eval(b, raw_eval);
+            if (tt_hit) {
+                if ((tt_flag == TT_LOWER && tt_score > best_val) || (tt_flag == TT_UPPER && tt_score < best_val) || tt_flag == TT_EXACT)
+                    best_val = tt_score;
+            }
+            if (best_val >= beta) return best_val;
+            if (best_val > alpha) alpha = best_val;
+        }
+
+        Move moves[256];
+        int n = b.gen_pseudo(moves, !in_chk);
+        int scs[256];
+        for (int i = 0; i < n; ++i) {
+            if ((moves[i].d & 0x7FFF) == tt_mv16 && tt_mv16 != 0) scs[i] = 2000000;
+            else if (moves[i].is_cap() || moves[i].promo()) scs[i] = 1000000 + cap_mvvlva(b, moves[i]);
+            else scs[i] = (int)history[b.side][moves[i].from()][moves[i].to()];
+        }
+
+        int orig_alpha = alpha;
+        uint16_t best_m16 = 0;
+        int legal = 0; Undo u;
+        for (int i = 0; i < n; ++i) {
+            int bi = i;
+            for (int j = i + 1; j < n; ++j) if (scs[j] > scs[bi]) bi = j;
+            std::swap(moves[i], moves[bi]); std::swap(scs[i], scs[bi]);
+            Move m = moves[i];
+            if (!in_chk) {
+                // Delta pruning + SEE pruning on bad captures!
+                int vic = m.is_ep() ? 0 : b.pc[m.to()];
+                int delta_gain = ((vic >= 0 && vic < 6) ? GW.see_val[vic] : 0) + (m.promo() ? GW.see_val[m.promo()] : 0);
+                if (OPT_USE_V15 && best_val + delta_gain + 200 < alpha && !m.promo()) continue;
+                if (m.is_cap() && !m.promo() && !see_ge(b, m, 0)) continue;
+            }
+            if (!b.make_move_check(m, u)) continue;
+            legal++;
+            int sc = -qsearch(b, -beta, -alpha, ply + 1);
+            b.unmake_move(m, u);
+            if (aborted) return 0;
+            if (sc > best_val) {
+                best_val = sc;
+                best_m16 = (uint16_t)(m.d & 0x7FFF);
+                if (sc > alpha) {
+                    alpha = sc;
+                    if (alpha >= beta) break;
+                }
+            }
+        }
+
+        if (in_chk && legal == 0) return -SCORE_MATE + ply;
+        if (OPT_USE_V15) {
+            uint8_t fl = (best_val >= beta) ? TT_LOWER : ((best_val > orig_alpha) ? TT_EXACT : TT_UPPER);
+            GTT.store(b.hash, ply, best_val, raw_eval, best_m16, in_chk ? 0 : -1, fl, tt_pv);
+        }
+        return best_val;
+    }
+
+    int negamax(Board& b, int depth, int alpha, int beta, int ply, int hlen, bool allow_null = true) {
+        pv_len[ply] = 0;
+        if (ply > seldepth) seldepth = ply;
+        bool root = (ply == 0);
+        bool pv_node = (beta - alpha) > 1;
+
+        if (!root) {
+            if (check_stop()) return 0;
+            if (b.is_insufficient_material() || b.halfmove >= 100) return 0;
+            for (int i = hlen - 3; i >= 0 && i >= hlen - (int)b.halfmove - 1; i -= 2) {
+                if (rep_hist[i] == b.hash) return 0;
+            }
+            alpha = std::max(alpha, -SCORE_MATE + ply);
+            beta  = std::min(beta,   SCORE_MATE - ply - 1);
+            if (alpha >= beta) return alpha;
+        }
+        if (ply >= MAX_PLY - 1) return eval_stm_cp(b, GW);
+
+        bool in_chk = b.in_check(b.side);
+        if (in_chk && depth <= 0) depth = 1;
+        if (depth <= 0) return qsearch(b, alpha, beta, ply);
+
+        nodes++;
+        uint16_t excluded = ss[ply].excluded;
+
+        // 1. Lockless XOR 4-Bucket TT Probe
+        int tt_score = 0, tt_eval = SCORE_NONE, tt_depth = -2;
+        uint16_t tt_mv16 = 0; uint8_t tt_flag = TT_NONE; bool tt_pv = pv_node;
+        bool tt_hit = false;
+        if (excluded == 0) {
+            tt_hit = GTT.probe(b.hash, ply, tt_score, tt_eval, tt_mv16, tt_depth, tt_flag, tt_pv);
+            tt_pv = tt_pv || pv_node;
+            if (tt_hit && !pv_node && tt_depth >= depth) {
+                if (tt_flag == TT_EXACT) return tt_score;
+                if (tt_flag == TT_LOWER && tt_score >= beta) return tt_score;
+                if (tt_flag == TT_UPPER && tt_score <= alpha) return tt_score;
+            }
+        }
+        ss[ply].tt_pv = tt_pv;
+
+        // 2. Internal Iterative Reductions (IIR)
+        if (excluded == 0 && depth >= 4 && tt_mv16 == 0) depth -= 1;
+
+        // 3. Static Evaluation + Multi-Table Bayesian Correction History + Improving Flag
+        int raw_eval = SCORE_NONE, static_eval = SCORE_NONE;
+        bool improving = false;
+        if (!in_chk) {
+            raw_eval = (tt_hit && tt_eval != SCORE_NONE) ? tt_eval : eval_stm_cp(b, GW);
+            static_eval = corr_eval(b, raw_eval);
+            ss[ply].static_eval = static_eval;
+            if (ply >= 2 && ss[ply - 2].static_eval != SCORE_NONE) improving = (static_eval > ss[ply - 2].static_eval);
+            else if (ply >= 4 && ss[ply - 4].static_eval != SCORE_NONE) improving = (static_eval > ss[ply - 4].static_eval);
+        } else {
+            ss[ply].static_eval = SCORE_NONE;
+        }
+
+        int eval = static_eval;
+        if (!in_chk && tt_hit && excluded == 0) {
+            if ((tt_flag == TT_LOWER && tt_score > eval) || (tt_flag == TT_UPPER && tt_score < eval) || tt_flag == TT_EXACT)
+                eval = tt_score;
+        }
+
+        // 4. Reverse Futility Pruning (RFP)
+        int max_rfp_d = OPT_USE_V15 ? 7 : 4;
+        if (!pv_node && !in_chk && excluded == 0 && depth <= max_rfp_d && eval < SCORE_TB_WIN) {
+            int margin = OPT_USE_V15 ? ((85 - 20 * (int)improving) * depth) : (145 * depth);
+            if (eval - margin >= beta) return eval - margin;
+        }
+
+        // 5. Razoring
+        if (!pv_node && !in_chk && excluded == 0 && depth <= (OPT_USE_V15 ? 2 : 1) && static_eval + (OPT_USE_V15 ? 260 : 350) * depth < alpha) {
+            int qv = qsearch(b, alpha, beta, ply);
+            if (qv <= alpha) return qv;
+        }
+
+        // 6. Dynamic Null-Move Pruning
+        if (allow_null && !pv_node && excluded == 0 && depth >= 3 && !in_chk && eval >= beta &&
+            (b.occ[b.side] & ~(b.bb[b.side][0] | b.bb[b.side][5]))) {
+            int R = OPT_USE_V15 ? (3 + depth / 3 + std::min(3, (eval - beta) / 200)) : (3 + (depth >= 7 ? 1 : 0));
+            uint8_t old_ep = b.ep_sq; uint64_t old_h = b.hash;
+            b.hash ^= ZOB_SIDE ^ ZOB_EP[old_ep] ^ ZOB_EP[64];
+            b.ep_sq = 64; b.side ^= 1;
+            rep_hist[hlen] = b.hash;
+            ss[ply].move = Move{0}; ss[ply].moved_pt = -1;
+            int nval = -negamax(b, depth - R, -beta, -beta + 1, ply + 1, hlen + 1, false);
+            b.side ^= 1; b.ep_sq = old_ep; b.hash = old_h;
+            if (aborted) return 0;
+            if (nval >= beta) return (nval >= SCORE_TB_WIN) ? beta : nval;
+        }
+
+        // 7. ProbCut (d >= 5, SEE >= 0 captures only!)
+        if (OPT_USE_V15 && OPT_PROBCUT && !pv_node && !in_chk && excluded == 0 && depth >= 5 && std::abs(beta) < SCORE_TB_WIN) {
+            int pc_beta = beta + 200;
+            int pc_d = depth - 4;
+            Move caps[128]; int nc = b.gen_pseudo(caps, true);
+            Undo u;
+            for (int i = 0; i < nc; ++i) {
+                Move m = caps[i];
+                if (!see_ge(b, m, pc_beta - static_eval)) continue;
+                if (!b.make_move_check(m, u)) continue;
+                rep_hist[hlen] = b.hash;
+                int qv = -qsearch(b, -pc_beta, -pc_beta + 1, ply + 1);
+                if (!aborted && qv >= pc_beta) {
+                    ss[ply].move = m; ss[ply].moved_pt = b.pc[m.to()];
+                    qv = -negamax(b, pc_d, -pc_beta, -pc_beta + 1, ply + 1, hlen + 1, true);
+                }
+                b.unmake_move(m, u);
+                if (aborted) return 0;
+                if (qv >= pc_beta) return qv;
+            }
+        }
+
+        // 8. Move Generation & Modern Move Ordering (TT -> Good Caps + CapHist -> Killers -> CM -> Hist + 1/2-Ply ContHist -> Bad Caps)
+        Move prev1 = (ply >= 1) ? ss[ply - 1].move : Move{0};
+        int  pt1   = (ply >= 1) ? ss[ply - 1].moved_pt : -1;
+        Move prev2 = (ply >= 2) ? ss[ply - 2].move : Move{0};
+        int  pt2   = (ply >= 2) ? ss[ply - 2].moved_pt : -1;
+        uint16_t cm16 = prev1.d ? counter[b.side ^ 1][prev1.from()][prev1.to()] : 0;
+
+        Move moves[256]; int np = b.gen_pseudo(moves, false);
+        int scs[256];
+        for (int i = 0; i < np; ++i) {
+            Move m = moves[i];
+            uint16_t m16 = (uint16_t)(m.d & 0x7FFF);
+            if (m16 == tt_mv16 && tt_mv16 != 0) scs[i] = 20000000;
+            else if (m.is_cap() || m.promo()) {
+                bool good = see_ge(b, m, -20);
+                scs[i] = good ? (10000000 + cap_mvvlva(b, m)) : (-1000000 + cap_mvvlva(b, m));
+            }
+            else if (m16 == killers[ply][0] && m16 != 0) scs[i] = 9000000;
+            else if (m16 == killers[ply][1] && m16 != 0) scs[i] = 8500000;
+            else if (m16 == cm16 && cm16 != 0)           scs[i] = 8000000;
+            else {
+                int sc = (int)history[b.side][m.from()][m.to()];
+                if (OPT_USE_V15) {
+                    int cpt = b.pc[m.from()];
+                    if (cpt >= 0 && cpt < 6) {
+                        if (pt1 >= 0 && prev1.d) sc += (int)ch_slot(b.side ^ 1, pt1, prev1.to(), cpt, m.to());
+                        if (pt2 >= 0 && prev2.d) sc += (int)ch_slot(b.side,     pt2, prev2.to(), cpt, m.to());
+                    }
+                }
+                scs[i] = sc;
+            }
+        }
+
+        int orig_alpha = alpha, best_val = -SCORE_INF;
+        uint16_t best_m16 = 0;
+        Move tried_q[64]; int tried_q_pt[64]; int n_tried_q = 0;
+        Move tried_c[32]; int tried_c_pt[32], tried_c_vic[32]; int n_tried_c = 0;
+        int legal = 0; Undo u;
+
+        for (int i = 0; i < np; ++i) {
+            int bi = i;
+            for (int j = i + 1; j < np; ++j) if (scs[j] > scs[bi]) bi = j;
+            std::swap(moves[i], moves[bi]); std::swap(scs[i], scs[bi]);
+
+            Move m = moves[i];
+            uint16_t m16 = (uint16_t)(m.d & 0x7FFF);
+            if (m16 == excluded && excluded != 0) continue;
+
+            bool quiet = (!m.is_cap() && !m.promo());
+            int moved_pt = b.pc[m.from()];
+            int cap_vic = m.is_ep() ? 0 : b.pc[m.to()];
+            bool pawn_7th = (moved_pt == 0) && (((b.side == 0) && (m.to() >> 3) == 6) || ((b.side == 1) && (m.to() >> 3) == 1));
+
+            // 9. LMP + Futility + Main-Search SEE Pruning (non-PV, non-check, after >=1 legal move!)
+            if (!root && !pv_node && !in_chk && best_val > -SCORE_TB_WIN && legal >= 1 && !pawn_7th) {
+                if (quiet) {
+                    if (OPT_USE_V15 && depth <= 4 && legal >= (3 + depth * depth) / (2 - (int)improving)) continue;
+                    if (depth <= (OPT_USE_V15 ? 6 : 2) && static_eval + (OPT_USE_V15 ? (115 * depth + 80) : (220 * depth)) <= alpha) continue;
+                    if (OPT_USE_V15 && depth <= 7 && !see_ge(b, m, -25 * depth * depth)) continue;
+                } else if (OPT_USE_V15 && depth <= 6 && !m.promo() && !see_ge(b, m, -95 * depth)) {
+                    continue;
+                }
+            }
+
+            // 10. Singular Extensions + Double Extensions + Multi-Cut (d >= 7!)
+            int ext = (pawn_7th && ply < 40) ? 1 : 0;
+            if (OPT_USE_V15 && OPT_SINGULAR && !root && depth >= 7 && ply < 64 && excluded == 0 &&
+                m16 == tt_mv16 && tt_hit && tt_depth >= depth - 3 &&
+                (tt_flag == TT_EXACT || tt_flag == TT_LOWER) && std::abs(tt_score) < SCORE_TB_WIN) {
+                int s_beta = std::max(-SCORE_TB_WIN, tt_score - 2 * depth);
+                int s_depth = (depth - 1) / 2;
+                ss[ply].excluded = m16;
+                int s_val = negamax(b, s_depth, s_beta - 1, s_beta, ply, hlen, false);
+                ss[ply].excluded = 0;
+                if (aborted) return 0;
+                if (s_val < s_beta) {
+                    ext = (!pv_node && s_val < s_beta - 35 && ply < 24) ? 2 : 1;
+                } else if (s_beta >= beta) {
+                    return s_beta; // Sound Multi-Cut!
+                }
+            }
+
+            bool pre_see_good = (OPT_USE_V15 && ext == 0 && ply < 40) ? see_ge(b, m, 0) : false;
+            if (!b.make_move_check(m, u)) continue;
+            legal++;
+            rep_hist[hlen] = b.hash;
+            ss[ply].move = m; ss[ply].moved_pt = moved_pt;
+            bool gives_chk = b.in_check(b.side);
+            if (OPT_USE_V15 && gives_chk && ext == 0 && ply < 40 && pre_see_good) ext = 1;
+            int next_d = depth - 1 + ext;
+
+            int val;
+            if (legal >= 3 && depth >= 3 && quiet && !in_chk && !gives_chk && !pawn_7th && ext == 0) {
+                int red = V15_LMR[std::min(depth, 63)][std::min(legal, 63)];
+                if (tt_pv) red = std::max(1, red - 1);
+                if (!improving && !pv_node) red += 1;
+                if (scs[i] >= 8000000) red = std::max(1, red - 1);
+                else if (OPT_USE_V15) red -= std::max(-2, std::min(2, scs[i] / 5000));
+                if (OPT_H12_LMR) {
+                    float dvar = b.diag_var_acc[0] + b.diag_var_acc[1];
+                    if (dvar > GW.h12_p75) red = std::max(0, red - 1);
+                    else if (!pv_node && dvar < GW.h12_p25) red += 1;
+                }
+                int r_d = std::max(1, std::min(next_d, next_d - std::max(0, red)));
+                val = -negamax(b, r_d, -alpha - 1, -alpha, ply + 1, hlen + 1, true);
+                if (val > alpha && r_d < next_d && !aborted)
+                    val = -negamax(b, next_d, -alpha - 1, -alpha, ply + 1, hlen + 1, true);
+                if (val > alpha && pv_node && !aborted)
+                    val = -negamax(b, next_d, -beta, -alpha, ply + 1, hlen + 1, true);
+            } else if (!pv_node || legal > 1) {
+                val = -negamax(b, next_d, -alpha - 1, -alpha, ply + 1, hlen + 1, true);
+                if (val > alpha && pv_node && !aborted)
+                    val = -negamax(b, next_d, -beta, -alpha, ply + 1, hlen + 1, true);
+            } else {
+                val = -negamax(b, next_d, -beta, -alpha, ply + 1, hlen + 1, true);
+            }
+
+            b.unmake_move(m, u);
+            if (aborted) return 0;
+
+            if (val > best_val) {
+                best_val = val;
+                best_m16 = m16;
+                if (val > alpha) {
+                    alpha = val;
+                    if (pv_node) {
+                        pv_table[ply][0] = m;
+                        std::memcpy(pv_table[ply] + 1, pv_table[ply + 1], (size_t)pv_len[ply + 1] * sizeof(Move));
+                        pv_len[ply] = 1 + pv_len[ply + 1];
+                    }
+                    if (alpha >= beta) {
+                        int bonus = std::min(1600, 16 * depth * depth + 64 * depth);
+                        if (quiet) {
+                            if (killers[ply][0] != m16) { killers[ply][1] = killers[ply][0]; killers[ply][0] = m16; }
+                            if (prev1.d) counter[b.side ^ 1][prev1.from()][prev1.to()] = m16;
+                            update_gravity(history[b.side][m.from()][m.to()], bonus);
+                            if (OPT_USE_V15 && moved_pt >= 0 && moved_pt < 6) {
+                                if (pt1 >= 0 && prev1.d) update_gravity(ch_slot(b.side ^ 1, pt1, prev1.to(), moved_pt, m.to()), bonus);
+                                if (pt2 >= 0 && prev2.d) update_gravity(ch_slot(b.side,     pt2, prev2.to(), moved_pt, m.to()), bonus);
+                                for (int qi = 0; qi < n_tried_q; ++qi) {
+                                    Move qm = tried_q[qi]; int qpt = tried_q_pt[qi];
+                                    update_gravity(history[b.side][qm.from()][qm.to()], -bonus);
+                                    if (qpt >= 0 && qpt < 6) {
+                                        if (pt1 >= 0 && prev1.d) update_gravity(ch_slot(b.side ^ 1, pt1, prev1.to(), qpt, qm.to()), -bonus);
+                                        if (pt2 >= 0 && prev2.d) update_gravity(ch_slot(b.side,     pt2, prev2.to(), qpt, qm.to()), -bonus);
+                                    }
+                                }
+                            }
+                        } else if (OPT_USE_V15 && moved_pt >= 0 && moved_pt < 6 && cap_vic >= 0 && cap_vic < 6) {
+                            update_gravity(cap_hist[b.side][moved_pt][m.to()][cap_vic], bonus);
+                            for (int ci = 0; ci < n_tried_c; ++ci) {
+                                Move cm = tried_c[ci];
+                                update_gravity(cap_hist[b.side][tried_c_pt[ci]][cm.to()][tried_c_vic[ci]], -bonus);
+                            }
+                        }
+                        break;
+                    }
+                }
+            }
+            if (quiet && n_tried_q < 64) { tried_q[n_tried_q] = m; tried_q_pt[n_tried_q] = moved_pt; n_tried_q++; }
+            else if (!quiet && n_tried_c < 32 && moved_pt >= 0 && moved_pt < 6 && cap_vic >= 0 && cap_vic < 6) {
+                tried_c[n_tried_c] = m; tried_c_pt[n_tried_c] = moved_pt; tried_c_vic[n_tried_c] = cap_vic; n_tried_c++;
+            }
+        }
+
+        if (legal == 0) {
+            if (excluded != 0) return alpha;
+            return in_chk ? (-SCORE_MATE + ply) : 0;
+        }
+
+        if (excluded == 0) {
+            uint8_t fl = (best_val >= beta) ? TT_LOWER : ((best_val > orig_alpha) ? TT_EXACT : TT_UPPER);
+            GTT.store(b.hash, ply, best_val, raw_eval, best_m16, depth, fl, tt_pv);
+
+            if (!in_chk && raw_eval != SCORE_NONE && std::abs(best_val) < SCORE_TB_WIN) {
+                bool quiet_best = true;
+                for (int i = 0; i < np; ++i) {
+                    if ((uint16_t)(moves[i].d & 0x7FFF) == best_m16) {
+                        quiet_best = (!moves[i].is_cap() && !moves[i].promo());
+                        break;
+                    }
+                }
+                if (quiet_best && (fl == TT_EXACT || (fl == TT_LOWER && best_val > static_eval) || (fl == TT_UPPER && best_val < static_eval))) {
+                    update_corr(b, depth, best_val - raw_eval);
+                }
+            }
+        }
+        return best_val;
+    }
+
+    Move iterative_deepening(const Board& root_in, const uint64_t* base_hist, int base_hlen, const SearchLimits& limits, int& out_score) {
+        work_b = root_in;
+        Board& b = work_b;
+        lim = limits;
+        nodes = 0; seldepth = 0; aborted = false;
+        age_heuristics();
+        int hlen = std::min(base_hlen, 500);
+        if (hlen > 0) std::memcpy(rep_hist, base_hist + (base_hlen - hlen), (size_t)hlen * sizeof(uint64_t));
+        if (hlen == 0 || rep_hist[hlen - 1] != b.hash) rep_hist[hlen++] = b.hash;
+
+        Move legal[256]; int nl = b.gen_legal(legal, false);
+        if (nl == 0) { out_score = 0; return Move{0}; }
+        Move best_move = legal[0];
+        Move prev_best{0};
+        int score = 0, prev_score = 0, bm_stable = 0;
+
+        for (int d = 1; d <= std::min(lim.max_depth, MAX_PLY - 4); ++d) {
+            if (tid > 0 && d > 2 && ((d + tid) % 3 == 0)) continue; // Lazy SMP depth diversity!
+
+            int delta = OPT_USE_V15 ? 25 : 240;
+            int alpha = (d >= 4) ? std::max(-SCORE_INF, score - delta) : -SCORE_INF;
+            int beta  = (d >= 4) ? std::min( SCORE_INF, score + delta) :  SCORE_INF;
+
+            int val = 0;
+            while (true) {
+                seldepth = 0;
+                ss[0].excluded = 0;
+                val = negamax(b, d, alpha, beta, 0, hlen, true);
+                if (aborted) break;
+                if (val <= alpha) {
+                    beta = (alpha + beta) / 2;
+                    alpha = std::max(-SCORE_INF, val - delta);
+                    delta += delta / 2 + 10;
+                } else if (val >= beta) {
+                    beta = std::min(SCORE_INF, val + delta);
+                    delta += delta / 2 + 10;
+                } else {
+                    break;
+                }
+            }
+            if (aborted) break;
+
+            prev_score = score;
+            score = val;
+            if (pv_len[0] > 0) best_move = pv_table[0][0];
+            if (best_move.d == prev_best.d) bm_stable++;
+            else { prev_best = best_move; bm_stable = 0; }
+
+            if (tid == 0) {
+                auto el_ms = std::max<int64_t>(1, std::chrono::duration_cast<std::chrono::milliseconds>(
+                    std::chrono::steady_clock::now() - lim.start_tp).count());
+                uint64_t nps = nodes * 1000ULL / (uint64_t)el_ms;
+                std::cout << "info depth " << d << " seldepth " << seldepth;
+                if (std::abs(score) > SCORE_TB_WIN) {
+                    int mplies = SCORE_MATE - std::abs(score);
+                    int mmoves = (mplies + 1) / 2;
+                    std::cout << " score mate " << (score > 0 ? mmoves : -mmoves);
+                } else {
+                    std::cout << " score cp " << score;
+                }
+                std::cout << " nodes " << nodes << " nps " << nps << " time " << el_ms << " pv";
+                for (int k = 0; k < pv_len[0]; ++k) std::cout << " " << move_to_uci_str(pv_table[0][k]);
+                std::cout << std::endl;
+
+                if (nl == 1 && d >= 4 && !lim.infinite) break;
+                if (lim.soft_ms > 0) {
+                    double scale = 1.0;
+                    if (d >= 7 && bm_stable >= 4) scale *= 0.65;
+                    else if (d >= 7 && bm_stable == 0) scale *= 1.35;
+                    if (d >= 6 && score < prev_score - 30) scale *= 1.50;
+                    int eff_soft = std::min(lim.hard_ms, (int)(lim.soft_ms * scale));
+                    if (el_ms >= eff_soft) break;
+                }
+            }
+        }
+        out_score = score;
+        return best_move;
+    }
+};
+
+// Persistent SMP Worker Pool!
+static std::vector<std::unique_ptr<SearchWorker>> G_WORKERS;
+static void ensure_workers(int n) {
+    n = std::max(1, std::min(64, n));
+    while ((int)G_WORKERS.size() < n) G_WORKERS.push_back(std::make_unique<SearchWorker>((int)G_WORKERS.size()));
+}
+
+static std::thread G_SEARCH_THREAD;
+static void join_search() {
+    G_STOP.store(true, std::memory_order_relaxed);
+    if (G_SEARCH_THREAD.joinable()) G_SEARCH_THREAD.join();
+}
+
+static std::unique_ptr<Board> G_ROOT_B;
+static void start_search(const Board& root_b, const std::vector<uint64_t>& hist, const SearchLimits& lim) {
+    join_search();
+    G_STOP.store(false, std::memory_order_relaxed);
+    GTT.next_gen();
+    int nth = std::max(1, OPT_THREADS);
+    ensure_workers(nth);
+    if (!G_ROOT_B) G_ROOT_B = std::make_unique<Board>();
+    *G_ROOT_B = root_b;
+
+    G_SEARCH_THREAD = std::thread([hist, lim, nth]() {
+        std::vector<std::thread> helpers;
+        for (int t = 1; t < nth; ++t) {
+            helpers.emplace_back([&, t]() {
+                int hs = 0;
+                SearchLimits hl = lim;
+                hl.max_nodes = 0; hl.soft_ms = 0; hl.hard_ms = 0;
+                G_WORKERS[t]->iterative_deepening(*G_ROOT_B, hist.data(), (int)hist.size(), hl, hs);
+            });
+        }
+        int main_sc = 0;
+        Move bm = G_WORKERS[0]->iterative_deepening(*G_ROOT_B, hist.data(), (int)hist.size(), lim, main_sc);
+        G_STOP.store(true, std::memory_order_relaxed);
+        for (auto& th : helpers) th.join();
+        std::cout << "bestmove " << move_to_uci_str(bm) << std::endl;
+    });
+}
+
+// ---------------------------------------------------------------------------
+// Main UCI Loop
+// ---------------------------------------------------------------------------
+int main(int argc, char** argv) {
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+    init_tables();
+    init_v15_lmr();
+    GTT.resize_mb(OPT_HASH_MB);
+
+    // Auto-load default v14_2.bv14 next to executable or in cwd!
+    std::string exe_dir = ".";
+    if (argc > 0 && argv[0]) {
+        std::string p(argv[0]);
+        size_t pos = p.find_last_of("/\\");
+        if (pos != std::string::npos) exe_dir = p.substr(0, pos);
+    }
+    if (!GW.load_bv14((exe_dir + "/v14_2.bv14").c_str())) {
+        GW.load_bv14("v14_2.bv14");
+    }
+
+    // Optional quick CLI bench / perft check
+    auto board_ptr = std::make_unique<Board>();
+    Board& board = *board_ptr;
+    if (argc >= 2 && std::string(argv[1]) == "bench") {
+        board.load_fen("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
+        uint64_t p5 = perft_rec(board, 5);
+        std::cout << "Perft d5 = " << p5 << " | loaded=" << GW.loaded
+                  << " | PV=[" << GW.see_val[0] << "," << GW.see_val[1] << "," << GW.see_val[2]
+                  << "," << GW.see_val[3] << "," << GW.see_val[4] << "]" << std::endl;
+        ensure_workers(1);
+        SearchLimits lim; lim.max_depth = 14; lim.start_tp = std::chrono::steady_clock::now();
+        std::vector<uint64_t> h = {board.hash};
+        int sc = 0;
+        Move bm = G_WORKERS[0]->iterative_deepening(board, h.data(), 1, lim, sc);
+        auto ms = std::max<int64_t>(1, std::chrono::duration_cast<std::chrono::milliseconds>(
+            std::chrono::steady_clock::now() - lim.start_tp).count());
+        std::cout << "Bench d14: best=" << move_to_uci_str(bm) << " score=" << sc
+                  << " nodes=" << G_WORKERS[0]->nodes << " nps=" << (G_WORKERS[0]->nodes * 1000ULL / ms) << std::endl;
+        return 0;
+    }
+
+    board.load_fen("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
+    std::vector<uint64_t> game_hist = {board.hash};
+
+    std::string line;
+    while (std::getline(std::cin, line)) {
+        if (line.empty()) continue;
+        std::istringstream iss(line);
+        std::string cmd; iss >> cmd;
+        if (cmd == "uci") {
+            std::cout << "id name ZeroSoftmaxBayes V15\n"
+                      << "id author Michael Darmousseh\n"
+                      << "option name Hash type spin default 64 min 1 max 4096\n"
+                      << "option name Threads type spin default 1 min 1 max 64\n"
+                      << "option name EvalFile type string default v14_2.bv14\n"
+                      << "option name UseV15 type check default true\n"
+                      << "option name UseCorrHist type check default true\n"
+                      << "option name UseSingular type check default true\n"
+                      << "option name UseProbCut type check default true\n"
+                      << "option name UseH12 type check default true\n"
+                      << "uciok" << std::endl;
+        } else if (cmd == "isready") {
+            std::cout << "readyok" << std::endl;
+        } else if (cmd == "setoption") {
+            std::string tok, name, val;
+            iss >> tok; // "name"
+            while (iss >> tok && tok != "value") { if (!name.empty()) name += " "; name += tok; }
+            std::getline(iss, val);
+            if (!val.empty() && val[0] == ' ') val.erase(0, 1);
+            join_search();
+            if (name == "Hash") { OPT_HASH_MB = std::max(1, std::atoi(val.c_str())); GTT.resize_mb(OPT_HASH_MB); }
+            else if (name == "Threads") { OPT_THREADS = std::max(1, std::min(64, std::atoi(val.c_str()))); }
+            else if (name == "EvalFile") { GW.load_bv14(val.c_str()); board.sync_all_acc(); }
+            else if (name == "UseV15") { OPT_USE_V15 = (val == "true" || val == "1") ? 1 : 0; }
+            else if (name == "UseCorrHist") { OPT_CORR_HIST = (val == "true" || val == "1") ? 1 : 0; }
+            else if (name == "UseSingular") { OPT_SINGULAR = (val == "true" || val == "1") ? 1 : 0; }
+            else if (name == "UseProbCut") { OPT_PROBCUT = (val == "true" || val == "1") ? 1 : 0; }
+            else if (name == "UseH12") { OPT_H12_LMR = (val == "true" || val == "1") ? 1 : 0; }
+        } else if (cmd == "ucinewgame") {
+            join_search();
+            GTT.clear();
+            for (auto& w : G_WORKERS) w->clear_all();
+        } else if (cmd == "position") {
+            join_search();
+            std::string sub; iss >> sub;
+            if (sub == "startpos") {
+                board.load_fen("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
+                iss >> sub; // optional "moves"
+            } else if (sub == "fen") {
+                std::string fen, part;
+                while (iss >> part && part != "moves") { if (!fen.empty()) fen += " "; fen += part; }
+                board.load_fen(fen.c_str());
+                sub = part;
+            }
+            game_hist.clear();
+            game_hist.push_back(board.hash);
+            if (sub == "moves") {
+                std::string mv_str;
+                while (iss >> mv_str) {
+                    Move m = parse_uci_move(board, mv_str);
+                    if (m.d != 0) {
+                        Undo u; board.make_move_check(m, u); board.commit_acc();
+                        game_hist.push_back(board.hash);
+                    }
+                }
+            }
+        } else if (cmd == "go") {
+            SearchLimits lim;
+            lim.start_tp = std::chrono::steady_clock::now();
+            int wtime = 0, btime = 0, winc = 0, binc = 0, movestogo = 0, movetime = 0;
+            std::string tok;
+            while (iss >> tok) {
+                if (tok == "wtime") iss >> wtime;
+                else if (tok == "btime") iss >> btime;
+                else if (tok == "winc") iss >> winc;
+                else if (tok == "binc") iss >> binc;
+                else if (tok == "movestogo") iss >> movestogo;
+                else if (tok == "movetime") iss >> movetime;
+                else if (tok == "depth") iss >> lim.max_depth;
+                else if (tok == "nodes") iss >> lim.max_nodes;
+                else if (tok == "infinite") lim.infinite = true;
+            }
+            if (movetime > 0) {
+                lim.soft_ms = movetime; lim.hard_ms = std::max(5, movetime - 5);
+            } else if ((board.side == 0 && wtime > 0) || (board.side == 1 && btime > 0)) {
+                int my_t = (board.side == 0) ? wtime : btime;
+                int my_inc = (board.side == 0) ? winc : binc;
+                int div = (movestogo > 0) ? std::min(movestogo, 35) : 26;
+                int base = my_t / div + (my_inc * 3) / 4;
+                lim.soft_ms = std::max(5, std::min(base, my_t / 4));
+                lim.hard_ms = std::max(10, std::min(base * 3, (my_t * 2) / 5));
+            }
+            start_search(board, game_hist, lim);
+        } else if (cmd == "stop") {
+            join_search();
+        } else if (cmd == "quit") {
+            join_search();
+            break;
+        }
+    }
+    join_search();
+    return 0;
+}

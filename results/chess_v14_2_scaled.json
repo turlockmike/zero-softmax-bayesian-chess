@@ -1,0 +1,108 @@
+{
+  "version": "V14.2_HalfKAv2_1024_Scaled",
+  "n_train": 9223651,
+  "n_val": 292982,
+  "best_sgd_val_mse": 0.016893,
+  "chol_val_mse": 0.017083,
+  "lambda": 80000.0,
+  "emergent_pv5": [
+    0.0499,
+    0.1369,
+    0.1757,
+    0.1972,
+    0.3865
+  ],
+  "h2h_vs_v14_1": {
+    "wins": 24,
+    "draws": 12,
+    "losses": 4,
+    "score": 0.75,
+    "elo": 190.8
+  },
+  "sf_1t": {
+    "2500": {
+      "wins": 14,
+      "draws": 3,
+      "losses": 3,
+      "games": 20,
+      "score": 0.775,
+      "cap_draws": 0,
+      "ms_per_move": 234.2,
+      "nps": 4565117
+    },
+    "2600": {
+      "wins": 7,
+      "draws": 8,
+      "losses": 5,
+      "games": 20,
+      "score": 0.55,
+      "cap_draws": 1,
+      "ms_per_move": 196.4,
+      "nps": 4640669
+    },
+    "2700": {
+      "wins": 7,
+      "draws": 10,
+      "losses": 3,
+      "games": 20,
+      "score": 0.6,
+      "cap_draws": 1,
+      "ms_per_move": 208.8,
+      "nps": 4600073
+    },
+    "2800": {
+      "wins": 2,
+      "draws": 11,
+      "losses": 7,
+      "games": 20,
+      "score": 0.375,
+      "cap_draws": 0,
+      "ms_per_move": 208.3,
+      "nps": 4677668
+    }
+  },
+  "est_elo_1t": 2710,
+  "sf_8t": {
+    "2700": {
+      "wins": 3,
+      "draws": 14,
+      "losses": 3,
+      "games": 20,
+      "score": 0.5,
+      "cap_draws": 3,
+      "ms_per_move": 318.6,
+      "nps": 26911717
+    },
+    "2800": {
+      "wins": 2,
+      "draws": 10,
+      "losses": 8,
+      "games": 20,
+      "score": 0.35,
+      "cap_draws": 0,
+      "ms_per_move": 321.7,
+      "nps": 30015046
+    },
+    "2900": {
+      "wins": 0,
+      "draws": 13,
+      "losses": 7,
+      "games": 20,
+      "score": 0.325,
+      "cap_draws": 1,
+      "ms_per_move": 287.7,
+      "nps": 30842296
+    },
+    "3000": {
+      "wins": 0,
+      "draws": 9,
+      "losses": 11,
+      "games": 20,
+      "score": 0.225,
+      "cap_draws": 2,
+      "ms_per_move": 361.2,
+      "nps": 28090174
+    }
+  },
+  "est_elo_8t": 2730
+}
