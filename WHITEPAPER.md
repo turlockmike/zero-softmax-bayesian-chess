@@ -1,4 +1,4 @@
-# Zero-Softmax Bayesian Chess: Master Strength in 95 Seconds and Super-GM Strength (~2,540 1T / ~2,680 8T Elo) on One Desktop via Exact Cholesky Posteriors, Epistemic Uncertainty, and Pure Self-Play RL
+# Zero-Softmax Bayesian Chess: Master Strength in 95 Seconds and Super-GM Strength (~2,580 1T / ~2,720 8T Elo, Zero Handcrafted Features) via Exact Cholesky Posteriors and Pure Self-Play RL
 
 **Author:** Michael Darmousseh (with Antigravity research assistant)  
 **Repository:** `https://github.com/turlockmike/zero-softmax-bayesian-chess`  
@@ -202,13 +202,14 @@ A central scientific question of this project was whether **multiple specialist 
 | **V12** | V11.2 + `int16` AVX2 (`H13`) + Epistemic LMR (`H12`) | Same (`~22 min`) | `5.36M` / `33.8–40.5M` | **`~2,340`** | **`~2,550`** |
 | **V12.2 (H27)** | Clean `H17+H10` `HalfKP-256` + Lazy `int16` (`H21`) + Epistemic LMR (`H12`) + Constant Prior (`H27`, `+16.49%` Val MSE) | `~25 min` (`~24k` clean g) | `5.0–5.6M` / `31.4–36.1M` | **`~2,455`** | **`~2,670`** |
 | **V13 (H29b)** | V12.2 + `improving` LMR + IIR + Depth-1 Razoring (`+117.2` Elo H2H over V12.2; permanent `v13.0` bookmark) | Same (`~25 min`) | `5.2–5.5M` / `32.8–34.2M` | **`~2,540`** | **`~2,680`** |
+| **V14.1 (H32)** | **ZERO Handcrafted Features** (`HalfKAv2_hm 22,528 → 1,024 → 512 Pairwise Mul` + 3-Level Factorizer + `8` Exact `522×522` Cholesky Buckets, **`+137.0` Elo H2H** over `V13`!) | `+18 min` (`1.61M` Gen-1 pos) | `4.1–4.6M` / `26.0–27.1M` | **`~2,580`** | **`~2,720`** |
 
 ### 6.2 Comparison to Published Pure-Self-Play Chess RL Literature
 
 | System | Pure Self-Play RL? | Hardware | Wall Time (Compute) | Games / Data | Elo Reached |
 | :--- | :---: | :--- | :--- | :--- | :---: |
 | **Ours (H17 Linear)** | **Yes** *(0 PGN, 0 SF, 0 piece values, 0 softmax)* | 16-core CPU + 1× RTX 5080 | **`95 sec`** (`0.026` GPU-h) | `10.6k` games | **`~2,205`** (1T SF19) |
-| **Ours (V13 `HalfKP` + H27 + H29b)** | **Yes** *(0 PGN, 0 SF, 0 piece values, 0 softmax)* | 16-core CPU + 1× RTX 5080 | **`~25 min`** (`~0.4` GPU-h) | `~24k` clean games | **`~2,540` (1T) / `~2,680` (8T)** |
+| **Ours (V14.1 `HalfKAv2_hm 1024`)** | **Yes** *(0 PGN, 0 SF, 0 piece values, 0 handcrafted geom24, 0 softmax)* | 16-core CPU + 1× RTX 5080 | **`~43 min`** (`~0.7` GPU-h) | `~42k` games (`~3.6M` cum. pos) | **`~2,580` (1T) / `~2,720` (8T)** |
 | **AlphaZero** (Silver et al., 2018) [1] | Yes (MCTS + ResNet, rules only) | `5,000` TPU v1 + `64` TPU v2 | `4h` (>SF8) / `9h` total (`~20k–45k` TPU-h) | `19.5M` / `44M` games | `> 3,000` BayesElo |
 | **Braun (2026)** [4] | Yes (MCTS + 6.3M net, random init) | `8× RTX 4070 SUPER` (`$43.20`) | `60 h` (`480` GPU-h) | `3.25M` games | `3,251` (`3,338` attn, SF13) |
 | **Leela Chess Zero (Lc0)** [3] | Yes (MCTS) | Distributed GPUs (`1× 3090/4090` est.) | `~50–150` GPU-h (to `2,000–2,500`) | `1M–5M` games | `2,000–2,500` → `3,500+` |

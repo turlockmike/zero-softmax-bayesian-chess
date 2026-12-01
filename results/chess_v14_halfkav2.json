@@ -1,0 +1,123 @@
+{
+  "version": "V14_HalfKAv2_1024_Pairwise_8Buckets",
+  "n_train": 1617094,
+  "n_val": 145486,
+  "quiet_only": 1,
+  "student_t": 1,
+  "hkp_prior": 0.0,
+  "best_sgd_val_mse": 0.020827,
+  "chol_8bucket_val_mse": 0.020421,
+  "max_wout": 0.0965,
+  "emergent_pv5": [
+    0.0497,
+    0.1353,
+    0.1736,
+    0.2214,
+    0.3994
+  ],
+  "bucket_counts": [
+    190801,
+    228689,
+    220213,
+    200572,
+    184310,
+    185482,
+    218381,
+    188646
+  ],
+  "h2h_vs_v13": {
+    "wins": 24,
+    "draws": 7,
+    "losses": 9,
+    "score": 0.6875,
+    "elo": 137.0,
+    "v14_nps": 4563494,
+    "v13_nps": 6058473
+  },
+  "sf_1t": {
+    "2500": {
+      "wins": 9,
+      "draws": 7,
+      "losses": 4,
+      "games": 20,
+      "score": 0.625,
+      "cap_draws": 1,
+      "ms_per_move": 209.2,
+      "nps": 4566611
+    },
+    "2600": {
+      "wins": 5,
+      "draws": 8,
+      "losses": 7,
+      "games": 20,
+      "score": 0.45,
+      "cap_draws": 1,
+      "ms_per_move": 208.5,
+      "nps": 4270372
+    },
+    "2700": {
+      "wins": 3,
+      "draws": 9,
+      "losses": 8,
+      "games": 20,
+      "score": 0.375,
+      "cap_draws": 1,
+      "ms_per_move": 253.6,
+      "nps": 4054928
+    },
+    "2800": {
+      "wins": 0,
+      "draws": 8,
+      "losses": 12,
+      "games": 20,
+      "score": 0.2,
+      "cap_draws": 1,
+      "ms_per_move": 222.5,
+      "nps": 4356171
+    }
+  },
+  "est_elo_1t": 2580,
+  "sf_8t": {
+    "2600": {
+      "wins": 6,
+      "draws": 10,
+      "losses": 4,
+      "games": 20,
+      "score": 0.55,
+      "cap_draws": 3,
+      "ms_per_move": 374.3,
+      "nps": 26017767
+    },
+    "2700": {
+      "wins": 6,
+      "draws": 7,
+      "losses": 7,
+      "games": 20,
+      "score": 0.475,
+      "cap_draws": 1,
+      "ms_per_move": 382.0,
+      "nps": 26278058
+    },
+    "2800": {
+      "wins": 3,
+      "draws": 13,
+      "losses": 4,
+      "games": 20,
+      "score": 0.475,
+      "cap_draws": 1,
+      "ms_per_move": 360.8,
+      "nps": 27111164
+    },
+    "2900": {
+      "wins": 0,
+      "draws": 14,
+      "losses": 6,
+      "games": 20,
+      "score": 0.35,
+      "cap_draws": 1,
+      "ms_per_move": 402.5,
+      "nps": 26429650
+    }
+  },
+  "est_elo_8t": 2720
+}
