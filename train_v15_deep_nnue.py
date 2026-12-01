@@ -399,6 +399,134 @@ def solve_8bucket_cholesky_v15(
 
 
 @torch.no_grad()
+def solve_8bucket_laplace_cholesky_v15(
+    net: V15DeepBayesianNNUE,
+    tr_stm, tr_nstm, tr_bk, tr_ex8, y_tr,
+    va_stm, va_nstm, va_bk, va_ex8, y_va_t,
+    priors=(1.0, 10.0, 50.0, 200.0),
+    n_iters: int = 4,
+):
+    """
+    Exact 8-Bucket 58x58 Bayesian Laplace / Gauss-Newton Cholesky Posterior for Linear-CP NNUE!
+    Optimizes exact zero-softmax rational WDL posterior:
+        sigma(z) = z / (1 + |z|),   sigma'(z) = 1 / (1 + |z|)^2
+        H_b = sum_{i in b} sigma'(z_i)^2 phi_i phi_i^T + lambda I
+    Returns exact posterior mean W8 [8, 58] and Laplace covariance Sigma8 [8, 58, 58].
+    """
+    net.eval()
+    D = PHI_DIM + 1
+    n = len(y_tr)
+    eye = torch.eye(D, device=DEVICE, dtype=torch.float64)
+
+    # Pre-encode validation set once
+    va_phis = []
+    for j in range(0, len(y_va_t), 16384):
+        e = min(len(y_va_t), j + 16384)
+        phi = net.encode_phi(
+            va_stm[j:e].to(DEVICE, dtype=torch.long),
+            va_nstm[j:e].to(DEVICE, dtype=torch.long),
+            va_bk[j:e].to(DEVICE),
+            va_ex8[j:e].to(DEVICE),
+        )
+        ones = torch.ones((e - j, 1), device=DEVICE, dtype=phi.dtype)
+        va_phis.append(torch.cat([phi, ones], dim=1))
+    va_phi_all = torch.cat(va_phis, dim=0)
+    va_bk_gpu = va_bk.to(DEVICE)
+
+    def eval_w8_mse(W8_f32):
+        z = (va_phi_all * W8_f32[va_bk_gpu]).sum(dim=1)
+        sig = z / (1.0 + z.abs())
+        return float(((sig - y_va_t) ** 2).mean().item())
+
+    # Initialize from trained SGD linear head
+    W_init = torch.zeros((N_BUCKETS, D), device=DEVICE, dtype=torch.float64)
+    W_init[:, :PHI_DIM] = net.out_w.detach().to(torch.float64)
+    W_init[:, PHI_DIM] = net.out_b.detach().to(torch.float64)
+    init_mse = eval_w8_mse(W_init.to(torch.float32))
+    print(f"    [Laplace Cholesky] Init SGD head Val Rational-WDL MSE = {init_mse:.6f}", flush=True)
+
+    W_cur = W_init.clone()
+    counts = [0] * N_BUCKETS
+    best_W = W_cur.to(torch.float32).cpu()
+    best_S = torch.eye(D, dtype=torch.float32).unsqueeze(0).repeat(N_BUCKETS, 1, 1)
+    best_mse = init_mse
+    best_p = priors[0]
+
+    # Run Gauss-Newton Cholesky IRLS iterations
+    for it in range(1, n_iters + 1):
+        Hs = [torch.zeros((D, D), device=DEVICE, dtype=torch.float64) for _ in range(N_BUCKETS)]
+        gs = [torch.zeros((D,), device=DEVICE, dtype=torch.float64) for _ in range(N_BUCKETS)]
+        if it == 1:
+            counts = [0] * N_BUCKETS
+        for j in range(0, n, 16384):
+            e = min(n, j + 16384)
+            phi = net.encode_phi(
+                tr_stm[j:e].to(DEVICE, dtype=torch.long),
+                tr_nstm[j:e].to(DEVICE, dtype=torch.long),
+                tr_bk[j:e].to(DEVICE),
+                tr_ex8[j:e].to(DEVICE),
+            )
+            ones = torch.ones((e - j, 1), device=DEVICE, dtype=phi.dtype)
+            ph = torch.cat([phi, ones], dim=1).to(torch.float64)
+            bk = tr_bk[j:e].to(DEVICE)
+            yb = torch.from_numpy(y_tr[j:e]).to(device=DEVICE, dtype=torch.float64)
+            z = (ph * W_cur[bk]).sum(dim=1)
+            denom = 1.0 + z.abs()
+            sig = z / denom
+            gp = 1.0 / (denom * denom)
+            res = yb - sig
+            for b in range(N_BUCKETS):
+                m = (bk == b)
+                cnt = int(m.sum().item())
+                if cnt > 0:
+                    pb = ph[m]
+                    gpb = gp[m]
+                    pw = pb * gpb.unsqueeze(1)
+                    Hs[b] += pw.T @ pw
+                    gs[b] += pw.T @ res[m]
+                    if it == 1:
+                        counts[b] += cnt
+
+        # Sweep Bayesian prior & damped Newton step to guarantee monotonic improvement
+        it_best_mse = 1e9
+        it_best_W = None
+        it_best_S = None
+        it_best_p = priors[0]
+        w_glob = W_cur.mean(dim=0)
+        for prior in priors:
+            p_vec = torch.full((D,), prior, device=DEVICE, dtype=torch.float64)
+            p_vec[-1] = 0.5
+            W_cand = W_cur.clone()
+            S_cand = torch.zeros((N_BUCKETS, D, D), device=DEVICE, dtype=torch.float32)
+            for b in range(N_BUCKETS):
+                A = Hs[b] + torch.diag(p_vec) + 1e-6 * eye
+                rhs = gs[b] - p_vec * (W_cur[b] - w_glob)
+                Lb = torch.linalg.cholesky(A)
+                dw = torch.cholesky_solve(rhs.unsqueeze(-1), Lb).squeeze(-1)
+                W_cand[b] = W_cur[b] + dw
+                S_cand[b] = torch.cholesky_inverse(Lb).to(torch.float32)
+            for step in (1.0, 0.5):
+                Wt = W_cur + step * (W_cand - W_cur)
+                mse = eval_w8_mse(Wt.to(torch.float32))
+                if mse < it_best_mse:
+                    it_best_mse = mse
+                    it_best_W = Wt
+                    it_best_S = S_cand
+                    it_best_p = prior
+        print(f"    [Laplace Cholesky Iter {it}/{n_iters}] best_prior={it_best_p:6.1f} -> Val MSE={it_best_mse:.6f}", flush=True)
+        if it_best_mse < best_mse:
+            best_mse = it_best_mse
+            best_W = it_best_W.to(torch.float32).cpu()
+            best_S = it_best_S.cpu()
+            best_p = it_best_p
+            W_cur = it_best_W
+        else:
+            break
+
+    return best_W, best_S, best_p, best_mse, counts
+
+
+@torch.no_grad()
 def measure_marginal_emergent_pv_v15(lib_v14, net: V15DeepBayesianNNUE, W8: torch.Tensor):
     """
     100% Pure-RL Emergent Piece Values: measure average marginal eval delta when removing
@@ -515,6 +643,7 @@ def main():
     ap.add_argument("--drop", type=float, default=0.22)
     ap.add_argument("--emb-wd", type=float, default=0.04)
     ap.add_argument("--pure-mse", action="store_true")
+    ap.add_argument("--linear-cp", action="store_true", help="Output unbounded linear CP (z); apply zero-softmax rational squash z/(1+|z|) ONLY in loss + Laplace Cholesky!")
     ap.add_argument("--out-pt", type=str, default="C:/workspace/zero-softmax-bayesian-chess/chess_v15_deep_model.pt")
     ap.add_argument("--out-bv15", type=str, default="C:/workspace/zero-softmax-bayesian-chess/v15_1.bv15")
     ap.add_argument("--out-json", type=str, default="C:/workspace/zero-softmax-bayesian-chess/results/chess_v15_deep_net.json")
@@ -531,6 +660,7 @@ def main():
         print(f"=== V15-NET DEEP ZERO-SOFTMAX BAYESIAN NNUE TRAINER | h1={args.h1} | {len(bin_paths)} complete .bin shards | device={DEVICE} ===", flush=True)
         val_bins = [bin_paths[-1]]
         tr_bins = bin_paths[:-1] if len(bin_paths) > 1 else bin_paths
+        print(f"Train .bin shards: {len(tr_bins)} | Unseen Val .bin shard: {[p.name for p in val_bins]}", flush=True)
         tr_stm, tr_nstm, tr_bk, tr_ex8, y_tr = load_v15_bin_shards(work_dir, tr_bins, w_score=args.w_score, cp_k=args.cp_k)
         if len(bin_paths) == 1:
             n_v = min(300_000, len(y_tr) // 10)
@@ -577,6 +707,25 @@ def main():
     nu = 6.0  # H20 Student-t heavy-tail robustness (ZERO softmax!)
 
     t_tr0 = time.perf_counter()
+    def eval_val():
+        net.eval()
+        va_preds = []
+        with torch.no_grad():
+            for j in range(0, len(y_va), 16384):
+                e = min(len(y_va), j + 16384)
+                p, _ = net(
+                    va_stm[j:e].to(DEVICE, dtype=torch.long),
+                    va_nstm[j:e].to(DEVICE, dtype=torch.long),
+                    va_bk[j:e].to(DEVICE),
+                    va_ex8[j:e].to(DEVICE),
+                )
+                va_preds.append(p)
+        va_pred = torch.cat(va_preds, dim=0)
+        if args.linear_cp:
+            va_pred = va_pred / (1.0 + va_pred.abs())
+        return float(((va_pred - y_va_t) ** 2).mean().item())
+
+    half_step = max(1, steps_per_ep // 2)
     for ep in range(1, args.epochs + 1):
         net.train()
         perm = torch.randperm(n_tr)
@@ -593,8 +742,13 @@ def main():
             opt.zero_grad(set_to_none=True)
             with torch.amp.autocast("cuda", dtype=torch.bfloat16):
                 pred, _ = net(im, io, bk, ex)
-                diff2 = (pred - yb) ** 2
-                if args.pure_mse:
+                if args.linear_cp:
+                    pf = pred.float()
+                    pred_wdl = pf / (1.0 + pf.abs())
+                else:
+                    pred_wdl = pred.float()
+                diff2 = (pred_wdl - yb) ** 2
+                if args.pure_mse or args.linear_cp:
                     loss = diff2.mean()
                 else:
                     loss = (0.5 * (nu + 1.0) * torch.log1p(diff2 / (nu * 0.04)) * 0.04 + 0.5 * diff2).mean()
@@ -605,38 +759,40 @@ def main():
             sched.step()
             tot_loss += float(loss.item())
             n_steps += 1
+            if n_steps == half_step and n_tr >= 15_000_000:
+                vm_h = eval_val()
+                net.train()
+                mk = ""
+                if vm_h < best_sgd_mse:
+                    best_sgd_mse = vm_h
+                    best_state = {k: v.detach().cpu().clone() for k, v in net.state_dict().items()}
+                    mk = " *BEST*"
+                print(f"  [Ep {ep-0.5:4.1f}/{args.epochs}] tr_loss={tot_loss/n_steps:.6f} | unseen_val_mse={vm_h:.6f} | {time.perf_counter()-t_tr0:.1f}s{mk}", flush=True)
 
-        # Evaluate on unseen GM validation set
-        net.eval()
-        va_preds = []
-        with torch.no_grad():
-            for j in range(0, len(y_va), 16384):
-                e = min(len(y_va), j + 16384)
-                p, _ = net(
-                    va_stm[j:e].to(DEVICE, dtype=torch.long),
-                    va_nstm[j:e].to(DEVICE, dtype=torch.long),
-                    va_bk[j:e].to(DEVICE),
-                    va_ex8[j:e].to(DEVICE),
-                )
-                va_preds.append(p)
-        va_pred = torch.cat(va_preds, dim=0)
-        va_mse = float(((va_pred - y_va_t) ** 2).mean().item())
+        va_mse = eval_val()
         el = time.perf_counter() - t_tr0
         mark = ""
         if va_mse < best_sgd_mse:
             best_sgd_mse = va_mse
             best_state = {k: v.detach().cpu().clone() for k, v in net.state_dict().items()}
             mark = " *BEST*"
-        print(f"  [Ep {ep:2d}/{args.epochs}] tr_loss={tot_loss/n_steps:.6f} | unseen_val_mse={va_mse:.6f} | {el:.1f}s{mark}", flush=True)
+        print(f"  [Ep {ep:4.1f}/{args.epochs}] tr_loss={tot_loss/n_steps:.6f} | unseen_val_mse={va_mse:.6f} | {el:.1f}s{mark}", flush=True)
 
     net.load_state_dict(best_state)
     net.to(DEVICE).eval()
 
-    print("\nSolving Exact 8-Bucket 58x58 Closed-Form Bayesian Cholesky Posterior...", flush=True)
-    W8, S8, best_p, chol_mse, counts = solve_8bucket_cholesky_v15(
-        net, tr_stm, tr_nstm, tr_bk, tr_ex8, y_tr,
-        va_stm, va_nstm, va_bk, va_ex8, y_va_t,
-    )
+    if args.linear_cp:
+        print("\nSolving Exact 8-Bucket 58x58 Bayesian Laplace Gauss-Newton Cholesky Posterior (Linear-CP)...", flush=True)
+        W8, S8, best_p, chol_mse, counts = solve_8bucket_laplace_cholesky_v15(
+            net, tr_stm, tr_nstm, tr_bk, tr_ex8, y_tr,
+            va_stm, va_nstm, va_bk, va_ex8, y_va_t,
+        )
+    else:
+        print("\nSolving Exact 8-Bucket 58x58 Closed-Form Bayesian Cholesky Posterior...", flush=True)
+        W8, S8, best_p, chol_mse, counts = solve_8bucket_cholesky_v15(
+            net, tr_stm, tr_nstm, tr_bk, tr_ex8, y_tr,
+            va_stm, va_nstm, va_bk, va_ex8, y_va_t,
+        )
     print(f"EXACT BAYESIAN CHOLESKY VAL MSE = {chol_mse:.6f} (SGD={best_sgd_mse:.6f}, prior={best_p})", flush=True)
     print(f"Bucket counts: {counts}", flush=True)
 

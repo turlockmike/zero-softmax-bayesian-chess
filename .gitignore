@@ -11,6 +11,11 @@
 *.pth
 *.npz
 *.npy
+*.bv14
+*.bv15
+*.bin
+v15_gen*_shards/
+v14_gen*_shards/
 tmp_*
 
 # Python

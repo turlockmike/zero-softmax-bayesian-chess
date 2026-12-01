@@ -18,6 +18,9 @@ def main():
     ap.add_argument("--work-dir", type=str, default="/content/v15_datagen")
     ap.add_argument("--net-url", type=str, required=True)
     ap.add_argument("--net-name", type=str, default="v15_1.bv15")
+    ap.add_argument("--src", type=str, default="bayes_chess_v15_2_uci.cpp")
+    ap.add_argument("--h1", type=int, default=1024)
+    ap.add_argument("--prefix", type=str, default="v15_gen3_shard")
     ap.add_argument("--shards", type=int, default=4)
     ap.add_argument("--pos-per-shard", type=int, default=1000000)
     ap.add_argument("--nodes", type=int, default=6000)
@@ -39,20 +42,20 @@ def main():
         print(f"Downloaded {net_path.stat().st_size / 1e6:.2f} MB", flush=True)
 
     # Compile native C++17 engine
-    exe = wd / "bayes_chess_v15_2"
-    src = wd / "bayes_chess_v15_2_uci.cpp"
+    exe = wd / f"bayes_chess_h{args.h1}"
+    src = wd / args.src
     if not exe.is_file() or src.stat().st_mtime > exe.stat().st_mtime:
-        cmd = ["g++", "-O3", "-march=native", "-ffast-math", "-funroll-loops", "-pthread", str(src), "-o", str(exe)]
+        cmd = ["g++", "-O3", "-march=native", "-ffast-math", "-funroll-loops", f"-DHKP_H1_VAL={args.h1}", "-pthread", str(src), "-o", str(exe)]
         print("Compiling:", " ".join(cmd), flush=True)
         subprocess.check_call(cmd)
 
     nth = args.threads if args.threads > 0 else (os.cpu_count() or 8)
-    print(f"=== COLAB V15.2 NATIVE DATAGEN | CPUs={nth} | {args.shards} x {args.pos_per_shard:,} pos @ {args.nodes} nodes ===", flush=True)
+    print(f"=== COLAB V15 NATIVE DATAGEN ({args.src}, H1={args.h1}) | CPUs={nth} | {args.shards} x {args.pos_per_shard:,} pos @ {args.nodes} nodes ===", flush=True)
 
     t0 = time.perf_counter()
     for i in range(args.shards):
         sid = args.start_shard + i
-        out_bin = out_dir / f"v15_gen3_shard_{sid:04d}.bin"
+        out_bin = out_dir / f"{args.prefix}_{sid:04d}.bin"
         seed = args.seed_base + sid * 10007
         cmd = [
             str(exe), "--datagen",
