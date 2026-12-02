@@ -296,6 +296,20 @@ def fit_auto_wdl_k(bin_paths, max_shards: int = 4) -> float:
     return best_k
 
 
+def fit_quantile_k(bin_paths, max_shards: int = 4, target_ratio: float = 2.68) -> float:
+    """Pure-RL Quantile Scale Matching: set k = max(240, p99(|sc|) / 2.68) so p99 maps to y~0.73 without vanishing gradients."""
+    dt = np.dtype([('pcs', '32u1'), ('stm', 'u1'), ('castle', 'u1'), ('sc', '<i2'), ('wdl', 'i1'), ('ply', 'u1'), ('flags', '<u2')])
+    chunks = []
+    for p in list(bin_paths)[:max_shards]:
+        arr = np.fromfile(p, dtype=dt)
+        if len(arr) > 0:
+            chunks.append(np.abs(arr['sc'].astype(np.float64)))
+    if not chunks:
+        return 350.0
+    p99 = float(np.percentile(np.concatenate(chunks), 99))
+    return float(max(240.0, min(600.0, round(p99 / target_ratio / 5.0) * 5.0)))
+
+
 def load_v15_bin_shards(work_dir: Path, bin_paths, w_score: float = 0.55, cp_k: float = 400.0, max_pos: int = 0):
     """Load ultra-compact Gen-3/Gen-4 C++ bitpacked .bin shards (40 bytes/pos) into int16 via OpenMP C++ extractor!"""
     lib = load_v15_bin_loader(work_dir)
@@ -673,6 +687,11 @@ def main():
     ap.add_argument("--pure-mse", action="store_true")
     ap.add_argument("--linear-cp", action="store_true", help="Output unbounded linear CP (z); apply zero-softmax rational squash z/(1+|z|) ONLY in loss + Laplace Cholesky!")
     ap.add_argument("--auto-wdl-k", action="store_true", help="Auto-calibrate per-directory rational cp_k against FIDE WDL outcomes (prevents multi-gen squash contraction!)")
+    ap.add_argument("--quantile-k", action="store_true", help="Quantile scale-matching k=max(240, p99/2.68) per directory (prevents both squash collapse and vanishing gradients!)")
+    ap.add_argument("--relabel-bin", type=str, default="", help="Optional Deliberate-Practice deep-solved blindspot .bin shard to mix into training")
+    ap.add_argument("--relabel-rep", type=int, default=4, help="Upweight factor (repetitions) for --relabel-bin blindspot shard")
+    ap.add_argument("--relabel-w-score", type=float, default=0.90, help="Search-score weight for deep-relabeled blindspots (default 0.90)")
+    ap.add_argument("--max-main-shards", type=int, default=0, help="Optional cap on number of main training shards")
     ap.add_argument("--out-pt", type=str, default="C:/workspace/zero-softmax-bayesian-chess/chess_v15_deep_model.pt")
     ap.add_argument("--out-bv15", type=str, default="C:/workspace/zero-softmax-bayesian-chess/v15_1.bv15")
     ap.add_argument("--out-json", type=str, default="C:/workspace/zero-softmax-bayesian-chess/results/chess_v15_deep_net.json")
@@ -683,16 +702,25 @@ def main():
 
     t0 = time.perf_counter()
     if args.bin_dir and Path(args.bin_dir).is_dir():
-        main_bins = sorted(p for p in Path(args.bin_dir).glob("*.bin") if p.stat().st_size >= 39_000_000)
+        main_bins = sorted(p for p in Path(args.bin_dir).glob("*.bin") if p.stat().st_size >= 20_000_000)
         extra_bins = []
         if args.extra_bin_dir and Path(args.extra_bin_dir).is_dir():
-            extra_bins = sorted(p for p in Path(args.extra_bin_dir).glob("*.bin") if p.stat().st_size >= 39_000_000)
+            extra_bins = sorted(p for p in Path(args.extra_bin_dir).glob("*.bin") if p.stat().st_size >= 20_000_000)
         tot_bins = len(main_bins) + len(extra_bins)
         print(f"=== V15-NET DEEP ZERO-SOFTMAX BAYESIAN NNUE TRAINER | h1={args.h1} | {tot_bins} complete .bin shards | device={DEVICE} ===", flush=True)
         val_bins = [main_bins[-1]]
         tr_main = main_bins[:-1] if len(main_bins) > 1 else main_bins
-        k_main = fit_auto_wdl_k(main_bins) if args.auto_wdl_k else args.cp_k
-        k_extra = fit_auto_wdl_k(extra_bins) if (args.auto_wdl_k and extra_bins) else args.cp_k
+        if args.max_main_shards > 0 and len(tr_main) > args.max_main_shards:
+            tr_main = tr_main[:args.max_main_shards]
+        if args.quantile_k:
+            k_main = fit_quantile_k(main_bins)
+            k_extra = fit_quantile_k(extra_bins) if extra_bins else args.cp_k
+        elif args.auto_wdl_k:
+            k_main = fit_auto_wdl_k(main_bins)
+            k_extra = fit_auto_wdl_k(extra_bins) if extra_bins else args.cp_k
+        else:
+            k_main = args.cp_k
+            k_extra = args.cp_k
         print(f"Train .bin shards: {len(tr_main)} main (cp_k={k_main:.0f}) + {len(extra_bins)} extra (cp_k={k_extra:.0f}) | Unseen Val: {[p.name for p in val_bins]}", flush=True)
         tr_stm, tr_nstm, tr_bk, tr_ex8, y_tr = load_v15_bin_shards(work_dir, tr_main, w_score=args.w_score, cp_k=k_main)
         if extra_bins:
@@ -702,6 +730,18 @@ def main():
             tr_bk = torch.cat([tr_bk, e_bk], dim=0)
             tr_ex8 = torch.cat([tr_ex8, e_ex8], dim=0)
             y_tr = np.concatenate([y_tr, y_e], axis=0)
+        if args.relabel_bin and Path(args.relabel_bin).is_file():
+            rb_path = [Path(args.relabel_bin)]
+            # Always match the population scale k_main so extreme-surprise blindspots aren't rescaled differently!
+            k_rb = k_main
+            r_stm, r_nstm, r_bk, r_ex8, y_r = load_v15_bin_shards(work_dir, rb_path, w_score=args.relabel_w_score, cp_k=k_rb)
+            rep = max(1, int(args.relabel_rep))
+            print(f"  [Deliberate Practice] Mixing {len(y_r):,} deep-solved blindspots x{rep} (cp_k={k_rb:.0f}, w_score={args.relabel_w_score:.2f})!", flush=True)
+            tr_stm = torch.cat([tr_stm] + [r_stm] * rep, dim=0)
+            tr_nstm = torch.cat([tr_nstm] + [r_nstm] * rep, dim=0)
+            tr_bk = torch.cat([tr_bk] + [r_bk] * rep, dim=0)
+            tr_ex8 = torch.cat([tr_ex8] + [r_ex8] * rep, dim=0)
+            y_tr = np.concatenate([y_tr] + [y_r] * rep, axis=0)
         if len(main_bins) == 1 and not extra_bins:
             n_v = min(300_000, len(y_tr) // 10)
             va_stm, va_nstm, va_bk, va_ex8, y_va = tr_stm[-n_v:], tr_nstm[-n_v:], tr_bk[-n_v:], tr_ex8[-n_v:], y_tr[-n_v:]

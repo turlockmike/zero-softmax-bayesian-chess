@@ -1,0 +1,17 @@
+{
+  "n_scanned": 15452586,
+  "top_k": 200000,
+  "rounds": 20,
+  "cp_k": 355.0,
+  "tau2": 0.025,
+  "surprise_alpha": 0.5,
+  "dopt_logdet_nats": 76.9451,
+  "dopt_logdet_bits": 111.0084,
+  "random_logdet_nats": 44.2902,
+  "random_logdet_bits": 63.8973,
+  "pure_surprise_logdet_nats": 37.6612,
+  "dopt_vs_random_info_ratio": 1.737,
+  "dopt_mean_search_err": 0.21313,
+  "overall_mean_search_err": 0.09011,
+  "elapsed_sec": 36.1
+}

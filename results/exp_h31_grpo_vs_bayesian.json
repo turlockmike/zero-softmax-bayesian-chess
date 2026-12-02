@@ -1,0 +1,764 @@
+{
+  "n_games_per_arm": 8192,
+  "training_stats": {
+    "grpo_canon": {
+      "name": "GRPO-Canonical",
+      "games": 8192,
+      "sec": 42.6,
+      "mates": 608,
+      "draws": 7584,
+      "mate_pct": 7.4,
+      "total_groups": 1024,
+      "zero_var_groups": 562,
+      "zero_var_group_pct": 54.9,
+      "raw_steps": 934750,
+      "kept_steps": 419954,
+      "wasted_step_pct": 55.1,
+      "mg_pv": [
+        0.1959,
+        0.2179,
+        0.2563,
+        0.215,
+        0.3656
+      ],
+      "pv_ratios": [
+        1.0,
+        1.11,
+        1.31,
+        1.1,
+        1.87
+      ],
+      "checkpoints": [
+        {
+          "games": 2048,
+          "sec": 21.2,
+          "mate_pct": 5.9,
+          "zero_var_group_pct": 60.9,
+          "entropy": 3.142,
+          "mg_pv": [
+            0.0237,
+            -0.0235,
+            -0.0809,
+            -0.0061,
+            0.1462
+          ],
+          "pv_ratios": [
+            1.0,
+            -0.99,
+            -3.41,
+            -0.26,
+            6.16
+          ]
+        },
+        {
+          "games": 4096,
+          "sec": 28.6,
+          "mate_pct": 6.5,
+          "zero_var_group_pct": 58.0,
+          "entropy": 2.953,
+          "mg_pv": [
+            0.0745,
+            0.0792,
+            0.0172,
+            0.0631,
+            0.2307
+          ],
+          "pv_ratios": [
+            1.0,
+            1.06,
+            0.23,
+            0.85,
+            3.1
+          ]
+        },
+        {
+          "games": 8192,
+          "sec": 42.6,
+          "mate_pct": 7.4,
+          "zero_var_group_pct": 54.9,
+          "entropy": 2.659,
+          "mg_pv": [
+            0.1959,
+            0.2179,
+            0.2563,
+            0.215,
+            0.3656
+          ],
+          "pv_ratios": [
+            1.0,
+            1.11,
+            1.31,
+            1.1,
+            1.87
+          ]
+        }
+      ]
+    },
+    "bayes_1ply": {
+      "name": "Bayes-1Ply-ZeroSearch",
+      "games": 8192,
+      "sec": 21.3,
+      "mates": 1404,
+      "draws": 6788,
+      "mate_pct": 17.1,
+      "zero_var_group_pct": 0.0,
+      "wasted_step_pct": 0.0,
+      "pos": 832457,
+      "mg_pv": [
+        0.0575,
+        0.1214,
+        0.15,
+        0.1621,
+        0.2245
+      ],
+      "pv_ratios": [
+        1.0,
+        2.11,
+        2.61,
+        2.82,
+        3.91
+      ],
+      "checkpoints": [
+        {
+          "games": 2048,
+          "sec": 2.7,
+          "mate_pct": 17.0,
+          "zero_var_group_pct": 0.0,
+          "mg_pv": [
+            0.0532,
+            0.1378,
+            0.1225,
+            0.0888,
+            0.2436
+          ],
+          "pv_ratios": [
+            1.0,
+            2.59,
+            2.3,
+            1.67,
+            4.58
+          ]
+        },
+        {
+          "games": 4096,
+          "sec": 8.4,
+          "mate_pct": 15.1,
+          "zero_var_group_pct": 0.0,
+          "mg_pv": [
+            0.0532,
+            0.1301,
+            0.1447,
+            0.1127,
+            0.2416
+          ],
+          "pv_ratios": [
+            1.0,
+            2.44,
+            2.72,
+            2.12,
+            4.54
+          ]
+        },
+        {
+          "games": 8192,
+          "sec": 19.9,
+          "mate_pct": 17.1,
+          "zero_var_group_pct": 0.0,
+          "mg_pv": [
+            0.0574,
+            0.122,
+            0.1474,
+            0.1645,
+            0.2253
+          ],
+          "pv_ratios": [
+            1.0,
+            2.12,
+            2.57,
+            2.86,
+            3.92
+          ]
+        }
+      ]
+    },
+    "bayes_h17": {
+      "name": "Bayes-H17-Active",
+      "games": 8192,
+      "sec": 166.6,
+      "mates": 5273,
+      "draws": 2919,
+      "mate_pct": 64.4,
+      "zero_var_group_pct": 0.0,
+      "wasted_step_pct": 0.0,
+      "pos": 743941,
+      "mg_pv": [
+        0.0483,
+        0.1342,
+        0.1544,
+        0.2106,
+        0.4295
+      ],
+      "pv_ratios": [
+        1.0,
+        2.78,
+        3.19,
+        4.36,
+        8.89
+      ],
+      "checkpoints": [
+        {
+          "games": 2048,
+          "sec": 5.7,
+          "mate_pct": 52.2,
+          "zero_var_group_pct": 0.0,
+          "mg_pv": [
+            0.0404,
+            0.1112,
+            0.1371,
+            0.1837,
+            0.3967
+          ],
+          "pv_ratios": [
+            1.0,
+            2.75,
+            3.39,
+            4.55,
+            9.82
+          ]
+        },
+        {
+          "games": 4096,
+          "sec": 45.5,
+          "mate_pct": 59.9,
+          "zero_var_group_pct": 0.0,
+          "mg_pv": [
+            0.0476,
+            0.1225,
+            0.142,
+            0.196,
+            0.4174
+          ],
+          "pv_ratios": [
+            1.0,
+            2.58,
+            2.99,
+            4.12,
+            8.78
+          ]
+        },
+        {
+          "games": 8192,
+          "sec": 165.2,
+          "mate_pct": 64.4,
+          "zero_var_group_pct": 0.0,
+          "mg_pv": [
+            0.0489,
+            0.1343,
+            0.1547,
+            0.2107,
+            0.4305
+          ],
+          "pv_ratios": [
+            1.0,
+            2.75,
+            3.17,
+            4.31,
+            8.81
+          ]
+        }
+      ]
+    },
+    "warm_2k_only": {
+      "name": "WarmStart-2k-Bayes",
+      "games": 2048,
+      "sec": 45.0,
+      "mates": 1336,
+      "draws": 712,
+      "mate_pct": 65.2,
+      "zero_var_group_pct": 0.0,
+      "wasted_step_pct": 0.0,
+      "pos": 186809,
+      "mg_pv": [
+        0.0326,
+        0.0884,
+        0.1467,
+        0.1351,
+        0.296
+      ],
+      "pv_ratios": [
+        1.0,
+        2.71,
+        4.5,
+        4.14,
+        9.08
+      ],
+      "checkpoints": [
+        {
+          "games": 512,
+          "sec": 1.3,
+          "mate_pct": 47.1,
+          "zero_var_group_pct": 0.0,
+          "mg_pv": [
+            0.0234,
+            0.0271,
+            0.127,
+            0.0537,
+            0.19
+          ],
+          "pv_ratios": [
+            1.0,
+            1.16,
+            5.43,
+            2.3,
+            8.12
+          ]
+        },
+        {
+          "games": 1024,
+          "sec": 16.0,
+          "mate_pct": 58.9,
+          "zero_var_group_pct": 0.0,
+          "mg_pv": [
+            0.0252,
+            0.0612,
+            0.1397,
+            0.0966,
+            0.2426
+          ],
+          "pv_ratios": [
+            1.0,
+            2.43,
+            5.54,
+            3.83,
+            9.62
+          ]
+        },
+        {
+          "games": 2048,
+          "sec": 44.3,
+          "mate_pct": 65.2,
+          "zero_var_group_pct": 0.0,
+          "mg_pv": [
+            0.0319,
+            0.0884,
+            0.1455,
+            0.1376,
+            0.2973
+          ],
+          "pv_ratios": [
+            1.0,
+            2.77,
+            4.57,
+            4.32,
+            9.33
+          ]
+        }
+      ]
+    },
+    "hybrid_grpo": {
+      "name": "Hybrid-Bayes25-GRPO75",
+      "games": 6144,
+      "sec": 14.9,
+      "mates": 401,
+      "draws": 5743,
+      "mate_pct": 6.5,
+      "total_groups": 768,
+      "zero_var_groups": 460,
+      "zero_var_group_pct": 59.9,
+      "raw_steps": 674440,
+      "kept_steps": 273225,
+      "wasted_step_pct": 59.5,
+      "mg_pv": [
+        0.1029,
+        0.2105,
+        0.2496,
+        0.191,
+        0.4261
+      ],
+      "pv_ratios": [
+        1.0,
+        2.05,
+        2.43,
+        1.86,
+        4.14
+      ],
+      "checkpoints": [
+        {
+          "games": 1536,
+          "sec": 3.3,
+          "mate_pct": 6.2,
+          "zero_var_group_pct": 62.0,
+          "entropy": 2.719,
+          "mg_pv": [
+            0.0442,
+            0.1028,
+            0.1922,
+            0.1127,
+            0.3488
+          ],
+          "pv_ratios": [
+            1.0,
+            2.32,
+            4.34,
+            2.55,
+            7.88
+          ]
+        },
+        {
+          "games": 3072,
+          "sec": 7.0,
+          "mate_pct": 6.2,
+          "zero_var_group_pct": 61.2,
+          "entropy": 2.583,
+          "mg_pv": [
+            0.0837,
+            0.104,
+            0.2202,
+            0.1349,
+            0.3873
+          ],
+          "pv_ratios": [
+            1.0,
+            1.24,
+            2.63,
+            1.61,
+            4.63
+          ]
+        },
+        {
+          "games": 6144,
+          "sec": 14.9,
+          "mate_pct": 6.5,
+          "zero_var_group_pct": 59.9,
+          "entropy": 2.463,
+          "mg_pv": [
+            0.1029,
+            0.2105,
+            0.2496,
+            0.191,
+            0.4261
+          ],
+          "pv_ratios": [
+            1.0,
+            2.05,
+            2.43,
+            1.86,
+            4.14
+          ]
+        }
+      ]
+    }
+  },
+  "h2h_1ply_zero_search": {
+    "bayes_1ply_vs_grpo_canon": {
+      "wins": 38,
+      "draws": 61,
+      "losses": 1,
+      "score": 0.685,
+      "elo_diff": 135.0
+    },
+    "bayes_h17_vs_grpo_canon": {
+      "wins": 25,
+      "draws": 74,
+      "losses": 1,
+      "score": 0.62,
+      "elo_diff": 85.0
+    },
+    "bayes_1ply_vs_hybrid_grpo": {
+      "wins": 26,
+      "draws": 70,
+      "losses": 4,
+      "score": 0.61,
+      "elo_diff": 77.7
+    },
+    "hybrid_grpo_vs_warm_2k_only": {
+      "wins": 5,
+      "draws": 76,
+      "losses": 19,
+      "score": 0.43,
+      "elo_diff": -49.0
+    },
+    "hybrid_grpo_vs_grpo_canon": {
+      "wins": 7,
+      "draws": 91,
+      "losses": 2,
+      "score": 0.525,
+      "elo_diff": 17.4
+    },
+    "bayes_h17_vs_bayes_1ply": {
+      "wins": 17,
+      "draws": 56,
+      "losses": 27,
+      "score": 0.45,
+      "elo_diff": -34.9
+    }
+  },
+  "h2h_d6_search": {
+    "bayes_1ply_vs_grpo_canon": {
+      "wins": 40,
+      "draws": 0,
+      "losses": 0,
+      "games": 40,
+      "score": 1.0,
+      "elo_diff": 400.0,
+      "cap_draws": 0
+    },
+    "bayes_h17_vs_grpo_canon": {
+      "wins": 40,
+      "draws": 0,
+      "losses": 0,
+      "games": 40,
+      "score": 1.0,
+      "elo_diff": 400.0,
+      "cap_draws": 0
+    },
+    "hybrid_grpo_vs_warm_2k_only": {
+      "wins": 6,
+      "draws": 4,
+      "losses": 30,
+      "games": 40,
+      "score": 0.2,
+      "elo_diff": -240.8,
+      "cap_draws": 2
+    },
+    "bayes_1ply_vs_hybrid_grpo": {
+      "wins": 8,
+      "draws": 15,
+      "losses": 17,
+      "games": 40,
+      "score": 0.3875,
+      "elo_diff": -79.5,
+      "cap_draws": 4
+    }
+  },
+  "sf19_1ply_zero_search": {
+    "grpo_canon": {
+      "1320": {
+        "wins": 0,
+        "draws": 2,
+        "losses": 18,
+        "score": 0.05
+      },
+      "1500": {
+        "wins": 0,
+        "draws": 2,
+        "losses": 18,
+        "score": 0.05
+      }
+    },
+    "warm_2k_only": {
+      "1320": {
+        "wins": 0,
+        "draws": 2,
+        "losses": 18,
+        "score": 0.05
+      },
+      "1500": {
+        "wins": 0,
+        "draws": 2,
+        "losses": 18,
+        "score": 0.05
+      }
+    },
+    "hybrid_grpo": {
+      "1320": {
+        "wins": 0,
+        "draws": 5,
+        "losses": 15,
+        "score": 0.125
+      },
+      "1500": {
+        "wins": 0,
+        "draws": 1,
+        "losses": 19,
+        "score": 0.025
+      }
+    },
+    "bayes_1ply": {
+      "1320": {
+        "wins": 0,
+        "draws": 2,
+        "losses": 18,
+        "score": 0.05
+      },
+      "1500": {
+        "wins": 0,
+        "draws": 0,
+        "losses": 20,
+        "score": 0.0
+      }
+    },
+    "bayes_h17": {
+      "1320": {
+        "wins": 0,
+        "draws": 4,
+        "losses": 16,
+        "score": 0.1
+      },
+      "1500": {
+        "wins": 0,
+        "draws": 0,
+        "losses": 20,
+        "score": 0.0
+      }
+    }
+  },
+  "sf19_d9_search": {
+    "grpo_canon": {
+      "1320": {
+        "games": 20,
+        "wins": 2,
+        "draws": 9,
+        "losses": 9,
+        "fide_draws": 8,
+        "cap_draws": 1,
+        "score": 0.325,
+        "ms_per_move": 24.9,
+        "avg_nodes": 195593,
+        "nps": 7855043
+      },
+      "1500": {
+        "games": 20,
+        "wins": 0,
+        "draws": 3,
+        "losses": 17,
+        "fide_draws": 3,
+        "cap_draws": 0,
+        "score": 0.075,
+        "ms_per_move": 36.7,
+        "avg_nodes": 276114,
+        "nps": 7516688
+      },
+      "1700": {
+        "games": 20,
+        "wins": 0,
+        "draws": 4,
+        "losses": 16,
+        "fide_draws": 4,
+        "cap_draws": 0,
+        "score": 0.1,
+        "ms_per_move": 42.9,
+        "avg_nodes": 322058,
+        "nps": 7500586
+      },
+      "mle_elo": 1185
+    },
+    "hybrid_grpo": {
+      "1500": {
+        "games": 20,
+        "wins": 12,
+        "draws": 2,
+        "losses": 6,
+        "fide_draws": 2,
+        "cap_draws": 0,
+        "score": 0.65,
+        "ms_per_move": 39.0,
+        "avg_nodes": 297700,
+        "nps": 7635817
+      },
+      "1700": {
+        "games": 20,
+        "wins": 7,
+        "draws": 4,
+        "losses": 9,
+        "fide_draws": 4,
+        "cap_draws": 0,
+        "score": 0.45,
+        "ms_per_move": 43.6,
+        "avg_nodes": 341571,
+        "nps": 7842154
+      },
+      "1900": {
+        "games": 20,
+        "wins": 3,
+        "draws": 4,
+        "losses": 13,
+        "fide_draws": 4,
+        "cap_draws": 0,
+        "score": 0.25,
+        "ms_per_move": 45.7,
+        "avg_nodes": 347176,
+        "nps": 7592700
+      },
+      "mle_elo": 1660
+    },
+    "bayes_1ply": {
+      "1700": {
+        "games": 20,
+        "wins": 3,
+        "draws": 7,
+        "losses": 10,
+        "fide_draws": 7,
+        "cap_draws": 0,
+        "score": 0.325,
+        "ms_per_move": 67.9,
+        "avg_nodes": 493900,
+        "nps": 7269518
+      },
+      "1900": {
+        "games": 20,
+        "wins": 0,
+        "draws": 9,
+        "losses": 11,
+        "fide_draws": 9,
+        "cap_draws": 0,
+        "score": 0.225,
+        "ms_per_move": 94.1,
+        "avg_nodes": 456878,
+        "nps": 4855959
+      },
+      "2100": {
+        "games": 20,
+        "wins": 0,
+        "draws": 6,
+        "losses": 14,
+        "fide_draws": 6,
+        "cap_draws": 0,
+        "score": 0.15,
+        "ms_per_move": 93.2,
+        "avg_nodes": 397653,
+        "nps": 4267885
+      },
+      "mle_elo": 1655
+    },
+    "bayes_h17": {
+      "2000": {
+        "games": 20,
+        "wins": 7,
+        "draws": 5,
+        "losses": 8,
+        "fide_draws": 5,
+        "cap_draws": 0,
+        "score": 0.475,
+        "ms_per_move": 74.6,
+        "avg_nodes": 462302,
+        "nps": 6195982
+      },
+      "2100": {
+        "games": 20,
+        "wins": 11,
+        "draws": 6,
+        "losses": 3,
+        "fide_draws": 6,
+        "cap_draws": 0,
+        "score": 0.7,
+        "ms_per_move": 50.7,
+        "avg_nodes": 394176,
+        "nps": 7770174
+      },
+      "2200": {
+        "games": 20,
+        "wins": 11,
+        "draws": 2,
+        "losses": 7,
+        "fide_draws": 2,
+        "cap_draws": 0,
+        "score": 0.6,
+        "ms_per_move": 59.3,
+        "avg_nodes": 441179,
+        "nps": 7440206
+      },
+      "mle_elo": 2170
+    }
+  }
+}

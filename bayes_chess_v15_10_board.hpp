@@ -1232,6 +1232,28 @@ static inline void pack_v15_sample(const Board& b, int score_cp, int8_t wdl, uin
     out.flags = 1;
 }
 
+static inline bool unpack_v15_sample(const V15TrainSample& in, Board& b) {
+    b.clear();
+    for (int sq = 0; sq < 64; ++sq) {
+        uint8_t byte = in.pcs[sq >> 1];
+        uint8_t nib = (sq & 1) ? (byte >> 4) : (byte & 0x0F);
+        if (nib != 0) {
+            int c = (nib >= 9) ? 1 : 0;
+            int p = (c ? (nib - 9) : (nib - 1));
+            if (p >= 0 && p < 6) b.put(c, p, sq);
+        }
+    }
+    if (!b.bb[0][5] || !b.bb[1][5]) return false;
+    b.side = in.stm ? 1 : 0;
+    b.castling = in.castling & 15;
+    b.ep_sq = 64;
+    b.halfmove = 0;
+    b.hash ^= ZOB_CASTLE[b.castling] ^ ZOB_EP[64];
+    if (b.side) b.hash ^= ZOB_SIDE;
+    b.sync_all_acc();
+    return true;
+}
+
 static inline std::string move_to_uci_str(Move m) {
     if (m.d == 0) return "0000";
     char buf[6];

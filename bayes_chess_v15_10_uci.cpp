@@ -1270,6 +1270,74 @@ static void run_native_datagen(const std::string& out_path, int n_threads, uint6
               << "s (" << (uint64_t)(total_pos.load() / std::max(0.01, el)) << " pos/s)!" << std::endl;
 }
 
+static void run_native_relabel(const std::string& in_path, const std::string& out_path, int n_threads, uint64_t nodes_per_pos) {
+    std::ifstream fin(in_path, std::ios::binary | std::ios::ate);
+    if (!fin) { std::cerr << "Failed to open input shard: " << in_path << std::endl; return; }
+    size_t n_bytes = (size_t)fin.tellg();
+    size_t n_pos = n_bytes / sizeof(V15TrainSample);
+    fin.seekg(0, std::ios::beg);
+    std::vector<V15TrainSample> samples(n_pos);
+    fin.read(reinterpret_cast<char*>(samples.data()), (std::streamsize)(n_pos * sizeof(V15TrainSample)));
+    fin.close();
+
+    std::atomic<size_t> next_idx{0}, done_cnt{0};
+    auto t0 = std::chrono::steady_clock::now();
+    std::cout << "=== H32 DELIBERATE-PRACTICE DEEP RELABEL ===\n"
+              << "In=" << in_path << " (" << n_pos << " blindspots) | Threads=" << n_threads
+              << " | Nodes/Pos=" << nodes_per_pos << " | Out=" << out_path << std::endl;
+
+    auto worker_fn = [&](int wid) {
+        (void)wid;
+        auto local_tt = std::make_unique<TranspositionTable>();
+        local_tt->resize_mb(2); // L2-cache-friendly for 32k-node searches (131k entries > 4x search size)
+        auto sw = std::make_unique<SearchWorker>(0, local_tt.get());
+        sw->local_stop_only = true;
+        auto b_ptr = std::make_unique<Board>();
+        Board& b = *b_ptr;
+        uint64_t hist[2];
+        size_t local_cnt = 0;
+        while (true) {
+            size_t i = next_idx.fetch_add(1, std::memory_order_relaxed);
+            if (i >= n_pos) break;
+            if (!unpack_v15_sample(samples[i], b)) continue;
+            if ((local_cnt & 63) == 0) {
+                local_tt->clear();
+                sw->clear_all();
+            } else {
+                local_tt->next_gen();
+                std::memset(sw->killers, 0, sizeof(sw->killers));
+            }
+            ++local_cnt;
+            hist[0] = b.hash;
+            SearchLimits lim;
+            lim.max_nodes = nodes_per_pos;
+            lim.max_depth = 24;
+            lim.silent = true;
+            lim.start_tp = std::chrono::steady_clock::now();
+            int sc = 0;
+            sw->iterative_deepening(b, hist, 1, lim, sc);
+            samples[i].score_cp = (int16_t)std::max(-3000, std::min(3000, sc));
+            size_t d = done_cnt.fetch_add(1, std::memory_order_relaxed) + 1;
+            if ((d % 25000) == 0 || d == n_pos) {
+                double el = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+                std::cout << "  [Relabel] " << d << "/" << n_pos << " blindspots | "
+                          << (uint64_t)(d / std::max(0.01, el)) << " pos/s | " << (int)el << "s" << std::endl;
+            }
+        }
+    };
+
+    std::vector<std::thread> ths;
+    for (int t = 0; t < n_threads; ++t) ths.emplace_back(worker_fn, t);
+    for (auto& th : ths) th.join();
+
+    std::ofstream fout(out_path, std::ios::binary | std::ios::trunc);
+    fout.write(reinterpret_cast<const char*>(samples.data()), (std::streamsize)(n_pos * sizeof(V15TrainSample)));
+    fout.flush();
+    double el = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+    std::cout << "DONE RELABEL: " << n_pos << " deep blindspots in " << el
+              << "s (" << (uint64_t)(n_pos / std::max(0.01, el)) << " pos/s)!" << std::endl;
+}
+
 static std::thread G_SEARCH_THREAD;
 static void join_search() {
     G_STOP.store(true, std::memory_order_relaxed);
@@ -1394,6 +1462,23 @@ int main(int argc, char** argv) {
         }
         if (!net_p.empty()) GW.load_auto(net_p.c_str());
         run_native_datagen(out_p, nth, n_pos, n_nodes, seed, epd_p);
+        return 0;
+    }
+
+    if (argc >= 2 && std::string(argv[1]) == "--relabel") {
+        std::string in_p = "", out_p = "blindspots_32k.bin", net_p = "";
+        int nth = (int)std::max(1u, std::thread::hardware_concurrency());
+        uint64_t n_nodes = 32000;
+        for (int i = 2; i + 1 < argc; i += 2) {
+            std::string k(argv[i]), v(argv[i + 1]);
+            if (k == "--in") in_p = v;
+            else if (k == "--out") out_p = v;
+            else if (k == "--threads") nth = std::atoi(v.c_str());
+            else if (k == "--nodes") n_nodes = std::strtoull(v.c_str(), nullptr, 10);
+            else if (k == "--net") net_p = v;
+        }
+        if (!net_p.empty()) GW.load_auto(net_p.c_str());
+        run_native_relabel(in_p, out_p, nth, n_nodes);
         return 0;
     }
 
