@@ -26,8 +26,13 @@ import json
 import math
 import os
 import struct
+import sys
 import time
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT / "experiments") not in sys.path:
+    sys.path.insert(0, str(ROOT / "experiments"))
 
 import chess
 import numpy as np
@@ -253,7 +258,9 @@ def load_v15_bin_loader(work_dir: Path):
     import subprocess
     is_win = platform.system() == "Windows"
     ext = ".dll" if is_win else ".so"
-    src = work_dir / "v15_bin_loader.cpp"
+    src = work_dir / "engine" / "v15_bin_loader.cpp"
+    if not src.is_file():
+        src = work_dir / "v15_bin_loader.cpp"
     lib_path = work_dir / f"v15_bin_loader{ext}"
     if is_win:
         gpp = shutil.which("g++")
@@ -669,7 +676,7 @@ def export_bv15(net: V15DeepBayesianNNUE, W8: torch.Tensor, learned_pv6: np.ndar
 
 def main():
     ap = argparse.ArgumentParser()
-    repo_root = str(Path(__file__).resolve().parent)
+    repo_root = str(ROOT)
     ap.add_argument("--work-dir", type=str, default=repo_root)
     ap.add_argument("--shards-dir", type=str, default=str(Path(repo_root) / "v14_gen2_shards"))
     ap.add_argument("--gen1-npz", type=str, default=str(Path(repo_root) / "v14_gm_dataset.npz"))
@@ -700,7 +707,8 @@ def main():
     args = ap.parse_args()
 
     work_dir = Path(args.work_dir)
-    lib_v14 = load_cpp_v14(work_dir)
+    exp_dir = work_dir / "experiments" if (work_dir / "experiments" / "bayes_chess_v14_halfkav2.cpp").is_file() else work_dir
+    lib_v14 = load_cpp_v14(exp_dir)
 
     t0 = time.perf_counter()
     if args.bin_dir and Path(args.bin_dir).is_dir():

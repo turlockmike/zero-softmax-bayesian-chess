@@ -7,7 +7,7 @@ import sys
 import time
 from pathlib import Path
 
-WORK = Path(__file__).resolve().parent
+WORK = Path(__file__).resolve().parent.parent
 FC = os.environ.get("FASTCHESS_PATH") or shutil.which("fastchess") or "fastchess"
 _EXT = ".exe" if sys.platform.startswith("win") else ""
 EXE = str(WORK / f"bayes_chess_v17_w1536{_EXT}")
@@ -28,7 +28,7 @@ def h2h(n1, o1, n2, o2, rounds=30):
     cmd += ["-engine", f"cmd={EXE}", f"name={n2}", f"option.EvalFile={NET}", "option.Threads=4", "option.Hash=128"]
     for k, v in o2.items():
         cmd.append(f"option.{k}={v}")
-    cmd += ["-each", "tc=2+0.02", "-rounds", str(rounds), "-repeat", "-openings", "file=openings.epd", "format=epd", "order=sequential", "-concurrency", "1", "-recover"]
+    cmd += ["-each", "tc=2+0.02", "-rounds", str(rounds), "-repeat", "-openings", "file=engine/openings.epd", "format=epd", "order=sequential", "-concurrency", "1", "-recover"]
     t0 = time.perf_counter()
     p = subprocess.run(cmd, cwd=str(WORK), capture_output=True, text=True)
     out = p.stdout + "\n" + p.stderr

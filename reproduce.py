@@ -55,7 +55,7 @@ def build_engine(h1: int = 1536, l2: int = 16, portable: bool = False) -> Path:
     ]
     if not portable:
         cmd.append("-march=native")
-    cmd += ["bayes_chess_v17_uci.cpp", "-o", str(out_exe)]
+    cmd += ["-Iengine", "engine/bayes_chess_v17_uci.cpp", "-o", str(out_exe)]
     run(cmd, f"Compile ZeroSoftmaxBayes V17 (H1={h1}, L2={l2})")
     return out_exe
 
@@ -79,7 +79,7 @@ def stage_engine(args):
 
 def stage_fast(args):
     """0 -> ~2,205 1T Elo in ~95s from scratch (strictly linear 814x814 exact Cholesky, CPU only)."""
-    run([sys.executable, "exp_h17_opening_thompson_active.py"], "H17 0 -> ~2,205 Elo Pure Self-Play Bootstrap (95s/arm)")
+    run([sys.executable, "experiments/exp_h17_opening_thompson_active.py"], "H17 0 -> ~2,205 Elo Pure Self-Play Bootstrap (95s/arm)")
 
 
 def stage_bootstrap(args):
@@ -100,6 +100,7 @@ def stage_bootstrap(args):
         dg_cmd = [
             exe, "--datagen",
             "--out", str(shard_path),
+            "--epd", str(ROOT / "engine" / "openings.epd"),
             "--threads", str(threads),
             "--positions", str(args.positions),
             "--nodes", str(args.nodes),
@@ -112,7 +113,7 @@ def stage_bootstrap(args):
         run(dg_cmd, f"Pure Self-Play Datagen Shard {s+1}/{args.shards} ({args.positions:,} pos)")
 
     tr_cmd = [
-        sys.executable, "train_v15_deep_nnue.py",
+        sys.executable, "training/train_v15_deep_nnue.py",
         "--bin-dir", str(out_dir),
         "--h1", str(args.h1),
         "--l2-out", str(args.l2),

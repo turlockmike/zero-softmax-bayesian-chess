@@ -7,8 +7,14 @@ tactical/positional blind-spot positions to a compact .bin shard for 32k-node de
 """
 
 import argparse
+import sys
 import time
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+for _d in (ROOT / "training", ROOT / "experiments"):
+    if str(_d) not in sys.path:
+        sys.path.insert(0, str(_d))
 
 import numpy as np
 import torch
@@ -20,7 +26,7 @@ from train_v15_deep_nnue import V15DeepBayesianNNUE, fit_quantile_k, load_v15_bi
 @torch.no_grad()
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--work-dir", type=str, default=str(Path(__file__).resolve().parent))
+    ap.add_argument("--work-dir", type=str, default=str(ROOT))
     ap.add_argument("--pt", type=str, required=True)
     ap.add_argument("--bin-dir", type=str, default="v15_gen6_shards")
     ap.add_argument("--h1", type=int, default=1536)

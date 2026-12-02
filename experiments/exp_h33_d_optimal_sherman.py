@@ -17,8 +17,14 @@ Implements Mike's exact unified Bayesian learning formula on our 35M-param NNUE:
 import argparse
 import json
 import math
+import sys
 import time
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+for _d in (ROOT / "training", ROOT / "experiments"):
+    if str(_d) not in sys.path:
+        sys.path.insert(0, str(_d))
 
 import numpy as np
 import torch
@@ -47,7 +53,7 @@ def logdet_compression_nats(S0_list, Phi_sel_by_bk, tau2: float) -> float:
 @torch.no_grad()
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--work-dir", type=str, default=str(Path(__file__).resolve().parent))
+    ap.add_argument("--work-dir", type=str, default=str(ROOT))
     ap.add_argument("--pt", type=str, default="v16_6_gen6_qk_w1536_35m.pt")
     ap.add_argument("--bin-dir", type=str, default="v15_gen6_shards")
     ap.add_argument("--h1", type=int, default=1536)

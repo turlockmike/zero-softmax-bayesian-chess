@@ -36,7 +36,7 @@ pip install -r requirements.txt
 ```
 
 ### 1. Build & Verify the Flagship UCI Engine (`~5 seconds`, CPU only)
-Compiles `bayes_chess_v17_uci.cpp` with native SIMD (`AVX-512 VNNI` / `AVX2`), verifies `Perft d5 = 4,865,609`, and runs `bench d14`:
+Compiles `engine/bayes_chess_v17_uci.cpp` with native SIMD (`AVX-512 VNNI` / `AVX2`), verifies `Perft d5 = 4,865,609`, and runs `bench d14`:
 ```bash
 python reproduce.py --stage engine
 ```
@@ -53,7 +53,7 @@ python reproduce.py --stage fast
 2. Load `bayes_chess_v17_w1536` in any UCI GUI (CuteChess, Arena, En Croissant, Nibbler) and set UCI option `EvalFile` to `v16_3_lin_wdl_w1536_39m.bv15` (`1.68M` 1T / `12.25M` 8T AVX-512 VNNI NPS).
 3. Or play directly in your browser:
 ```bash
-python play_chess_server.py --port 8765
+python training/play_chess_server.py --port 8765
 ```
 
 ### 4. Run Your Own Self-Play NNUE Bootstrap (`--stage bootstrap`)
@@ -90,10 +90,17 @@ python reproduce.py --stage bootstrap --net v16_3_lin_wdl_w1536_39m.bv15 --shard
 
 ---
 
-## Repository Map
+## Repository Layout
 
-- **[`reproduce.py`](reproduce.py)** — One-command cross-platform entrypoint (`--stage engine | fast | bootstrap`).
-- **Flagship C++17 UCI Engine:** [`bayes_chess_v17_board.hpp`](bayes_chess_v17_board.hpp) + [`bayes_chess_v17_uci.cpp`](bayes_chess_v17_uci.cpp) (AVX-512 VNNI / AVX2, `H36b SafeLmrPrune`, native `--datagen` with `--active-nodes` live Bayesian depth wake, and `--relabel`).
-- **NNUE Trainer & Active Learning:** [`train_v15_deep_nnue.py`](train_v15_deep_nnue.py) (`--quantile-k`, `--linear-cp`, Exact `8×58` / `8×74` Laplace Cholesky), [`export_s8_sidecar.py`](export_s8_sidecar.py), [`exp_h33_d_optimal_sherman.py`](exp_h33_d_optimal_sherman.py) (D-Optimal + Woodbury active selection: `1.74×` Shannon info vs random).
-- **Early Bootstrap & Research Suites:** [`exp_h17_opening_thompson_active.py`](exp_h17_opening_thompson_active.py) (`95s` `0 → 2,205` demo), [`exp_h22_koth_anchored.py`](exp_h22_koth_anchored.py) (zero-task-ID continual rule-shift habits), [`play_chess_server.py`](play_chess_server.py) (local browser play UI), plus all controlled ablations (`exp_h*.py`) and verified JSON audit logs in [`results/`](results/).
-- **Full Documentation:** **[WHITEPAPER.md](WHITEPAPER.md)** and **[EXPERIMENTS.md](EXPERIMENTS.md)**.
+```text
+zero-softmax-bayesian-chess/
+├── reproduce.py         # One-command cross-platform runner (--stage engine | fast | bootstrap)
+├── engine/              # Flagship V17 C++17 UCI engine (AVX-512 VNNI / AVX2), binary loader & openings.epd
+├── training/            # Deep Zero-Softmax Bayesian NNUE trainer (--quantile-k, Laplace Cholesky), S8 exporter & browser UI
+├── experiments/         # Reproducible H9–H37 experiments (incl. 95s H17 bootstrap, H22 continual habits, H33 D-Optimal) & V10–V14 cores
+├── benchmarks/          # Clean-CPU fastchess match & overnight campaign harnesses
+├── results/             # Verified raw JSON audit logs for all H9–H37 & V9–V17 runs
+├── archive/             # Historical V15 snapshots, Colab datagen helpers & verified proof PGNs
+├── WHITEPAPER.md        # Full research paper & literature comparison
+└── EXPERIMENTS.md       # Complete keep/discard/diagnostic log across all 37 controlled experiments
+```

@@ -8,7 +8,7 @@ import subprocess
 import time
 from pathlib import Path
 
-WORK = Path(__file__).resolve().parent
+WORK = Path(__file__).resolve().parent.parent
 FC = os.environ.get("FASTCHESS_PATH") or shutil.which("fastchess") or "fastchess"
 SF19 = os.environ.get("STOCKFISH_PATH") or shutil.which("stockfish") or "stockfish"
 BERSERK = os.environ.get("BERSERK_PATH") or shutil.which("berserk") or ""
@@ -32,7 +32,7 @@ def run_ext(tag: str, exe: str, net: str, opp_name: str, opp_cmd: str, opp_opts:
         cmd.append(f"option.{k}={v}")
     cmd += [
         "-each", "tc=5+0.05", "-rounds", str(rounds), "-repeat",
-        "-openings", "file=openings.epd", "format=epd", "order=sequential",
+        "-openings", "file=engine/openings.epd", "format=epd", "order=sequential",
         "-concurrency", "1", "-pgnout", f"file={pgn.name}", "-recover",
     ]
     t0 = time.perf_counter()

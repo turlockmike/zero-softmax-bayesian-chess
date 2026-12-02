@@ -13,9 +13,14 @@ Shows live:
 import argparse
 import ctypes
 import json
+import sys
 import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT / "experiments") not in sys.path:
+    sys.path.insert(0, str(ROOT / "experiments"))
 
 import chess
 import numpy as np
@@ -246,15 +251,14 @@ resetGame();
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--ckpt", type=str, default=str(Path(__file__).parent / "chess_v12_2_h27_model.pt"))
+    ap.add_argument("--ckpt", type=str, default=str(ROOT / "chess_v12_2_h27_model.pt"))
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--depth", type=int, default=18)
     ap.add_argument("--nodes", type=int, default=1500000)
     ap.add_argument("--threads", type=int, default=8)
     args = ap.parse_args()
 
-    work_dir = Path(__file__).parent
-    lib = load_cpp_v13(work_dir)
+    lib = load_cpp_v13(ROOT / "experiments")
     nnue = HalfKPResidualNNUE().to(DEVICE)
     head = ExactBayesianHead846()
     ck = torch.load(args.ckpt, map_location=DEVICE, weights_only=True)

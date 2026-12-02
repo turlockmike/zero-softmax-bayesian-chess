@@ -16,7 +16,7 @@ import time
 from pathlib import Path
 import numpy as np
 
-WORK = Path(__file__).resolve().parent
+WORK = Path(__file__).resolve().parent.parent
 PY = sys.executable
 _EXT = ".exe" if sys.platform.startswith("win") else ""
 V17_L16 = str(WORK / f"bayes_chess_v17_w1536{_EXT}")
@@ -65,6 +65,7 @@ def main():
             "--nodes", "5000",
             "--active-nodes", "36000",
             "--surp-cp", "110",
+            "--epd", "engine/openings.epd",
             "--seed", str(7100 + s * 101),
         ], f"H37 Gen-7 Active Shard {s+1}/{n_shards}")
 
@@ -95,7 +96,7 @@ def main():
 
     # Stage 2: Train V17.1-Gen7-Active-L16 (40.45M: Gen-7 Active 5M + Gen-6 16.45M + Gen-5 19M, unseen val = Gen-7 s0005)
     run_cmd([
-        PY, "train_v15_deep_nnue.py",
+        PY, "training/train_v15_deep_nnue.py",
         "--bin-dir", "v17_gen7_active_shards",
         "--extra-bin-dir", "v15_gen6_shards",
         "--extra-bin-dir-2", "v15_gen5_shards",
@@ -112,14 +113,14 @@ def main():
     ], "Train V17.1-Gen7-Active-L16")
 
     run_cmd([
-        PY, "export_s8_sidecar.py",
+        PY, "training/export_s8_sidecar.py",
         "--pt", "v17_1_gen7_act_l16.pt",
         "--out-s8", "v17_1_gen7_act_l16.bv15.s8",
         "--l2-out", "16",
     ], "Export V17.1-L16 S8 Sidecar")
 
     run_cmd([
-        PY, "run_v17_bench.py",
+        PY, "benchmarks/run_v17_bench.py",
         "--tag", "V17_1_Gen7_Act_L16",
         "--exe", "bayes_chess_v17_w1536.exe",
         "--net", "v17_1_gen7_act_l16.bv15",
@@ -129,7 +130,7 @@ def main():
 
     # Stage 3: Train V17.1-Gen7-Active-L32 (2x wider L2=32 on identical 40.45M Gen-7 Active bank)
     run_cmd([
-        PY, "train_v15_deep_nnue.py",
+        PY, "training/train_v15_deep_nnue.py",
         "--bin-dir", "v17_gen7_active_shards",
         "--extra-bin-dir", "v15_gen6_shards",
         "--extra-bin-dir-2", "v15_gen5_shards",
@@ -146,14 +147,14 @@ def main():
     ], "Train V17.1-Gen7-Active-L32")
 
     run_cmd([
-        PY, "export_s8_sidecar.py",
+        PY, "training/export_s8_sidecar.py",
         "--pt", "v17_1_gen7_act_l32.pt",
         "--out-s8", "v17_1_gen7_act_l32.bv15.s8",
         "--l2-out", "32",
     ], "Export V17.1-L32 S8 Sidecar")
 
     run_cmd([
-        PY, "run_v17_bench.py",
+        PY, "benchmarks/run_v17_bench.py",
         "--tag", "V17_1_Gen7_Act_L32",
         "--exe", "bayes_chess_v17_w1536_l32.exe",
         "--net", "v17_1_gen7_act_l32.bv15",
