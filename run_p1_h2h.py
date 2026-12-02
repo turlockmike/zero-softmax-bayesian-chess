@@ -1,12 +1,16 @@
 import json
+import os
 import re
+import shutil
 import subprocess
+import sys
 import time
 from pathlib import Path
 
-WORK = Path("C:/workspace/zero-softmax-bayesian-chess")
-FC = "C:/workspace/sf-lab/bin/fastchess_bin/fastchess-windows-x86-64/fastchess.exe"
-EXE = str(WORK / "bayes_chess_v17_w1536.exe")
+WORK = Path(__file__).resolve().parent
+FC = os.environ.get("FASTCHESS_PATH") or shutil.which("fastchess") or "fastchess"
+_EXT = ".exe" if sys.platform.startswith("win") else ""
+EXE = str(WORK / f"bayes_chess_v17_w1536{_EXT}")
 NET = str(WORK / "v16_3_lin_wdl_w1536_39m.bv15")
 LOG = WORK / "results/overnight_v17_campaign.json"
 

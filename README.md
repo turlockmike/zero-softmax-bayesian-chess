@@ -1,70 +1,99 @@
 # Zero-Softmax Bayesian Chess
 
-**100% Pure Self-Play RL Chess Engine — Zero Softmax, Zero Stockfish/PGN Imitation, Zero Hardcoded Piece Values, Reaching `~3,243` Equal-Clock CCRL Elo in `<1M` Self-Play Games (`~20×–50×` Fewer Games Than AlphaZero).**
+**Ultra-Fast Pure Self-Play RL Chess Bootstrapping — `0 → ~2,205` Elo in `95 Seconds` (CPU Only) and `0 → 3,200+` CCRL in `< 1` GPU-Hour (`~5.5–8.9h` Total on One Consumer PC).**
 
-Read the full research paper: **[WHITEPAPER.md](WHITEPAPER.md)**  
-Browse all controlled experiments (wins, failures & root-cause diagnoses): **[EXPERIMENTS.md](EXPERIMENTS.md)**  
-Latest Verified Release: **[`v16.3-gen5-linwdl`](https://github.com/turlockmike/zero-softmax-bayesian-chess/releases/tag/v16.3-gen5-linwdl)**
+- **100% Pure Self-Play RL:** Zero Stockfish/PGN imitation, zero softmax anywhere, zero hardcoded piece values in evaluation **or** search (`SEE`, `MVV-LVA`, `RFP`, and `Futility` calibrate strictly from emergent learned piece weights).
+- **Why It's Fast:** Replacing slow early policy-gradient / MCTS burn-in with **exact one-shot second-order Bayesian Cholesky solves** (`W = (ΦᵀΦ + λI)⁻¹ Φᵀy`) plus **uncertainty-guided active search depth** collapses the initial self-play bootstrap by **1–2 orders of magnitude** in games and **>500×** in GPU compute.
+
+Read the full paper: **[WHITEPAPER.md](WHITEPAPER.md)** | Full 37-experiment log (wins & failures): **[EXPERIMENTS.md](EXPERIMENTS.md)** | Pre-trained Flagship Weights: **[`v16.3-gen5-linwdl`](https://github.com/turlockmike/zero-softmax-bayesian-chess/releases/tag/v16.3-gen5-linwdl)**
 
 ---
 
-## Headline Results (Consumer Desktop 16-Core CPU + 1× RTX 5080, Full-FIDE Stockfish 19 Referee)
+## Pure Self-Play Bootstrap Speed vs. Literature
 
-| Engine | Architecture | Total Self-Play Games | Search Speed | Verified Full-FIDE SF19 Elo |
+*All rows learn strictly from chess rules and self-play outcomes (zero human PGNs, zero Stockfish labels):*
+
+| System | Hardware | Games to Milestone | Machine Run Time | Verified Strength |
 | :--- | :--- | :---: | :---: | :---: |
-| **GRPO-Canonical (H31 Control)** | Softmax policy (`G=8`, PPO clip + DeepSeek-R1 KL, identical 814-dim features) | `8,192` games (`42.6s`) | — | **`~1,185` (1T)** (`54.9%` wasted zero-variance groups!) |
-| **Bayes-1Ply-ZeroSearch (H31)** | Exact `814×814` Cholesky (**ZERO alpha-beta search during training!**) | `8,192` games (`19.9s`, `2.1×` faster) | — | **`~1,655` (1T)** (**`+470` Elo above GRPO!** `40–0` at `d=6`) |
-| **H17 Linear (`Bayes-H17-Active`)** | Strictly Linear `814×814` Exact Cholesky + Opening Thompson + Active `d=2→6` (`0` Neural Nets!) | `8k–10.6k` games (`95s`) | `~9M nps` (1T) | **`~2,170–2,205` (1T)** (**`+985` Elo above GRPO on identical `8,192` games!**) |
-| **V13 (`v13.0` Bookmark)** | Lazy AVX2 `int16` `HalfKP-256` + Exact `1,070×1,070` Cholesky + Epistemic LMR + `H29b` Search | `~24k` games (`~25m`) | `5.5M` (1T) / `34M` (8T) | **`~2,540` (1T) / `~2,680` (8T)** |
-| **V14.1 (`v14.1`)** | Zero-Handcrafted-Features `HalfKAv2_hm 22,528 → 1,024 → 512` + `8×` Exact Cholesky Buckets | `~42k` games (`~43m`) | `4.6M` (1T) / `27M` (8T) | **`~2,580` (1T) / `~2,720` (8T)** (`47.5%` vs `2800`, `35%` vs `2900`) |
-| **V16.6-Gen6-QuantileK** | Deep Zero-Softmax `HalfKAv2_hm 22,528 → 1,536 → 16 → 32` + Exact `8×58×58` Laplace Cholesky + **Quantile-K (`cp_k=355/240`)** on `35.45M` High-Diversity Gen-5+6 | `~906k` cum. games | `1.66M` (1T) / `11.4M+` (8T) | **`~3,225` Equal-Clock CCRL** (`55.0%`, `6W–10D–4L`, **`PairsRatio 4.00`** vs `SF19 3190` `5+0.05s`) |
-| **V16.3-Gen5-LinWDL (`v16.3` Flagship)** | Deep Zero-Softmax `HalfKAv2_hm 22,528 → 1,536 → 16 → 32` + Linear-CP Rational Loss + Exact `8×58×58` Laplace Cholesky + Bit-Exact AVX2 `L2/L3` & TT Prefetch | `~700k–906k` cum. games (`~20×–50×` fewer than AlphaZero!) | **`1.66M` (1T) / `11.4M+` (8T)** | **`~3,234–3,243` Equal-Clock CCRL** (`57.50%`, `7W–9D–4L`, `+52.5 Elo`, `0` `0–2` losses vs `SF19 3190`; `56.25%` across `40g`) |
-| **V17 (`H34b` AVX-512 VNNI + `H36b` + `H37` Gen-7 Active)** | Bit-Exact **AVX-512 VNNI (`12.25M` 8T NPS)** + Check-Guarded `lmr_d` (`H36b`: `53.3%` over `60g` H2H) + `6M` Live Bayesian `5k→36k` Active-Depth Gen-7 (`WDL corr = 0.8403`, record Val MSE `0.022482`) | **`~976k` cum. games (`<1M`, `~45×` fewer than AlphaZero!)** | **`1.68M` (1T) / `12.25M` (8T)** | **`~3,237–3,243` Equal-Clock CCRL** (`56.67%` over `60g` `H36b` & `57.50%` over `40g` `All3` vs `SF19 3190`; **`7.5%` (`3D/20g`) vs Berserk 14 `3,628` CCRL**, median depth within `2` plies!) |
+| **Ours — `H17` Linear (`0` Neural Nets)** | 16-core CPU (`0` GPUs) | **`10.6k` games** | **`95 sec`** | **`~2,205`** (1T SF19) |
+| **Ours — `V15.4` (First to Cross `3,200`)** | 16-core CPU + `1× RTX 5080` | **`~560k` games** | **`~5.5h` wall** (`~8.9h` 1 PC; **`0.8` GPU-h**) | **`~3,207` CCRL** |
+| **Ours — `V16.3` / `V17` Flagship** | 16-core CPU + `1× RTX 5080` | **`~750k–976k` games** | **`~8.0h` wall** (`~13h` 1 PC; **`1.0` GPU-h**) | **`~3,243` CCRL** (`57.5%` vs SF19 `3190`, `7.5%` vs Berserk 14 `3,628`) |
+| **Braun (2026)** *(MCTS pure self-play)* | `8× RTX 4070 SUPER` | `3.25M` games | `60h` (**`480` GPU-h**) | `3,251` (SF13) |
+| **AlphaZero (2018)** *(MCTS pure self-play)* | `5,000` TPU v1 + `64` TPU v2 | `19.5M–44M` games | `4–9h` (**`20k–45k` TPU-h**) | `~3,350` |
 
-### Key Scientific Breakthroughs
-1. **Direct Proof That GRPO Is Structurally Inefficient vs. Zero-Softmax Bayesian RL (`H31`, [`exp_h31_grpo_vs_bayesian.py`](exp_h31_grpo_vs_bayesian.py)):**
-   - On identical `8,192` self-play games and identical 814-dim features, canonical **GRPO** ($G=8$, softmax policy, PPO clip + DeepSeek-R1 KL) wasted **`54.9%`** of all rollout groups to zero variance ($\sigma_r = 0 \implies 0$ gradient), stalling at **`~1,185` SF19 Elo** with broken piece values `[1.0, 1.11, 1.31, 1.10, 1.87]`.
-   - **Zero-Softmax Exact Bayesian** crushed GRPO by **`+470` Elo with ZERO search (`1-ply`, `2.1×` faster)** and **`+985` Elo (`~2,170`) with `H17` Active search** (`40W–0D–0L` shutout, textbook PV `[1.00, 2.75, 3.17, 4.31, 8.81]`).
-   - Switching from Bayesian to GRPO polish (`Hybrid-Bayes25-GRPO75`) wasted **`59.9%`** of groups and **actively destroyed `-240.8` Elo** (`6W–4D–30L` at `d=6`) against its own `2,048`-game Bayesian warm-start checkpoint!
-2. **Exact Information-Theoretic D-Optimal + Woodbury Active Learning (`H33`, [`exp_h33_d_optimal_sherman.py`](exp_h33_d_optimal_sherman.py)):**
-   - Using our exact `8 × 58 × 58` Bayesian Laplace covariance `S8` across `15.45M` Gen-6 positions, **H33 D-Optimal + Woodbury covariance downdating** delivered **`76.945 nats` (`111.01 bits`)** of telescoping log-determinant volume compression ($\frac{1}{2}\log\frac{\det\Sigma_0}{\det\Sigma_T}$) — **`1.74×` more Shannon information than uniform random (`44.290 nats`)** and **`2.04×` more than naive pure surprise (`37.661 nats`, which scores `0.85×` *worse* than random!)**, cutting noisy-WDL contamination `5.0×` (`40.7% → 8.1%`) and uncovering `31,860` (`15.93%`) major `>150 cp` tactical corrections at `32k` nodes (`WDL MSE 0.2334 → 0.2204`).
-3. **Quantile Scale-Matching (`--quantile-k`) Cures Multi-Gen Rational-Squash Collapse (`V16.6`):**
-   - Setting $k = \max(240, p_{99}(|sc|)/2.68)$ simultaneously prevents recursive squash contraction (`k=600` Rook/Queen collapse) and `120×` rational vanishing gradients (`k=120` in `V16.5`), recovering **`+162` Elo** (`32.5% → 55.0%`, `PairsRatio 4.00`) and allowing Exact Bayesian Laplace Cholesky to beat AdamW (`0.024184 → 0.023963`) on Linear-CP with emergent PV `[1.00, 3.16, 3.72, 4.11, 7.03]`.
-4. **Strict Purity & Continual Rule-Shift Habits (`H16`, `H22`):**
-   - Zero softmax anywhere, zero Stockfish/PGN labels, zero hardcoded piece values anywhere in eval **or** search (`SEE`, `MVV-LVA`, `RFP`, and `Futility` calibrate purely from emergent `learned_pv[]`; exact `0.000000` zero-sum symmetry + `14.7×–109×` OOD epistemic $\sigma^2$).
-   - Detects silent `Standard FIDE ↔ King-of-the-Hill` rule shift on Round 1 (`3.80×` Bayesian shock), spawns a prior-anchored KOTH habit (`65×` King-hill surge, `+147.2` Elo on KOTH), and recalls Standard Chess on Round 1 with `100%` Elo retention.
+> **Takeaway:** Reaching `3,200+` CCRL from zero knowledge takes **`~6×` fewer games / `~600×` fewer GPU-hours** than modern MCTS pure self-play (Braun 2026) and **`~35×–78×` fewer games** than AlphaZero — reproducible on a single consumer desktop.
 
 ---
 
-## Quick Start
+## Quick Start (Cross-Platform: Windows / Linux / macOS)
+
+Requires **Python 3.10+**, **GCC (`g++` with C++17 & OpenMP)**, and PyTorch (CPU-only works for Steps 1–2; CUDA GPU recommended for Step 4).
 
 ```bash
-# Requires Python 3.10+, PyTorch, g++ with OpenMP & AVX2
+git clone https://github.com/turlockmike/zero-softmax-bayesian-chess.git
+cd zero-softmax-bayesian-chess
 pip install -r requirements.txt
+```
 
-# 1. Direct GRPO vs Zero-Softmax Bayesian RL proof (H31, 8,192 games/arm, +470 to +985 Elo)
-python exp_h31_grpo_vs_bayesian.py
+### 1. Build & Verify the Flagship UCI Engine (`~5 seconds`, CPU only)
+Compiles `bayes_chess_v17_uci.cpp` with native SIMD (`AVX-512 VNNI` / `AVX2`), verifies `Perft d5 = 4,865,609`, and runs `bench d14`:
+```bash
+python reproduce.py --stage engine
+```
 
-# 2. Zero-to-Master (~2,205 1T Elo) in 95 seconds (strictly linear, zero neural nets)
-python exp_h17_opening_thompson_active.py
+### 2. Reproduce `0 → ~2,205` Elo in `95 Seconds` From Scratch (CPU only, zero neural nets!)
+Starts from all-zero weights (`0` piece values, `0` chess knowledge), runs opening-only epistemic Thompson exploration + active `d=2→6` self-play with exact `814×814` Bayesian Cholesky solves, and autonomously discovers `P < N < B < R < Q`:
+```bash
+python reproduce.py --stage fast
+```
+*(Optional: set `STOCKFISH_PATH=/path/to/stockfish` or have `stockfish` on `PATH` to automatically run the full-FIDE Stockfish 2000–2200 Elo audit at the end.)*
 
-# 3. Exact D-Optimal + Woodbury Active Information Gain benchmark (H33)
-python exp_h33_d_optimal_sherman.py --pt v16_6_gen6_qk_w1536_35m.pt --bin-dir v15_gen6_shards
-
-# 4. Continual Rule-Shift Habits demo (Standard FIDE <-> King-of-the-Hill, zero task IDs)
-python exp_h22_koth_anchored.py
-
-# 5. Play live against the engine in your browser
+### 3. Play Against Our Pre-Trained `~3,243` CCRL Pure-RL Engine
+1. Download `v16_3_lin_wdl_w1536_39m.bv15` (`66.9 MB`) from GitHub Releases: **[`v16.3-gen5-linwdl`](https://github.com/turlockmike/zero-softmax-bayesian-chess/releases/tag/v16.3-gen5-linwdl)**.
+2. Load `bayes_chess_v17_w1536` in any UCI GUI (CuteChess, Arena, En Croissant, Nibbler) and set UCI option `EvalFile` to `v16_3_lin_wdl_w1536_39m.bv15` (`1.68M` 1T / `12.25M` 8T AVX-512 VNNI NPS).
+3. Or play directly in your browser:
+```bash
 python play_chess_server.py --port 8765
 ```
+
+### 4. Run Your Own Self-Play NNUE Bootstrap (`--stage bootstrap`)
+Generate forward-quiet (or live Bayesian active-depth `5k→36k`) self-play shards in C++ and train a Deep Zero-Softmax Bayesian NNUE (`HalfKAv2_hm 22,528 → 1,536 → 16 → 32 → 8×58` Exact Laplace Cholesky):
+```bash
+# Standard self-play bootstrap (2 shards x 250k positions)
+python reproduce.py --stage bootstrap --shards 2 --positions 250000 --nodes 5000
+
+# Live Bayesian Active-Depth self-play (5k fast guard -> 36k deep wake on high-surprise / S8 turning points)
+python reproduce.py --stage bootstrap --net v16_3_lin_wdl_w1536_39m.bv15 --shards 4 --positions 500000 --nodes 5000 --active-nodes 36000
+```
+
+---
+
+## How the Fast Bootstrap Works
+
+1. **Exact Second-Order Bayesian Last-Layer RL (Zero Softmax):** Solving `W = (ΦᵀΦ + λI)⁻¹ Φᵀy` in closed form untangles correlated chess features (material, king safety, mobility) in one shot — reaching `~2,205` 1T Elo in `95s` (`10.6k` games) on strictly linear features before any neural network is even trained.
+2. **Active Uncertainty Self-Play Depth (`H17 + H10` & `H37`):** Routine positions run at a fast guard search (`d=2` early; `5k` nodes late), while high-surprise / high-epistemic-uncertainty turning points wake up a deep search (`d=6` early; `36k` nodes late) — yielding **`WDL corr = 0.8403`** and our lowest unseen Val MSE (**`0.022482`**) from only `~70k` Gen-7 games.
+3. **Quantile Scale-Matching (`--quantile-k`) + Exact Laplace Cholesky:** Setting rational squash scale `k = max(240, p99(|sc|)/2.68)` cures both multi-generation squash collapse and vanishing gradients (`+162` Elo recovery on Gen-6), allowing Exact `8×58` Laplace Gauss-Newton Cholesky to beat AdamW on Linear-CP with `0.000000` color symmetry and textbook emergent piece ratios (`[1.00, 3.14, 3.70, 4.24, 7.06]`).
+4. **Bit-Exact AVX-512 VNNI (`H34b`) + Check-Guarded `lmr_d` (`H36b`):** `16`-row simultaneous `_mm512_dpbusd_epi32` (`12.25M` 8T NPS, exact node parity) + check-guarded `lmr_d` pruning (`1.58×` smaller d18 tree, `53.3%` in 60g H2H) closes median search depth to within `2` plies of Berserk 14 (`3,628` CCRL) and out-searches `SF19 3190` by `+2.65` plies.
+
+---
+
+## Pure Self-Play Progression Ladder (`0 → 3,243` CCRL)
+
+| Milestone | Architecture | Cum. Self-Play Games | Speed (1T / 8T) | Verified Full-FIDE Strength |
+| :--- | :--- | :---: | :---: | :--- |
+| **`H17` Linear** | `814×814` Exact Cholesky + Opening Thompson + Active `d=2→6` (`0` NNs) | `10.6k` (`95s`) | `~9M` (1T) | **`~2,205`** (1T SF19) |
+| **`V13` (`v13.0`)** | Lazy AVX2 `int16` `HalfKP-256` + Exact `1,070×1,070` Cholesky + Epistemic LMR | `~24k` (`25m`) | `5.5M` / `34M` | **`~2,540`** (1T) / **`~2,680`** (8T) |
+| **`V14.1` (`v14.1`)** | Zero-Handcrafted-Features `HalfKAv2_hm 22,528 → 1,024 → 512` + `8×` Cholesky | `~42k` (`43m`) | `4.6M` / `27M` | **`~2,580`** (1T) / **`~2,720`** (8T) |
+| **`V15.4` (Crosses `3,200`)** | Deep `HalfKAv2_hm 1,536 → 16 → 32 → 8×58` Cholesky (`Gen-4`) | `~560k` (`5.5h`) | `1.5M` / `10.9M` | **`~3,207` CCRL** |
+| **`V16.3` (`v16.3` Release)** | Linear-CP Rational Loss + `8×58` Laplace Cholesky (`39M` Gen-4+5) | `~750k` (`8.0h`) | `1.66M` / `11.4M` | **`~3,243` CCRL** (`57.5%` vs SF19 `3190`) |
+| **`V17` (`H34b + H36b + H37`)** | Bit-Exact **AVX-512 VNNI** + `SafeLmrPrune` + `6M` Active `5k→36k` Gen-7 | `~976k` (`<1M`) | **`1.68M` / `12.25M`** | **`~3,237–3,243` CCRL** (`56.7%` / `60g` vs SF19 `3190`; **`7.5%` vs Berserk 14 `3,628`**) |
 
 ---
 
 ## Repository Map
 
-- **[WHITEPAPER.md](WHITEPAPER.md)** — Full research whitepaper with mathematical derivations, architecture diagrams, H1–H33 & V15–V16 ablation ladder, GRPO vs. Bayesian proof, and literature comparison.
-- **[EXPERIMENTS.md](EXPERIMENTS.md)** — Complete keep/discard/diagnostic log for all controlled experiments (H1–H33 + V15–V16 Super-GM scaling).
-- **Flagship C++17 / AVX2 UCI Engine:** `bayes_chess_v15_10_board.hpp` + `bayes_chess_v15_10_uci.cpp` (`HalfKAv2_hm 22,528 → 1,536 → 16 → 32` + `8×58` Exact Laplace Cholesky + Bit-Exact AVX2 `L2/L3` & TT Prefetch, `1.66M` 1T / `11.4M+` 8T NPS, native `--datagen` & `--relabel` modes).
-- **GRPO vs. Bayesian Benchmark Core:** `grpo_v10_core.cpp` + `exp_h31_grpo_vs_bayesian.py`.
-- **Trainers & Active Learning:** `train_v15_deep_nnue.py`, `exp_h32_extract_blindspots.py`, `exp_h33_d_optimal_sherman.py`, `train_v14_halfkav2.py`, `play_chess_server.py`.
-- **Reproducible Experiment Suite (`exp_h*.py`) & Raw Verified Audit Logs ([`results/`](results/))**.
+- **[`reproduce.py`](reproduce.py)** — One-command cross-platform entrypoint (`--stage engine | fast | bootstrap`).
+- **Flagship C++17 UCI Engine:** [`bayes_chess_v17_board.hpp`](bayes_chess_v17_board.hpp) + [`bayes_chess_v17_uci.cpp`](bayes_chess_v17_uci.cpp) (AVX-512 VNNI / AVX2, `H36b SafeLmrPrune`, native `--datagen` with `--active-nodes` live Bayesian depth wake, and `--relabel`).
+- **NNUE Trainer & Active Learning:** [`train_v15_deep_nnue.py`](train_v15_deep_nnue.py) (`--quantile-k`, `--linear-cp`, Exact `8×58` / `8×74` Laplace Cholesky), [`export_s8_sidecar.py`](export_s8_sidecar.py), [`exp_h33_d_optimal_sherman.py`](exp_h33_d_optimal_sherman.py) (D-Optimal + Woodbury active selection: `1.74×` Shannon info vs random).
+- **Early Bootstrap & Research Suites:** [`exp_h17_opening_thompson_active.py`](exp_h17_opening_thompson_active.py) (`95s` `0 → 2,205` demo), [`exp_h22_koth_anchored.py`](exp_h22_koth_anchored.py) (zero-task-ID continual rule-shift habits), [`play_chess_server.py`](play_chess_server.py) (local browser play UI), plus all controlled ablations (`exp_h*.py`) and verified JSON audit logs in [`results/`](results/).
+- **Full Documentation:** **[WHITEPAPER.md](WHITEPAPER.md)** and **[EXPERIMENTS.md](EXPERIMENTS.md)**.

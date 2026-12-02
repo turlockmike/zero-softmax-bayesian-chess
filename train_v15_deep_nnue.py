@@ -669,9 +669,10 @@ def export_bv15(net: V15DeepBayesianNNUE, W8: torch.Tensor, learned_pv6: np.ndar
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--work-dir", type=str, default="C:/workspace/zero-softmax-bayesian-chess")
-    ap.add_argument("--shards-dir", type=str, default="C:/workspace/zero-softmax-bayesian-chess/v14_gen2_shards")
-    ap.add_argument("--gen1-npz", type=str, default="C:/workspace/zero-softmax-bayesian-chess/v14_gm_dataset.npz")
+    repo_root = str(Path(__file__).resolve().parent)
+    ap.add_argument("--work-dir", type=str, default=repo_root)
+    ap.add_argument("--shards-dir", type=str, default=str(Path(repo_root) / "v14_gen2_shards"))
+    ap.add_argument("--gen1-npz", type=str, default=str(Path(repo_root) / "v14_gm_dataset.npz"))
     ap.add_argument("--bin-dir", type=str, default="")
     ap.add_argument("--extra-bin-dir", type=str, default="")
     ap.add_argument("--extra-bin-dir-2", type=str, default="")
@@ -693,9 +694,9 @@ def main():
     ap.add_argument("--relabel-rep", type=int, default=4, help="Upweight factor (repetitions) for --relabel-bin blindspot shard")
     ap.add_argument("--relabel-w-score", type=float, default=0.90, help="Search-score weight for deep-relabeled blindspots (default 0.90)")
     ap.add_argument("--max-main-shards", type=int, default=0, help="Optional cap on number of main training shards")
-    ap.add_argument("--out-pt", type=str, default="C:/workspace/zero-softmax-bayesian-chess/chess_v15_deep_model.pt")
-    ap.add_argument("--out-bv15", type=str, default="C:/workspace/zero-softmax-bayesian-chess/v15_1.bv15")
-    ap.add_argument("--out-json", type=str, default="C:/workspace/zero-softmax-bayesian-chess/results/chess_v15_deep_net.json")
+    ap.add_argument("--out-pt", type=str, default=str(Path(repo_root) / "chess_v15_deep_model.pt"))
+    ap.add_argument("--out-bv15", type=str, default=str(Path(repo_root) / "v15_1.bv15"))
+    ap.add_argument("--out-json", type=str, default=str(Path(repo_root) / "results/chess_v15_deep_net.json"))
     args = ap.parse_args()
 
     work_dir = Path(args.work_dir)

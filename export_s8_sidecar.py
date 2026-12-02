@@ -19,7 +19,7 @@ from train_v15_deep_nnue import V15DeepBayesianNNUE, load_v15_bin_shards
 @torch.no_grad()
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--work-dir", type=str, default="C:/workspace/zero-softmax-bayesian-chess")
+    ap.add_argument("--work-dir", type=str, default=str(Path(__file__).resolve().parent))
     ap.add_argument("--pt", type=str, required=True)
     ap.add_argument("--out-s8", type=str, required=True)
     ap.add_argument("--h1", type=int, default=1536)

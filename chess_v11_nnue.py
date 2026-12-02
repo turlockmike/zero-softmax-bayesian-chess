@@ -493,11 +493,11 @@ def train_halfkp_residual(lib, nnue: HalfKPResidualNNUE, head: ExactBayesianHead
 def find_stockfish():
     for p in (
         os.environ.get("STOCKFISH_PATH", ""),
-        r"C:\workspace\sf-lab\bin\stockfish19.exe",
-        r"C:\workspace\chess-fly\tools\stockfish.exe",
+        shutil.which("stockfish") or "",
+        shutil.which("stockfish19") or "",
         "/usr/games/stockfish",
         "/usr/bin/stockfish",
-        shutil.which("stockfish") or "",
+        "/usr/local/bin/stockfish",
     ):
         if p and Path(p).is_file():
             return p

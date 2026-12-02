@@ -16,10 +16,11 @@ import time
 from pathlib import Path
 import numpy as np
 
-WORK = Path("C:/workspace/zero-softmax-bayesian-chess")
-PY = "C:/workspace/embgemma2-bench/.venv/Scripts/python.exe"
-V17_L16 = str(WORK / "bayes_chess_v17_w1536.exe")
-V17_L32 = str(WORK / "bayes_chess_v17_w1536_l32.exe")
+WORK = Path(__file__).resolve().parent
+PY = sys.executable
+_EXT = ".exe" if sys.platform.startswith("win") else ""
+V17_L16 = str(WORK / f"bayes_chess_v17_w1536{_EXT}")
+V17_L32 = str(WORK / f"bayes_chess_v17_w1536_l32{_EXT}")
 GEN7_DIR = WORK / "v17_gen7_active_shards"
 LOG = WORK / "results/overnight_v17_campaign.json"
 

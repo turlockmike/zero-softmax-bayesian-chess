@@ -13,10 +13,15 @@
 *.npy
 *.bv14
 *.bv15
+*.s8
 *.bin
+*.pgn
+!v16_3_lin_wdl_w1536_39m_8t_vs_sf3190.pgn
 v15_gen*_shards/
 v14_gen*_shards/
+v17_gen*_shards/
 tmp_*
+config.json
 
 # Python
 __pycache__/

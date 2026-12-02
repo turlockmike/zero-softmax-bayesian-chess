@@ -47,7 +47,7 @@ def logdet_compression_nats(S0_list, Phi_sel_by_bk, tau2: float) -> float:
 @torch.no_grad()
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--work-dir", type=str, default="C:/workspace/zero-softmax-bayesian-chess")
+    ap.add_argument("--work-dir", type=str, default=str(Path(__file__).resolve().parent))
     ap.add_argument("--pt", type=str, default="v16_6_gen6_qk_w1536_35m.pt")
     ap.add_argument("--bin-dir", type=str, default="v15_gen6_shards")
     ap.add_argument("--h1", type=int, default=1536)

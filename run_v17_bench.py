@@ -1,15 +1,17 @@
 import argparse
 import json
 import math
+import os
 import re
+import shutil
 import subprocess
 import time
 from pathlib import Path
 
-WORK = Path("C:/workspace/zero-softmax-bayesian-chess")
-FC = "C:/workspace/sf-lab/bin/fastchess_bin/fastchess-windows-x86-64/fastchess.exe"
-SF19 = "C:/workspace/sf-lab/bin/stockfish19.exe"
-BERSERK = "C:/workspace/sf-lab/bin/berserk-14-avx2.exe"
+WORK = Path(__file__).resolve().parent
+FC = os.environ.get("FASTCHESS_PATH") or shutil.which("fastchess") or "fastchess"
+SF19 = os.environ.get("STOCKFISH_PATH") or shutil.which("stockfish") or "stockfish"
+BERSERK = os.environ.get("BERSERK_PATH") or shutil.which("berserk") or ""
 LOG = WORK / "results/overnight_v17_campaign.json"
 
 
@@ -87,8 +89,8 @@ def main():
     exe = str(WORK / args.exe)
     net = str(WORK / args.net)
     run_ext(args.tag, exe, net, "SF19_3190", SF19, sf_opts, rounds=args.sf_rounds)
-    if args.berserk_rounds > 0:
-        run_ext(args.tag, exe, net, "Berserk14", BERSERK, berserk_opts, rounds=args.berserk_rounds, opp_dir="C:/workspace/sf-lab/bin")
+    if args.berserk_rounds > 0 and BERSERK and Path(BERSERK).is_file():
+        run_ext(args.tag, exe, net, "Berserk14", BERSERK, berserk_opts, rounds=args.berserk_rounds, opp_dir=str(Path(BERSERK).parent))
 
 
 if __name__ == "__main__":

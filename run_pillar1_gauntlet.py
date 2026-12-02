@@ -8,16 +8,20 @@ Then automatically stacks ONLY levers scoring >= 60.0% (beating our 57.5% V16.3
 baseline) for a 40-game verification match vs SF19 3190 + 20g vs Berserk 14.
 """
 import json
+import os
 import re
+import shutil
 import subprocess
+import sys
 import time
 from pathlib import Path
 
-WORK = Path("C:/workspace/zero-softmax-bayesian-chess")
-FASTCHESS = "C:/workspace/sf-lab/bin/fastchess_bin/fastchess-windows-x86-64/fastchess.exe"
-SF19 = "C:/workspace/sf-lab/bin/stockfish19.exe"
-BERSERK = "C:/workspace/sf-lab/bin/berserk-14-avx2.exe"
-V17_EXE = str(WORK / "bayes_chess_v17_w1536.exe")
+WORK = Path(__file__).resolve().parent
+FASTCHESS = os.environ.get("FASTCHESS_PATH") or shutil.which("fastchess") or "fastchess"
+SF19 = os.environ.get("STOCKFISH_PATH") or shutil.which("stockfish") or "stockfish"
+BERSERK = os.environ.get("BERSERK_PATH") or shutil.which("berserk") or ""
+_EXT = ".exe" if sys.platform.startswith("win") else ""
+V17_EXE = str(WORK / f"bayes_chess_v17_w1536{_EXT}")
 NET = str(WORK / "v16_3_lin_wdl_w1536_39m.bv15")
 LOG_JSON = WORK / "results/overnight_v17_campaign.json"
 
@@ -113,10 +117,11 @@ def main():
         r40["verdict"] = "KEEP" if r40["score_pct"] > 57.5 else "DISCARD"
         append_log(r40)
 
-        rb = run_match("P1_Winners_Berserk", winners, "Berserk14", BERSERK, berserk_opts, rounds=10, opp_dir="C:/workspace/sf-lab/bin")
-        rb["id"] = "P1_Combined_Berserk14_20g"
-        rb["verdict"] = "BENCHMARK"
-        append_log(rb)
+        if BERSERK and Path(BERSERK).is_file():
+            rb = run_match("P1_Winners_Berserk", winners, "Berserk14", BERSERK, berserk_opts, rounds=10, opp_dir=str(Path(BERSERK).parent))
+            rb["id"] = "P1_Combined_Berserk14_20g"
+            rb["verdict"] = "BENCHMARK"
+            append_log(rb)
     else:
         # Also test V17 AVX512-VNNI baseline (all false) over 20g vs SF19 3190 to confirm +7.6% NPS baseline
         rb0 = run_match("H34b_AVX512_Base", {}, "SF19_3190", SF19, sf_opts, rounds=10)
