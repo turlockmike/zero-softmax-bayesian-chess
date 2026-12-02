@@ -1,4 +1,4 @@
-# Zero-Softmax Bayesian Chess: Master Strength in 95 Seconds and Super-GM Strength (~2,580 1T / ~2,720 8T Elo, Zero Handcrafted Features) via Exact Cholesky Posteriors and Pure Self-Play RL
+# Zero-Softmax Bayesian Chess: Exact Closed-Form Posteriors, Active Depth Allocation, and Pure Self-Play Alpha-Beta RL
 
 **Author:** Michael Darmousseh (with Antigravity research assistant)  
 **Repository:** `https://github.com/turlockmike/zero-softmax-bayesian-chess`  
@@ -8,14 +8,14 @@
 
 ## Abstract
 
-State-of-the-art pure self-play reinforcement learning (RL) chess systems typically require datacenter-scale compute (AlphaZero: ~20,000–45,000 TPU-hours) or hundreds of consumer GPU-hours (Braun 2026: 480 GPU-hours on 8× RTX 4070 SUPER; single-GPU Leela Chess Zero: ~50–150 GPU-hours to cross 2,000–2,500 Elo), while fast NNUE trainers rely on supervised distillation from billions of Stockfish-evaluated positions.
+State-of-the-art pure self-play reinforcement learning (RL) chess systems typically rely on datacenter-scale MCTS compute (AlphaZero: ~20,000–45,000 TPU-hours) or hundreds of consumer GPU-hours (Braun 2026: 480 GPU-hours on 8× RTX 4070 SUPER; single-GPU Leela Chess Zero: ~50–150 GPU-hours to cross 2,000–2,500 Elo), while fast NNUE trainers often distill from Stockfish-evaluated positions (though notable zero-knowledge self-play NNUE engines already exist, such as Stormphrax v1.0.0 at 3,316 CCRL 40/15 from random weights).
 
-We present **Zero-Softmax Bayesian Chess**, a strictly pure self-play RL architecture that eliminates softmax everywhere—no policy head, no temperature tuning, no human PGNs, no Stockfish/engine distillation, and **zero hardcoded piece values anywhere in either evaluation or search** (even Static Exchange Evaluation, MVV-LVA move ordering, Reverse Futility Pruning, and Futility margins are calibrated exclusively from emergent learned weights). By coupling a Perft-verified C++17 Magic-Bitboard alpha-beta engine (`50–72M` Perft nps) with exact closed-form Cholesky Bayesian linear regression over zero-sum antisymmetric afterstate representations and a Stockfish-style lazy fused-AVX2 `int16` Direct-SCReLU `HalfKP` residual accumulator, we demonstrate:
+We present **Zero-Softmax Bayesian Chess**, an engineering and empirical study of pairing a **closed-form Bayesian linear/Laplace last layer** (`LS-DQN` / `BDQN` style exact Cholesky posterior) with a fast **pure self-play alpha-beta chess engine**—with zero softmax anywhere, zero human PGNs, zero Stockfish/engine distillation, and **zero hardcoded piece values anywhere in evaluation or search** (Static Exchange Evaluation, MVV-LVA move ordering, Reverse Futility Pruning, and Futility margins calibrate purely from emergent learned weights). Because alpha-beta engines normally lack a softmax move-policy head, "zero softmax" here is a design contrast with policy-gradient / MCTS-policy RL (AlphaZero, Lc0, GRPO). By coupling a Perft-verified C++17 Magic-Bitboard alpha-beta engine (`50–72M` Perft nps) with exact closed-form Cholesky Bayesian regression over zero-sum antisymmetric afterstate representations and a Stockfish-style lazy fused-AVX2/AVX-512 `HalfKP` / `HalfKAv2_hm` NNUE backbone, we demonstrate:
 
-1. **Zero-to-Master in 95 Seconds (Strictly Linear, Zero Neural Nets):** From zero knowledge, a purely linear closed-form `814×814` Cholesky model trained via **Opening-Only Epistemic Thompson Exploration + Pure Greedy Playouts + Active Bayesian `d=2→6` Self-Play Depth (H17 + H10)** reaches **`~2,205` verified 1-thread full-FIDE Stockfish 19 MLE Elo** in **`94.7 seconds`** (`10,560` games, `0.026` GPU-hours) — `~2,700×` faster wall-time than Giraffe (72h on 20 Xeon cores) without Giraffe's CCRL position database.
-2. **Zero-to-Super-GM on One Desktop (`HalfKP` + Exact `1,070×1,070` Cholesky + Frontier Search):** Adding a `10,240 → 256` Direct-SCReLU `HalfKP` residual backbone with lazy fused-AVX2 `int16` quantization (**H8 + H13 + H21**, `5.2–5.6M` 1T / `33–40.5M` 8T nps), O(1) incremental diagonal epistemic variance LMR (**H12**, `+61.4` Elo), a **true constant Bayesian prior** on the Cholesky `HalfKP` block (**H27**, **`+16.49%`** unseen Val MSE), and **H29b Frontier Search** (`improving` LMR + IIR + Depth-1 Razoring, **`+117.2` Elo** H2H over V12.2) lifts verified full-FIDE Stockfish 19 strength to **`~2,455` (1T) / `~2,670` (8T)** on `V12.2` and **`~2,540` (1T) / `~2,680` (8T Lazy SMP)** on **`V13`** (`65.0%` vs SF `2400`, `62.5%` vs SF `2500`, `40.0%` vs SF `2600`, and `27.5%` vs SF `2700` on **1 single CPU core**; **`62.5%` vs SF `2600`, `47.5%` vs SF `2700`, `30.0%` (`3W–6D–11L`) vs SF `2800`, and `25.0%` (`10D–10L`) vs SF `2900` on 8 cores**!) — all on a single consumer desktop in ~25 minutes total training time.
-3. **Where Bayesian Uncertainty & Search Pay Off — and Where They Fail (30 Controlled Hypotheses, H1–H30):** Across 30 controlled experiments, we establish five confirmed payoffs of exact posterior covariance $\Sigma$ (active depth allocation, opening-only Thompson exploration, robust Student-$t$ neural loss weighting, O(1) epistemic LMR, and continual rule-shift detection) plus `improving` LMR + IIR + Razoring (**H29b**, `+117.2` Elo), alongside clear negative results (midgame noise corrupts `TD-Leaf` targets; surprise upweighting chases aleatoric blunders; Student-$t$ IRLS on the final Cholesky head biases minimax expectation toward the median; unconstrained discrete multi-habit routing causes minimax capture teleportation inside stationary chess; and H28/H29a/H30 search heuristics did not improve fixed-node Elo).
-4. **Zero-Task-ID Continual Chess Rule Shifts (Standard FIDE ↔ King-of-the-Hill, H16 & H22):** Under a silent switch to King-of-the-Hill (King on `d4/e4/d5/e5` = instant win, zero task IDs), Bayesian predictive value-shock spikes **`3.80×`** on Round 1 (`+0` latency), automatically spawning a hierarchically prior-anchored KOTH habit that learns a **`65×` King-hill PSQT surge**, beats the Standard Chess habit **`28W–0D–12L (+147.2 Elo)`** on KOTH, and recalls Standard Chess on Round 1 of return with **`100%` Standard Elo retention** (`45.0%` vs Single-Habit's catastrophic collapse to `5.0%` against SF `2000`).
+1. **Zero-to-~2,200 in 95 Seconds (Strictly Linear, Zero Neural Nets):** From zero knowledge, a purely linear closed-form `814×814` Cholesky model (`H17 + H10`) reaches **`~2,205` Stockfish 19 `UCI_LimitStrength` 1T MLE Elo** in **`94.7 seconds`** (`10,560` games, `~0.42` CPU-core-hours + `0.026` GPU-hours). *(Note: the greedy control `greedy_d4` reached `~2,160` on 60 games—within 60-game statistical noise—so the 95-second speed is driven primarily by C++ alpha-beta search, chess feature topology, and exact closed-form ridge regression.)*
+2. **Scaling to `V14.1` & `V16.3–V17` Pure Self-Play NNUE on One Desktop:** Scaling through `HalfKP` (`V12.2–V13`, `~2,540` 1T / `~2,680` 8T vs SF19 `UCI_LimitStrength` at `0.15s/mv`) and zero-handcrafted-feature `HalfKAv2_hm` (`V14.1`, `V15.4`, `V16.3-Gen5-LinWDL`, `V17`) reaches **`55%–57.5%` (`8T` vs `1T`, `5+0.05s`, `20–60g` wide-CI matches) against `Stockfish 19 UCI_Elo=3190`** in `~560k–750k` pure self-play games (`~130–195` CPU-core-hours + `0.8–1.0` GPU-hours). *(Important methodological caveat: those `5+0.05s` matches are **8T vs 1T**, NOT CCRL 40/15 equal-thread ratings; see `H39` below for clean `1T vs 1T` benchmarks.)*
+3. **Where Bayesian Uncertainty & Search Pay Off — and Where They Fail (39 Controlled Hypotheses, H1–H39):** Across 39 controlled experiments, we separate genuine wins from bug fixes, prior art, and negative results—including fixing an $N$-scaled prior bug (`H27` in V12.2 and fixed in V10 for `H38`), showing `H12` O(1) epistemic LMR works on `V12–V14` (`+61.4` Elo, analogous to Stockfish PR #5727 with a Bayesian variance signal) while `V15/V17` last-layer `S8` diagonal LMR regresses (`H35`, off in `V17`), and running a high-N 5-seed (`1,000` paired games/matchup) equal-compute test of uncertainty-guided vs. KataGo-style matched-rate random depth allocation (`H38`).
+4. **Zero-Task-ID Continual Chess Rule Shifts (Standard FIDE ↔ King-of-the-Hill, H16 & H22):** Applying Chinese Restaurant Process (CRP) surprise detection and hierarchical transfer (`LLIRL` / `MOLe` paradigm) to chess: under a silent switch to King-of-the-Hill (zero task IDs), Bayesian predictive value-shock spikes **`3.80×`** on Round 1 (`+0` latency), spawning a prior-anchored KOTH habit that learns a **`65×` King-hill PSQT surge**, beats Standard Chess **`28W–0D–12L (+147.2 Elo)`** on KOTH, and recalls Standard Chess on Round 1 of return with **`100%` retention** (`45.0%` vs Single-Habit's `5.0%` against SF `2000`).
 
 ---
 
@@ -92,8 +92,8 @@ where $\operatorname{SCReLU}(x) = \operatorname{clip}(x, 0, 1)^2$. Because swapp
 
 To prevent neural memorization, we split self-play data **strictly by game/batch ID** (90% train / 10% unseen validation), fit the `HalfKP` backbone solely on the residual $r = y - \mu_{\text{linear}}$ with sparse `EmbeddingBag` weight decay and early stopping, and then freeze the backbone to solve the **joint exact `1,070×1,070` Cholesky posterior** over $[\phi_{\text{lin}}^{807},\; \mathbf{z}_{\text{anti}}^{256},\; \phi_{\text{ood}}^{7}]$.
 
-#### The H27 Mathematical Breakthrough: Constant vs. $N$-Scaled Bayesian Priors
-In V11.2–V12.1, our Cholesky solver accidentally scaled the `HalfKP` prior precision linearly with dataset size: $\lambda_{\text{hkp}} = 0.015 \cdot (N / \sigma_{\text{obs}}^2)$. At $N = 1.95\text{M}$, this created a massive `209,080` ridge penalty that **violated Bayes' rule** (a true prior $\Lambda_0$ is independent of $N$!) and crushed `||w_hkp||` down from `~3.9` to `0.13`, erasing `87%` of `HalfKP`'s unseen validation MSE gain (`-16.0% → -2.0%`). Replacing it with a **true constant Bayesian prior** $\lambda_{\text{hkp}} = 500$ (**H27**) immediately unlocked **`+16.49%` unseen Val MSE reduction** (`0.02436 → 0.02034`, `||w_hkp|| = 3.937`), preserved exact `14.7×` OOD $\sigma^2$ and `0.000000` symmetry, and vaulted **1-thread Stockfish 19 performance to `60.0%` vs SF `2400` and `52.5%` vs SF `2500`**!
+#### The H27 Bug Fix: Constant vs. $N$-Scaled Bayesian Priors
+In V11.2–V12.1, our Cholesky solver accidentally scaled the `HalfKP` prior precision linearly with dataset size: $\lambda_{\text{hkp}} = 0.015 \cdot (N / \sigma_{\text{obs}}^2)$. At $N = 1.95\text{M}$, this created a massive `209,080` ridge penalty that violated standard conjugate Bayes' rule (a true prior $\Lambda_0$ is independent of $N$) and crushed `||w_hkp||` down from `~3.9` to `0.13`, erasing `87%` of `HalfKP`'s unseen validation MSE gain (`-16.0% → -2.0%`). Fixing this bug with a true constant Bayesian prior $\lambda_{\text{hkp}} = 500$ (**H27**) immediately unlocked **`+16.49%` unseen Val MSE reduction** (`0.02436 → 0.02034`, `||w_hkp|| = 3.937`), preserved `14.7×` OOD $\sigma^2$ and `0.000000` symmetry, and lifted 1-thread Stockfish 19 performance to `60.0%` vs SF `2400` and `52.5%` vs SF `2500`. *(Note: the earlier linear `V10` solver in `experiments/chess_v10_train.py` also contained an $N$-scaled prior; we add a true constant-prior mode in `H38` so posterior variances $\Sigma$ are properly calibrated.)*
 
 ### 3.4 Exact `TD-Leaf(λ)` Pure-Checkmate Backward Recursion
 For a self-play trajectory of $T$ plies terminating in pure FIDE outcome $z_W \in \{+1, 0, -1\}$ (White perspective), with search PV value $v_t$ at ply $t$ and discount $\gamma = 0.985$:
@@ -206,53 +206,83 @@ A central scientific question of this project was whether **multiple specialist 
 
 ### 6.2 Comparison to Published Pure-Self-Play Chess RL Literature
 
-| System | Pure Self-Play RL? | Hardware | Wall Time (Compute) | Games / Data | Elo Reached |
-| :--- | :---: | :--- | :--- | :--- | :---: |
-| **Ours (H17 Linear)** | **Yes** *(0 PGN, 0 SF, 0 piece values, 0 softmax)* | 16-core CPU + 1× RTX 5080 | **`95 sec`** (`0.026` GPU-h) | `10.6k` games | **`~2,205`** (1T SF19) |
-| **Ours (V14.1 `HalfKAv2_hm 1024`)** | **Yes** *(0 PGN, 0 SF, 0 piece values, 0 handcrafted geom24, 0 softmax)* | 16-core CPU + 1× RTX 5080 | **`~43 min`** (`~0.7` GPU-h) | `~42k` games (`~3.6M` cum. pos) | **`~2,580` (1T) / `~2,720` (8T)** |
-| **Ours (`V16.3-Gen5-LinWDL` Flagship)** | **Yes** *(0 PGN, 0 SF, 0 piece values, 0 softmax; `HalfKAv2_hm 1536→16→32→8×58` Laplace Cholesky)* | 16-core CPU + 1× RTX 5080 (+ short datagen burst) | Multi-gen pure RL | **`~700k–906k` games** (`~20×–50×` fewer than AlphaZero!) | **`~3,234–3,243` Equal-Clock CCRL** (`57.5%` vs SF19 `3190`) |
-| **AlphaZero** (Silver et al., 2018) [1] | Yes (MCTS + ResNet, rules only) | `5,000` TPU v1 + `64` TPU v2 | `4h` (>SF8) / `9h` total (`~20k–45k` TPU-h) | `19.5M` / `44M` games | `> 3,000` BayesElo |
+| System | Pure Self-Play RL? | Hardware | Compute (CPU-core-h + Accel-h) | Games / Data | Reported Strength (with Conditions) |
+| :--- | :---: | :--- | :--- | :--- | :--- |
+| **Ours (H17 Linear)** | **Yes** *(0 PGN, 0 SF, 0 piece values, 0 softmax)* | 16-core CPU + 1× RTX 5080 | **`95 sec`** (`~0.42` CPU-core-h + `0.026` GPU-h) | `10.6k` games | `~2,205` (1T SF19 `UCI_LimitStrength`; greedy control `~2,160`, within 60g noise) |
+| **Ours (V14.1 `HalfKAv2_hm 1024`)** | **Yes** *(0 PGN, 0 SF, 0 piece values, 0 geom24, 0 softmax)* | 16-core CPU + 1× RTX 5080 | **`~43 min`** (`~10` CPU-core-h + `~0.7` GPU-h) | `~42k` games (`~3.6M` pos) | `~2,580` (1T) / `~2,720` (8T) vs SF19 `UCI_LimitStrength` (`0.15s/mv`) |
+| **Ours (`V16.3-Gen5-LinWDL` Flagship)** | **Yes** *(0 PGN, 0 SF, 0 piece values, 0 softmax; `HalfKAv2_hm 1536→16→32→8×58` Laplace Cholesky)* | 16-core CPU + 1× RTX 5080 | **`~195` CPU-core-h + `~1.0` GPU-h** (`~130` core-h + `0.8` GPU-h to `V15.4`) | `~750k` games (`39M` Gen-4+5 pos) | **`57.5%` (`20g`) / `56.25%` (`40g`) vs SF19 `3190` (`8T vs 1T`, `5+0.05s`)** — *NOT a CCRL 40/15 equal-thread rating; see `H39` for `1T vs 1T`* |
+| **Stormphrax** [7] | **Yes** (Pure self-play NNUE from random weights) | Community CPUs + GPUs | Multi-gen self-play | `100M+` pos | **`3,316` CCRL 40/15** (v1.0.0 from random) → `3,600+` (later versions) |
+| **AlphaZero** (Silver et al., 2018) [1] | Yes (MCTS + ResNet, rules only) | `5,000` TPU v1 + `64` TPU v2 | `4h` (>SF8) / `9h` (`~20k–45k` TPU-h) | `19.5M` / `44M` games | `> 3,000` BayesElo |
 | **Braun (2026)** [4] | Yes (MCTS + 6.3M net, random init) | `8× RTX 4070 SUPER` (`$43.20`) | `60 h` (`480` GPU-h) | `3.25M` games | `3,251` (`3,338` attn, SF13) |
 | **Leela Chess Zero (Lc0)** [3] | Yes (MCTS) | Distributed GPUs (`1× 3090/4090` est.) | `~50–150` GPU-h (to `2,000–2,500`) | `1M–5M` games | `2,000–2,500` → `3,500+` |
-| **Stormphrax** [7] | Yes* (Pure self-play NNUE from random) | Community CPUs + GPUs | Days–weeks multi-gen | `100M+` pos | `3,600–3,700+` CCRL |
 | **Giraffe** (Lai, 2015) [8] | Partial (TD-Leaf, **CCRL DB seeded**) | `20` Xeon CPU cores | `72 h` (`1,440` core-h) | `5M` CCRL pos | `~2,200–2,400` (IM est.) |
 | **TreeStrap / Meep** (2009) [9] | Partial (handcrafted linear features) | 2009 CPUs | Hours–days | `10k+` games | `1,950–2,197` ICC blitz |
 | **Ruoss et al. (2024)** [6] / **Stockfish NNUE** [5] | **No** (Supervised Stockfish distillation) | TPUs / Fishtest | Hours–weeks | `1B–15B` SF labels | `2,895` (0-search) / `3,600+` |
 
 ---
 
-## 6B. Empirical Proof of the Core Thesis: GRPO vs. Zero-Softmax Bayesian RL (H31) & Information-Theoretic Active Learning (H33)
+## 6B. Paradigm Comparison (`H31`), D-Optimal Selection (`H33`), V17 Campaign (`H34–H37`), and Prior Art
 
-### 6B.1 Direct Controlled Benchmark: Canonical GRPO vs. Zero-Softmax Exact Bayesian (`H31`)
-To test our original thesis directly—that softmax policy-gradient methods such as **GRPO (Group Relative Policy Optimization)** are structurally sample-inefficient compared to exact second-order zero-softmax Bayesian updates—we implemented a native C++17 OpenMP benchmark ([`grpo_v10_core.cpp`](grpo_v10_core.cpp), [`exp_h31_grpo_vs_bayesian.py`](exp_h31_grpo_vs_bayesian.py)) holding the `814`-dim feature map, FIDE rules, hardware, and **`N = 8,192` self-play game budget** strictly identical across four arms ([`results/exp_h31_grpo_vs_bayesian.json`](results/exp_h31_grpo_vs_bayesian.json)):
+### 6B.1 Paradigm Comparison: Outcome-Only GRPO vs. Zero-Softmax Bayesian `TD-Leaf` RL (`H31`)
+To compare canonical outcome-only **GRPO (Group Relative Policy Optimization)** against our zero-softmax Bayesian `TD-Leaf` pipeline under the same `814`-dim feature map, FIDE rules, hardware, and **`N = 8,192` self-play game budget**, we built a native C++17 OpenMP benchmark ([`experiments/grpo_v10_core.cpp`](experiments/grpo_v10_core.cpp), [`experiments/exp_h31_grpo_vs_bayesian.py`](experiments/exp_h31_grpo_vs_bayesian.py), [`results/exp_h31_grpo_vs_bayesian.json`](results/exp_h31_grpo_vs_bayesian.json)):
+
+> **Scope Caveat:** `H31` is a **full-paradigm comparison**, not an isolated softmax ablation: the Bayesian arms combine `TD-Leaf` credit assignment, replay/oversampling, and exact ridge regression, whereas `GRPO-Canonical` receives terminal game outcomes only. Furthermore, GRPO's zero-variance group waste ($\sigma_r = 0$) is independently documented and addressed in **DAPO** (Yu et al., 2025 [16]).
 
 | Arm (`N = 8,192` identical games) | Wall Time | Zero-Var Groups ($\sigma_r = 0$) | Emergent Piece Ratios (`P:N:B:R:Q`) | H2H vs GRPO (`1-ply` / `d=6`) | Full-FIDE SF19 1T MLE Elo |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **`GRPO-Canonical`** ($G=8$, $\epsilon=0.2$, DeepSeek-R1 KL $\beta=0.02$) | `42.6s` | **`54.9%`** wasted! | `[1.00, 1.11, 1.31, 1.10, 1.87]` | — | **`~1,185`** |
-| **`Bayes-1Ply-ZeroSearch`** (Exact Cholesky, **ZERO search in training!**) | **`19.9s`** (`2.1×` faster) | **`0.0%`** | Monotonic clean | **`38W–61D–1L (+135 Elo)`** / **`40W–0D–0L`** | **`~1,655`** (**`+470` Elo vs GRPO!**) |
-| **`Bayes-H17-Active`** (Cholesky + Opening Thompson + Active `d=2→6`) | `165.2s` | **`0.0%`** | **`[1.00, 2.75, 3.17, 4.31, 8.81]`** | **`40W–0D–0L`** (`d=6` shutout) | **`~2,170`** (**`+985` Elo vs GRPO!**) |
-| **`Hybrid-Bayes25-GRPO75`** (`2,048g` Bayes warm-start $\to$ `6,144g` GRPO) | `84.1s` | **`59.9%`** wasted! | Collapsed `→ [1.00, 2.05, 2.43, 1.86, 4.14]` | **Lost `-240.8` Elo (`6W–4D–30L`) vs its own `2,048g` warm-start!** | **`~1,660`** |
+| **`GRPO-Canonical`** ($G=8$, $\epsilon=0.2$, DeepSeek-R1 KL $\beta=0.02$) | `42.6s` | **`54.9%`** wasted | `[1.00, 1.11, 1.31, 1.10, 1.87]` | — | **`~1,185`** |
+| **`Bayes-1Ply-ZeroSearch`** (Exact Cholesky, zero search in training) | **`19.9s`** (`2.1×` faster) | **`0.0%`** | Monotonic clean | **`38W–61D–1L (+135 Elo)`** / **`40W–0D–0L`** | **`~1,655`** (`+470` Elo vs GRPO) |
+| **`Bayes-H17-Active`** (Cholesky + Opening Thompson + Active `d=2→6`) | `165.2s` | **`0.0%`** | **`[1.00, 2.75, 3.17, 4.31, 8.81]`** | **`40W–0D–0L`** (`d=6` shutout) | **`~2,170`** (`+985` Elo vs GRPO) |
+| **`Hybrid-Bayes25-GRPO75`** (`2,048g` Bayes warm-start $\to$ `6,144g` GRPO) | `84.1s` | **`59.9%`** wasted | Collapsed `→ [1.00, 2.05, 2.43, 1.86, 4.14]` | **Lost `-240.8` Elo (`6W–4D–30L`) vs its own `2,048g` warm-start** | **`~1,660`** |
 
-**Why GRPO Fails Here:** (1) In sparse-outcome RL, `54.9%–59.9%` of rollout groups tie ($\sigma_r = 0$) and produce exact zero gradient; (2) first-order score-function updates zig-zag across correlated features and cannot preserve cross-weight curvature, actively erasing `240.8` Elo of Bayesian credit assignment during `Hybrid` polish.
+### 6B.2 `V16.3–V17` Scaling, D-Optimal Selection (`H33`), and Overnight `V17` Campaign (`H34–H37`)
+1. **`V16.3-Gen5-LinWDL` Flagship:** Scaling to a deep zero-softmax `HalfKAv2_hm (22,528 → 1,536 → 16 → 32)` backbone with an exact `8 × 58 × 58` Bayesian Laplace Gauss-Newton Cholesky head and bit-exact AVX2 `L2/L3` kernels (`1.66M` 1T / `11.4M+` 8T NPS) scored **`57.50%` (`7W–9D–4L`, `+52.5 ± ~110` Elo) / `56.25%` (`40g`) vs `SF19 UCI_Elo=3190` (`8T vs 1T`, `5+0.05s`)** in `~750k` pure self-play games (`~195` CPU-core-h + `~1.0` GPU-h).
+2. **Quantile Scale-Matching (`V16.6`, `--quantile-k`):** Setting rational squash scale $k = \max(240, p_{99}(|sc|)/2.68)$ cured both recursive squash contraction (`k=600`) and `120×` rational vanishing gradients (`V16.5`, `k=120`), recovering **`+162` Elo** (`32.5% → 55.0%`, `8T vs 1T`) and letting Exact Laplace Cholesky beat AdamW (`0.024184 → 0.023963`) on `35.45M` Gen-5+6 positions.
+3. **D-Optimal Woodbury Selection (`H33`, [`experiments/exp_h33_d_optimal_sherman.py`](experiments/exp_h33_d_optimal_sherman.py)):** Applying textbook D-optimal experimental design with 20 rounds of exact Woodbury / Sherman–Morrison downdates on our `8 × 58 × 58` Laplace covariance `S8` across `15.45M` Gen-6 positions achieved **`76.945 nats` (`111.01 bits`)** of log-determinant volume compression—**`1.74×` more than uniform random (`44.290 nats`)** and **`2.04×` more than pure surprise (`37.661 nats`, `0.85×` worse than random)**—while cutting noisy-WDL contamination `5.0×` (`40.7% → 8.1%`). However, `×4`-upweighted low-regularization fine-tuning (`V16.9`) overfit sparse embeddings and inflated `cp_scale` (`cp 31 → 45`, scoring `40.0%`), so the resulting net did **not** play better.
+4. **Overnight V17 Campaign (`H34–H37`, [`results/overnight_v17_campaign.json`](results/overnight_v17_campaign.json), `360+` External Games, `8T vs 1T`):**
+   - **Bit-Exact AVX-512 VNNI (`H34b`):** `16`-row simultaneous `_mm512_dpbusd_epi32` boosted throughput `+5.2%` 1T (`1.68M` NPS) and **`+7.6%` 8T (`12.25M` NPS)** with exact `3,963,365 == 3,963,365` d18 node parity (`H34a` NNZ regressed `-32%`).
+   - **Isolated Search Selectivity (`H36b` vs. `H35`):** Check-guarded `lmr_d` pruning (`H36b`) cut depth-18 nodes `1.58×`, won `53.33%` (`10W–44D–6L`, `LOS 84.5%`) in `60g` H2H vs `V17_Base`, scored `56.67%` (`20W–28D–12L`) over `60g` vs `SF19 3190` (`8T vs 1T`), shrank the median depth gap vs **Berserk 14 (1T)** from `-9` plies down to **`-2` median plies (`avg 21.0 vs 24.6`)**, and lifted Berserk 14 from `0/10 (0%)` to **`7.5%` (`3` draws / `20g`)**. Conversely, porting `S8` diagonal LMR (`H35`) regressed (`35.0%`) because last-layer `S8` variance scales with large `|eval|` rather than tactical ambiguity; **play-time `V17` does NOT use uncertainty**.
+   - **Live Bayesian Active-Depth Gen-7 (`H37`, `6M` pos in `~70k` games):** Waking `36k`-node deep search on the `27%` high-surprise / `S8 > P88` turning points set dataset records (`WDL corr = 0.8403`, unseen Val MSE `0.022482` with Laplace Cholesky beating SGD `0.022515`), while all `V17` builds converged tightly around `53.8%–57.5%` (`8T vs 1T` `SF19 3190`) and `5%–7.5%` (`8T vs 1T` `Berserk 14`).
 
-### 6B.2 Super-GM Scaling (`V16.3`–`V16.6`) & Exact D-Optimal Woodbury Active Learning (`H33`)
-1. **Super-GM Pure Self-Play (`V16.3-Gen5-LinWDL`):** Scaling to a deep zero-softmax `HalfKAv2_hm (22,528 → 1,536 → 16 → 32)` backbone with an exact `8 × 58 × 58` Bayesian Laplace Gauss-Newton Cholesky head and bit-exact AVX2 `L2/L3` kernels (`1.66M` 1T / `11.4M+` 8T NPS) reached **`~3,234–3,243` Equal-Clock CCRL Elo** (`57.50%`, `7W–9D–4L`, `+52.5` Elo vs `SF19 UCI_Elo=3190`, `5+0.05s`, `8T`; `56.25%` over `40` games with zero `0–2` pair losses) in `<1M` cumulative self-play games.
-2. **Quantile Scale-Matching (`V16.6`, `--quantile-k`):** Setting rational squash scale $k = \max(240, p_{99}(|sc|)/2.68)$ cured both recursive squash contraction (`k=600`) and `120×` rational vanishing gradients (`V16.5`, `k=120`), recovering **`+162` Elo** (`32.5% → 55.0%`, `PairsRatio 4.00`) and letting Exact Laplace Cholesky beat AdamW (`0.024184 → 0.023963`) on `35.45M` high-diversity Gen-5+6 positions.
-3. **Unified Bayesian Active Learning (`H33`, [`exp_h33_d_optimal_sherman.py`](exp_h33_d_optimal_sherman.py)):** Using our `215 KB` exact `8 × 58 × 58` Laplace covariance `S8` on `15.45M` Gen-6 positions, **20 rounds of D-Optimal acquisition with exact Woodbury / Sherman–Morrison covariance downdating** ($\Delta I(x) = \frac{1}{2}\log(1 + \phi(x)^\top \Sigma_b \phi(x)/\tau^2)$) achieved **`76.945 nats` (`111.01 bits`)** of telescoping log-determinant volume compression—**`1.74×` more Shannon information than uniform random (`44.290 nats`)** and **`2.04×` more than naive pure surprise (`37.661 nats`, which scored `0.85×` worse than random due to redundant correlated outlier clustering!)**, while cutting noisy-WDL contamination `5.0×` (`40.7% → 8.1%`) and discovering `31,860` (`15.93%`) `>150 cp` tactical corrections at `32k` nodes (`WDL MSE 0.2334 → 0.2204`). Empirically, `×4`-upweighted low-regularization offline fine-tuning (`V16.9`) overfit sparse embeddings and inflated `cp_scale` (`cp 31 → 45`, scoring `40.0%`), showing that D-Optimal active samples must be integrated at `1×` scale-preserving weight or inside live active self-play.
-4. **Overnight V17 Campaign (`H34–H37`, [`results/overnight_v17_campaign.json`](results/overnight_v17_campaign.json), `360+` Clean External Games):**
-   - **Bit-Exact AVX-512 VNNI (`H34b`):** `16`-row simultaneous `_mm512_dpbusd_epi32` boosted throughput `+5.2%` 1T (`1.68M` NPS) and **`+7.6%` 8T (`12.25M` NPS)** with exact `3,963,365 == 3,963,365` d18 node parity (while `H34a` NNZ regressed `-32%` due to `61.2%` non-zero `u32` chunks).
-   - **Isolated Search Selectivity (`H36b` vs. `H35`):** Check-guarded `lmr_d` pruning (`H36b`) cut depth-18 nodes `1.58×`, won `53.33%` (`10W–44D–6L`, `LOS 84.5%`) in `60g` H2H vs `V17_Base`, scored `56.67%` (`20W–28D–12L`) over `60g` vs `SF19 3190`, shrank the median depth gap vs **Berserk 14 (`3,628` CCRL)** from `-9` plies down to **`-2` median plies (`avg 21.0 vs 24.6`)**, and lifted Berserk 14 from `0/10 (0%)` to **`7.5%` (`3` draws / `20g`)**. Conversely, porting `S8` diagonal LMR (`H35`) hurt (`35.0%`) because last-layer `S8` variance scales with large `|eval|` rather than tactical ambiguity.
-   - **Live Bayesian Active-Depth Gen-7 (`H37`, `6M` pos in `~70k` games) & Scaling Diagnosis:** Waking `36k`-node deep search on the `27%` high-surprise / `S8 > P88` turning points set all-time records in dataset WDL correlation (**`0.8403`**) and unseen Val MSE (**`0.022482`**, Exact Laplace Cholesky beating SGD). Across `360+` clean external games, all `V17` builds (`V17.0-Full55M-L32` `55.0%`, `V17.1-L16` `53.75%`, `V17-All3` `57.5%`, `V17-H36b` `56.7%`) converged tightly at **`~3,220–3,243` CCRL** while already out-searching `SF19 3190` by `+2.65` plies (`19.7 vs 17.1`) and sitting within `2` median plies of `3,628` Berserk 14—pinpointing **multi-generation evaluation capacity & threat-aware features** (rather than search depth alone) as the next wall from `3,243 → 3,400+` CCRL.
+### 6B.3 High-N Equal-Compute Falsification of `H10` (`H38`) & Clean `1T vs 1T` Audit (`H39`)
+1. **`H38` — 5-Seed Equal-Compute Self-Play Allocation Study ([`experiments/exp_h38_uncertainty_allocation.py`](experiments/exp_h38_uncertainty_allocation.py), [`results/exp_h38_uncertainty_allocation.json`](results/exp_h38_uncertainty_allocation.json)):**
+   To rigorously test whether Bayesian uncertainty-guided `d=2→6` depth allocation (`H10`) truly beats KataGo-style random wakes or uniform depth once the V10 $N$-scaled prior bug is fixed (true constant prior $\Lambda_0$), we ran **5 independent seeds** (`[101, 202, 303, 404, 505]`), cloning each seed's post-warmup checkpoint identically across 4 arms and enforcing a **strictly equal `2.01B` total search-node budget per arm**, then evaluating all 6 pairwise matchups over **`1,000` paired games (`500` opening pairs) per matchup (`6,000` games total, `d=6+q5`, `80k` nodes)**:
+
+   | Matchup (`1,000` paired games, 5 seeds) | W–D–L | Score % | Pentanomial Elo ± 95% CI | $z$-score | Two-Sided $p$ |
+   | :--- | :---: | :---: | :---: | :---: | :---: |
+   | `UncWake` (`2.011B` nds, `939g`, `83.8%` wake) vs **`RandWake`** (`2.014B`, `1,008g`, `82.3%`) | `377–169–454` | `46.15%` | **`-26.8 ± 20.0`** | `-2.64` | **`0.00830`** |
+   | `UncWake` vs `MarginWake` (`2.017B`, `978g`, `80.8%` wake) | `438–184–378` | `53.00%` | **`+20.9 ± 19.2`** | `+2.14` | `0.03217` |
+   | `UncWake` vs **`FixedDepth d=4`** (`2.005B`, `3,190g`) | `350–190–460` | `44.50%` | **`-38.4 ± 19.4`** | `-3.91` | **`0.00009`** |
+   | `MarginWake` vs **`RandWake`** | `351–205–444` | `45.35%` | **`-32.4 ± 19.2`** | `-3.32` | **`0.00089`** |
+   | `MarginWake` vs **`FixedDepth d=4`** | `320–196–484` | `41.80%` | **`-57.5 ± 18.9`** | `-6.09` | **`< 0.00001`** |
+   | `RandWake` vs **`FixedDepth d=4`** | `359–192–449` | `45.50%` | **`-31.4 ± 19.3`** | `-3.21` | **`0.00132`** |
+
+   **Conclusion:** This cleanly **falsifies** our earlier 40-game wall-clock `H10` claim. At equal total search nodes, uniform `FixedDepth d=4` generated `3.4×` more games (`3,190` vs `939`) and beat every `d=2→6` arm (`p <= 0.0013`), and at matched `d=2→6` wake rates, KataGo-style `RandWake` beat both `UncWake` (`p = 0.0083`) and `MarginWake` (`p = 0.00089`). Adding $\sigma^2$ (`UncWake`) did outperform non-Bayesian `MarginWake` (`+20.9 ± 19.2` Elo, `p = 0.032`), but selective skipping biased deep labels away from clear tactical conversions and did not beat random wakes.
+
+2. **`H39` — Clean Equal-Thread `1T vs 1T` Strength Audit ([`benchmarks/exp_h39_1t_vs_1t.py`](benchmarks/exp_h39_1t_vs_1t.py), [`results/exp_h39_1t_vs_1t.json`](results/exp_h39_1t_vs_1t.json)):**
+   Benchmarking flagship `bayes_chess_v17_w1536.exe` (`v16_3_lin_wdl_w1536_39m.bv15`) at **`Threads=1` vs `Threads=1`**, `5+0.05s`, `Hash=256`, `engine/openings.epd` paired (`40` games per anchor = `120` games):
+   - vs `SF19 UCI_Elo=2800 (1T)`: **`83.75%`** (`32W–3D–5L`, `+284.9 ± 156.5` Elo, `LOS 100.0%`, `Ptnml=[0, 1, 4, 2, 13]`)
+   - vs `SF19 UCI_Elo=3000 (1T)`: **`63.75%`** (`16W–19D–5L`, `+98.1 ± 82.0` Elo, `LOS 99.4%`, `Ptnml=[1, 1, 7, 8, 3]`)
+   - vs `SF19 UCI_Elo=3190 (1T)`: **`37.50%`** (`6W–18D–16L`, `-88.7 ± 89.4` Elo, `LOS 1.9%`, `Ptnml=[4, 7, 4, 5, 0]`)
+   - **3-Anchor Equal-Thread (`1T vs 1T`, `5+0.05s`) MLE:** **`3,096.4 ± 69.8` Elo** (`95% CI: [3,026.6, 3,166.2]`) on Stockfish 19's `UCI_Elo` ladder — cleanly accounting for the `~+140` Elo Lazy SMP gap between `1T vs 1T` (`3,096`) and `8T vs 1T` (`~3,234–3,243`).
 
 ---
 
-## 7. Discussion, Limitations & Future Work
+## 7. Relationship to Prior Work, Limitations & Open Questions
 
-1. **Why Is Training `100×–1,000×` Faster Than MCTS RL?** Pairing CPU alpha-beta search (`5–50M nps`) with incrementally updatable features and exact one-shot Cholesky solves eliminates both the GPU-inference bottleneck of MCTS and hundreds of epochs of noisy policy-gradient variance. Clean `H17 + H10` self-play produces **`80–83%` decisive checkmates** even at depth 6, giving crisp credit assignment immediately from zero weights.
-2. **Limitations & Caveats:**
-   - Our Elo figures are measured against Stockfish 19's `UCI_LimitStrength` (`0.15s/mv`, full FIDE rules), which is an internal calibrated ladder rather than an external CCRL 40/15 gauntlet against diverse engines. Adding an open-engine CCRL gauntlet is a straightforward next step.
-   - While piece values are 100% learned from zero, our engine uses alpha-beta search and chess-specific input topology (`HalfKP` + 24 zero-initialized FIDE indicators), unlike pure raw-plane MCTS.
-3. **Scaling Roadmap (`2,700–2,900+` Elo):** Our `V12.2` model trained on only `~1–2M` clean positions (`~25 min` on one desktop) already unlocked **`+16.49%` unseen Val MSE reduction**. Scaling clean `H17 + H10 + H20 + H27` self-play to `100k+` games (`10–20M` positions, **H14**) + wider `512`-unit `HalfKP` once data exceeds `10M` positions is expected to push pure self-play zero-softmax Bayesian chess solidly past **`2,700–2,850+` Elo**.
+### 7.1 Honest Placement in the Literature
+Nearly every individual building block in this repository has established prior art; our contribution is primarily a **systems and empirical engineering synthesis** combining a closed-form Bayesian last layer with a pure self-play alpha-beta chess engine:
+- **Closed-Form / Bayesian Last Layer in RL:** **LS-DQN** (Levine et al., 2017 [11]) and **BDQN** (Azizzadenesheli et al., 2018 [12]) introduced least-squares and Bayesian linear last-layer regression over neural features in Atari RL; least-squares value learning also has long roots in Othello and board games. Our contribution is engineering this exact Cholesky / Laplace-Gauss-Newton posterior into a `12M–40M` NPS pure self-play chess engine.
+- **Zero-Knowledge Self-Play NNUE:** **Stormphrax** (Ciekce [7]) already demonstrated pure self-play NNUE training from random weights reaching **`3,316` CCRL 40/15** on v1.0.0.
+- **Variable / Playout-Capped Self-Play Allocation:** **KataGo** (Wu, 2019 [13]) introduced playout cap randomization (mixing fast shallow and deep search moves during self-play). Our `H10` / `H38` tests whether Bayesian uncertainty gating improves on KataGo-style matched-rate random wakes under strictly equal total search nodes.
+- **Uncertainty-Guided Search Reductions (`H12`):** **Stockfish PR #5727** (Dec 2024 [14]) uses search-tree uncertainty to modulate LMR; our `H12` applies an O(1) incremental Bayesian diagonal variance signal on `V12–V14` (though it failed when ported to `V15/V17` last-layer `S8` in `H35`).
+- **Continual Rule-Shift Spawn & Recall (`H16` / `H22`):** Follows the nonparametric CRP / mixture-of-experts continual RL paradigm of **LLIRL** (Wang et al., 2020 [15]) and **MOLe**, applied here to zero-task-ID chess rule shifts (`Standard ↔ King-of-the-Hill`).
+- **GRPO Zero-Variance Group Waste (`H31`):** **DAPO** (Yu et al., 2025 [16]) independently characterizes and mitigates zero-variance rollout groups in GRPO.
+
+### 7.2 Methodological Limitations & Caveats
+1. **Thread Asymmetry & Wide CIs in `V15–V17` Matches:** The `V15–V17` `fastchess` runs (`5+0.05s`, `20–60g`, `±80–110` Elo CIs) gave our engine **8 threads** and Stockfish 19 / Berserk 14 **1 thread**, and Stockfish's `UCI_Elo` is calibrated at `120+1s`, not `5+0.05s`. See `H39` for clean **`1T vs 1T`** equal-thread benchmarks.
+2. **Compute Accounting:** CPU self-play dominates wall-clock cost (`~130–195` CPU-core-hours + `~0.8–1.0` RTX 5080 GPU-hours to `V15.4–V16.3`). Both CPU-core-hours and GPU-hours must be reported together.
+3. **Domain Inductive Bias:** While piece values start at `0.0` and zero external data is used, alpha-beta search and chess-specific input topologies (`HalfKP` / `HalfKAv2_hm`) provide strong structural bias relative to raw-plane MCTS.
 
 ---
 
@@ -262,24 +292,20 @@ To test our original thesis directly—that softmax policy-gradient methods such
 # Install dependencies (PyTorch + python-chess + numpy; requires g++ with OpenMP & AVX2)
 pip install -r requirements.txt
 
-# 1. Zero-to-Master (~2,205 1T Elo) in 95 seconds (strictly linear H17 + H10)
-python exp_h17_opening_thompson_active.py
+# 1. Verify C++ engine build, Perft d5 (4,865,609), and bench d14 (~5 sec)
+python reproduce.py --stage engine
 
-# 2. Reproduce Continual Rule-Shift Habits (Standard FIDE <-> Silent King-of-the-Hill, H22)
-python exp_h22_koth_anchored.py
+# 2. Zero-to-~2,200 (1T SF19) in ~95 seconds (strictly linear H17 + H10)
+python reproduce.py --stage fast
 
-# 3. Reproduce Lazy int16 AVX2 Speedup & Parity (H21)
-python exp_h21_h25_lazy_urfp.py
+# 3. Reproduce Continual Rule-Shift Habits (Standard FIDE <-> Silent King-of-the-Hill, H22)
+python experiments/exp_h22_koth_anchored.py
 
-# 4. Train & Audit Full V12.2 Synthesis (H23 + H27)
-python train_v12_1_synthesis.py
-python exp_h27_unlock_cholesky.py
-
-# 5. Play live against the engine in your browser (shows live mu, exact sigma^2, S2 wake badge!)
-python play_chess_server.py --port 8765
+# 4. Reproduce H38 Multi-Seed Uncertainty vs. Random Allocation (5 seeds x 1,000g/pair)
+python experiments/exp_h38_uncertainty_allocation.py
 ```
 
-All raw verified JSON experiment logs (`H9–H27` and `V9–V12.2`) are committed in [`results/`](results/).
+All raw verified JSON experiment logs (`H9–H39`) are committed in [`results/`](results/).
 
 ---
 
@@ -291,7 +317,13 @@ All raw verified JSON experiment logs (`H9–H27` and `V9–V12.2`) are committe
 4. B. Braun, *Engineering Efficient Self-Play Chess: Search, Replay, and Throughput Under Limited Compute*, arXiv:2609.37447 (2026).
 5. Stockfish Developers, *Stockfish NNUE*, https://github.com/official-stockfish/Stockfish.
 6. A. Ruoss et al., *Grandmaster-Level Chess Without Search*, arXiv:2402.04494 (2024).
-7. Ciekce, *Stormphrax: Zero-Knowledge Self-Play NNUE Chess Engine*, https://github.com/Ciekce/Stormphrax.
+7. Ciekce, *Stormphrax: Zero-Knowledge Self-Play NNUE Chess Engine*, https://github.com/Ciekce/Stormphrax (v1.0.0: 3,316 CCRL 40/15 from random weights).
 8. M. Lai, *Giraffe: Using Deep Reinforcement Learning to Play Chess*, MSc Thesis, Imperial College London, arXiv:1509.01549 (2015).
 9. J. Veness, D. Silver, W. Uther, A. Blair, *Bootstrapping from Game Tree Search (TreeStrap / Meep)*, NeurIPS (2009).
 10. J. Baxter, A. Tridgell, L. Weaver, *Learning to Play Chess Using Temporal Differences (KnightCap)*, Machine Learning 40(3), 243–263 (2000).
+11. N. Levine, T. Zahavy, D. J. Mankowitz, A. Tamar, S. Mannor, *Shallow Updates for Deep Reinforcement Learning (LS-DQN)*, NeurIPS (2017); arXiv:1705.07461.
+12. K. Azizzadenesheli, E. Brunskill, A. Anandkumar, *Efficient Exploration through Bayesian Deep Q-Networks (BDQN)*, ITA / NeurIPS Workshop (2018); arXiv:1802.04412.
+13. D. J. Wu, *Accelerating Self-Play Learning in Go (KataGo — Playout Cap Randomization)*, arXiv:1902.10565 (2019).
+14. Stockfish Developers, *PR #5727: Uncertainty-Adjusted Late Move Reductions*, https://github.com/official-stockfish/Stockfish/pull/5727 (Dec 2024).
+15. Z. Wang, C. Chen, D. Dong, *Lifelong Incremental Reinforcement Learning with Online Bayesian Inference (LLIRL)*, IEEE TNNLS (2020); and R. Nagabandi et al., *Deep Online Learning via Meta-Learning (MOLe)*, ICLR (2019).
+16. Q. Yu et al., *DAPO: An Open-Source LLM Reinforcement Learning System at Scale*, arXiv:2503.14476 (2025).

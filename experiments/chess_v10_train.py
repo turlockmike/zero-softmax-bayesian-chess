@@ -173,9 +173,10 @@ def states12_to_v10_phi(lib, bb12_arr: np.ndarray, meta_arr: np.ndarray) -> torc
 
 class ExactBayesianHead814:
     """Exact 814x814 Closed-Form Cholesky Bayesian Linear Regression (ZERO softmax, ZERO SGD!)."""
-    def __init__(self, obs_var: float = 0.14):
+    def __init__(self, obs_var: float = 0.14, constant_prior: bool = False):
         self.fdim = F_DIM
         self.obs_var = obs_var
+        self.constant_prior = constant_prior
         self.Lambda = torch.eye(F_DIM, device=DEVICE) * 100.0
         self.Sigma = torch.eye(F_DIM, device=DEVICE) * 0.01
         self.w = torch.zeros(F_DIM, device=DEVICE)
@@ -198,14 +199,24 @@ class ExactBayesianHead814:
             gram += phi.T @ phi
             rhs += phi.T @ yb
 
-        scale = max(1.0, float(n) * inv_v)
-        prior64 = torch.full((F_DIM,), 0.035 * scale, device=DEVICE, dtype=torch.float64)
-        prior64[384:768] = 0.050 * scale    # phase-shift PSQT deltas
-        prior64[768:774] = 1.0              # 6 GLOBAL piece diffs (pools MG + EG!)
-        prior64[774:780] = 0.030 * scale    # 6 phase-shift piece diff deltas
-        prior64[780:807] = 0.002 * scale    # castling, check, 24 pure-FIDE geometric features
-        prior64[799:803] = 0.010 * scale    # 4 orthogonalized mobility residuals (clean gentle shrinkage!)
-        prior64[807:814] = 0.5              # 6 total piece counts + 1 Mahalanobis intercept (OOD Sigma!)
+        if self.constant_prior:
+            # True N-independent conjugate Gaussian prior Lambda_0 (fixes V10 N-scaled prior bug so Sigma is a true posterior!)
+            prior64 = torch.full((F_DIM,), 2500.0, device=DEVICE, dtype=torch.float64)   # PSQT base (prior std ~0.020)
+            prior64[384:768] = 3500.0       # phase-shift PSQT deltas (prior std ~0.017)
+            prior64[768:774] = 1.0          # 6 global piece diffs (weak prior, pools MG+EG)
+            prior64[774:780] = 50.0         # 6 phase-shift piece diff deltas (prior std ~0.14)
+            prior64[780:807] = 400.0        # castling, check, 24 pure-FIDE geometric features (prior std ~0.05)
+            prior64[799:803] = 800.0        # 4 orthogonalized mobility residuals (prior std ~0.035)
+            prior64[807:814] = 0.5          # 6 total piece counts + 1 Mahalanobis intercept (OOD Sigma!)
+        else:
+            scale = max(1.0, float(n) * inv_v)
+            prior64 = torch.full((F_DIM,), 0.035 * scale, device=DEVICE, dtype=torch.float64)
+            prior64[384:768] = 0.050 * scale    # phase-shift PSQT deltas
+            prior64[768:774] = 1.0              # 6 GLOBAL piece diffs (pools MG + EG!)
+            prior64[774:780] = 0.030 * scale    # 6 phase-shift piece diff deltas
+            prior64[780:807] = 0.002 * scale    # castling, check, 24 pure-FIDE geometric features
+            prior64[799:803] = 0.010 * scale    # 4 orthogonalized mobility residuals (clean gentle shrinkage!)
+            prior64[807:814] = 0.5              # 6 total piece counts + 1 Mahalanobis intercept (OOD Sigma!)
 
         lam64 = torch.diag(prior64) + inv_v * gram
         eta64 = inv_v * rhs

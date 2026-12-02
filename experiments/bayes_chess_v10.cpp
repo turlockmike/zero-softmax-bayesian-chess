@@ -23,6 +23,7 @@
 #include <array>
 #include <atomic>
 #include <cmath>
+#include <memory>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -838,16 +839,17 @@ static constexpr int MAX_PLY      = 64;
 static std::vector<TTEntry> SHARED_TT;
 static std::atomic<bool> SMP_STOP{false};
 
-// Controlled experimental self-play knobs (H9 Epistemic Exploration A/B, H10 Active Depth)
-static int   SP_EXPLORE_MODE   = 0;       // 0 = thompson_sigma (default), 1 = const_noise, 2 = greedy
-static float SP_CONST_STD      = 0.03f;   // matched std for mode 1
-static int   SP_ACTIVE_META    = 0;       // 0 = uniform depth (default), 1 = active uncertainty-gated depth
-static float SP_ACTIVE_Z       = 1.2f;    // z-margin threshold for active depth wake
-static float SP_ACTIVE_VAR     = 0.001f;  // epistemic var threshold for active depth wake
-static int   SP_ACTIVE_GUARD_D = 2;       // shallow guard depth before waking full depth (2 or 3)
-static int   SP_LAST_WOKES     = 0;
-static int   SP_LAST_MOVES     = 0;
-static float SP_LAST_MEAN_SIG  = 0.0f;
+// Controlled experimental self-play knobs (H9 Epistemic Exploration A/B, H10/H38 Active Depth)
+static int      SP_EXPLORE_MODE   = 0;       // 0 = thompson_sigma (default), 1 = const_noise, 2 = greedy, 3 = open_only_thompson
+static float    SP_CONST_STD      = 0.03f;   // matched std for mode 1
+static int      SP_ACTIVE_META    = 0;       // 0 = uniform depth, 1 = Bayesian UncWake, 2 = RandWake (p=SP_ACTIVE_Z), 3 = MarginWake (delta=SP_ACTIVE_Z)
+static float    SP_ACTIVE_Z       = 1.2f;    // z-margin threshold (mode 1), wake prob p (mode 2), or score margin delta (mode 3)
+static float    SP_ACTIVE_VAR     = 0.001f;  // epistemic var threshold for active depth wake (mode 1)
+static int      SP_ACTIVE_GUARD_D = 2;       // shallow guard depth before waking full depth (2 or 3)
+static int      SP_LAST_WOKES     = 0;
+static int      SP_LAST_MOVES     = 0;
+static float    SP_LAST_MEAN_SIG  = 0.0f;
+static uint64_t SP_LAST_NODES     = 0;
 
 EXPORT void set_sp_config(int explore_mode, float const_std, int active_meta,
                           float active_z, float active_var, int guard_depth) {
@@ -863,6 +865,10 @@ EXPORT void get_sp_stats(int* out_wokes, int* out_moves, float* out_mean_sig) {
     if (out_wokes) *out_wokes = SP_LAST_WOKES;
     if (out_moves) *out_moves = SP_LAST_MOVES;
     if (out_mean_sig) *out_mean_sig = SP_LAST_MEAN_SIG;
+}
+
+EXPORT uint64_t get_sp_nodes() {
+    return SP_LAST_NODES;
 }
 
 static void ensure_shared_tt() {
@@ -1245,10 +1251,24 @@ struct Searcher {
         if (out_woke) *out_woke = 0;
         int wake_check_d = SP_ACTIVE_GUARD_D + 1;
         for (int d = 2 + (tid & 1); d <= depth; ++d) {
-            if (tid == 0 && d == wake_check_d && use_meta && !b.in_check(b.side)) {
-                int i1 = ord[0], i2 = ord[1];
-                float z_m = (q_root[i1] - q_root[i2]) / std::sqrt(var1[i1] + var1[i2] + 1e-6f);
-                if (z_m >= z_thresh && var1[i1] <= var_thresh) break;
+            if (tid == 0 && d == wake_check_d && use_meta) {
+                if (!b.in_check(b.side)) {
+                    if (SP_ACTIVE_META == 1) {
+                        // Bayesian UncWake: wake if z-margin is small OR epistemic variance is large
+                        int i1 = ord[0], i2 = ord[1];
+                        float z_m = (q_root[i1] - q_root[i2]) / std::sqrt(var1[i1] + var1[i2] + 1e-6f);
+                        if (z_m >= z_thresh && var1[i1] <= var_thresh) break;
+                    } else if (SP_ACTIVE_META == 2) {
+                        // KataGo-style RandWake: wake randomly with probability p = z_thresh
+                        std::uniform_real_distribution<float> uf(0.0f, 1.0f);
+                        if (uf(rng) >= z_thresh) break;
+                    } else if (SP_ACTIVE_META == 3) {
+                        // Non-Bayesian MarginWake: wake if top-2 score margin (q1 - q2) < z_thresh (no Sigma!)
+                        int i1 = ord[0], i2 = ord[1];
+                        float margin = q_root[i1] - q_root[i2];
+                        if (margin >= z_thresh) break;
+                    }
+                }
                 if (out_woke) *out_woke = 1;
             } else if (tid == 0 && d == 2 && !use_meta && out_woke) {
                 *out_woke = 1;
@@ -1270,7 +1290,8 @@ struct Searcher {
                     b.make_move_check(moves[idx], u);
                     hist[hlen] = b.hash;
                     float val;
-                    if ((explore_scale > 0.0f && oi < 5) || (tid == 0 && use_meta && d == SP_ACTIVE_GUARD_D && oi < 4)) {
+                    if ((explore_scale > 0.0f && oi < 5) ||
+                        (tid == 0 && use_meta && (SP_ACTIVE_META == 1 || SP_ACTIVE_META == 3) && d == SP_ACTIVE_GUARD_D && oi < 4)) {
                         val = -negamax(b, d - 1, -2.0f, 2.0f, 1, hist, hlen + 1, true, moves[idx]);
                     } else if (oi > 0) {
                         val = -negamax(b, d - 1, -a_cur - 1e-4f, -a_cur, 1, hist, hlen + 1, true, moves[idx]);
@@ -1433,23 +1454,26 @@ EXPORT void compute_geom24_batch(int n, const uint64_t* bb12, const uint16_t* me
     }
 }
 
-EXPORT void set_weights_v10(const float* bayes_w, const float* bayes_sig) {
-    init_tables();
-    std::memcpy(GW.bayes_w, bayes_w, sizeof(GW.bayes_w));
-    std::memcpy(GW.bayes_sig, bayes_sig, sizeof(GW.bayes_sig));
-
+static void fill_weights_v10(V10Weights& dst, const float* bayes_w, const float* bayes_sig) {
+    std::memcpy(dst.bayes_w, bayes_w, sizeof(dst.bayes_w));
+    std::memcpy(dst.bayes_sig, bayes_sig, sizeof(dst.bayes_sig));
     for (int p = 0; p < 6; ++p) {
         float sum_p = 0.0f;
         for (int sq = 0; sq < 64; ++sq) {
-            float ebase = GW.bayes_w[p * 64 + sq] + GW.bayes_w[768 + p];
-            float edp   = GW.bayes_w[384 + p * 64 + sq] + GW.bayes_w[774 + p];
-            GW.psqt_base[p][sq] = ebase;
-            GW.psqt_dp[p][sq]   = edp;
+            float ebase = dst.bayes_w[p * 64 + sq] + dst.bayes_w[768 + p];
+            float edp   = dst.bayes_w[384 + p * 64 + sq] + dst.bayes_w[774 + p];
+            dst.psqt_base[p][sq] = ebase;
+            dst.psqt_dp[p][sq]   = edp;
             sum_p += ebase;
         }
-        GW.learned_pv[p] = std::max(0.0f, sum_p / 64.0f);
+        dst.learned_pv[p] = std::max(0.0f, sum_p / 64.0f);
     }
-    GW.loaded = true;
+    dst.loaded = true;
+}
+
+EXPORT void set_weights_v10(const float* bayes_w, const float* bayes_sig) {
+    init_tables();
+    fill_weights_v10(GW, bayes_w, bayes_sig);
     clear_eval_tt();
 }
 
@@ -1545,8 +1569,9 @@ EXPORT int run_selfplay_batch(
     std::vector<GameOut> results(n_games);
     int mates_cnt = 0, draws_cnt = 0, wokes_cnt = 0, moves_cnt = 0;
     double sig_sum = 0.0;
+    uint64_t total_nodes = 0;
 
-    #pragma omp parallel for schedule(dynamic, 1) reduction(+:mates_cnt,draws_cnt,wokes_cnt,moves_cnt,sig_sum)
+    #pragma omp parallel for schedule(dynamic, 1) reduction(+:mates_cnt,draws_cnt,wokes_cnt,moves_cnt,sig_sum,total_nodes)
     for (int gi = 0; gi < n_games; ++gi) {
         std::mt19937 rng((uint32_t)(seed * 1315423911u + gi * 2654435761u + 17u));
         Searcher sr(&GW, qdepth, move_node_limit, nullptr, SP_TT_SIZE);
@@ -1579,6 +1604,7 @@ EXPORT int run_selfplay_batch(
                 b, search_depth, sc, rng, hist, hlen, v_est,
                 SP_ACTIVE_META != 0, SP_ACTIVE_Z, SP_ACTIVE_VAR, &woke, 0
             );
+            total_nodes += sr.nodes;
             wokes_cnt += woke;
             moves_cnt += 1;
             Undo u; b.make_move_check(m, u);
@@ -1632,6 +1658,103 @@ EXPORT int run_selfplay_batch(
     SP_LAST_WOKES = wokes_cnt;
     SP_LAST_MOVES = moves_cnt;
     SP_LAST_MEAN_SIG = (moves_cnt > 0) ? (float)(sig_sum / std::max(1, moves_cnt / 4)) : 0.0f;
+    SP_LAST_NODES = total_nodes;
     *out_mates = mates_cnt; *out_draws = draws_cnt;
     return written;
+}
+
+// Fast multi-threaded paired H2H evaluator with exact FIDE rules & Pentanomial [LL, LD, WL+DD, WD, WW] pair stats
+EXPORT void play_h2h_v10_batch(
+    const float* wA, const float* sigA,
+    const float* wB, const float* sigB,
+    const char* fens_newline_sep, int n_fens,
+    int depth, int qdepth, uint64_t node_limit, int max_plies,
+    int* out_w, int* out_d, int* out_l, int* out_cap_d, int* out_ptnml5
+) {
+    init_tables();
+    auto WA = std::make_unique<V10Weights>();
+    auto WB = std::make_unique<V10Weights>();
+    fill_weights_v10(*WA, wA, sigA);
+    fill_weights_v10(*WB, wB, sigB);
+
+    std::vector<std::string> fens;
+    fens.reserve(n_fens);
+    const char* p = fens_newline_sep;
+    while (*p && (int)fens.size() < n_fens) {
+        const char* q = p;
+        while (*q && *q != '\n') ++q;
+        if (q > p) fens.emplace_back(p, (size_t)(q - p));
+        p = (*q == '\n') ? (q + 1) : q;
+    }
+    int nf = (int)fens.size();
+
+    auto play_one = [&](const std::string& fen, bool a_is_white, int seed_id, bool& is_cap) -> int {
+        // Returns +1 (A wins), 0 (draw), -1 (A loses)
+        Board b;
+        b.load_fen(fen.c_str());
+        Searcher srA(WA.get(), qdepth, node_limit, nullptr, 1 << 16);
+        Searcher srB(WB.get(), qdepth, node_limit, nullptr, 1 << 16);
+        std::mt19937 rng((uint32_t)(seed_id * 2654435761u + 13u));
+        uint64_t hist[512];
+        int hlen = 1;
+        hist[0] = b.hash;
+        is_cap = false;
+
+        for (int ply = 0; ply < max_plies; ++ply) {
+            if (b.is_insufficient_material() || b.halfmove >= 100) return 0;
+            int reps = 0;
+            for (int i = hlen - 2; i >= 0; i -= 2) if (hist[i] == b.hash) reps++;
+            if (reps >= 2) return 0;
+
+            Move legal[256];
+            int nl = b.gen_legal(legal, false);
+            if (nl == 0) {
+                if (b.in_check(b.side)) {
+                    bool white_won = (b.side == 1);
+                    return (white_won == a_is_white) ? 1 : -1;
+                }
+                return 0;
+            }
+            bool a_turn = ((b.side == 0) == a_is_white);
+            Searcher& sr = a_turn ? srA : srB;
+            sr.nodes = 0; sr.aborted = false; sr.decay_history();
+            float v_est = 0.0f;
+            Move m = sr.search_root(b, depth, 0.0f, rng, hist, hlen, v_est, false, 1.2f, 0.001f, nullptr, 0);
+            Undo u;
+            b.make_move_check(m, u);
+            if (hlen < 511) hist[hlen++] = b.hash;
+        }
+        is_cap = true;
+        return 0;
+    };
+
+    int w = 0, d = 0, l = 0, cap_d = 0;
+    int p0 = 0, p1 = 0, p2 = 0, p3 = 0, p4 = 0;
+
+    #pragma omp parallel for schedule(dynamic, 1) reduction(+:w,d,l,cap_d,p0,p1,p2,p3,p4)
+    for (int i = 0; i < nf; ++i) {
+        bool cap1 = false, cap2 = false;
+        int r1 = play_one(fens[i], true,  i * 2 + 1, cap1);
+        int r2 = play_one(fens[i], false, i * 2 + 2, cap2);
+        if (cap1) cap_d++;
+        if (cap2) cap_d++;
+        for (int r : {r1, r2}) {
+            if (r > 0) w++;
+            else if (r < 0) l++;
+            else d++;
+        }
+        int pair_pts = (r1 + 1) + (r2 + 1); // 0=LL, 1=LD, 2=DD/WL, 3=WD, 4=WW
+        if (pair_pts == 0) p0++;
+        else if (pair_pts == 1) p1++;
+        else if (pair_pts == 2) p2++;
+        else if (pair_pts == 3) p3++;
+        else p4++;
+    }
+    if (out_w) *out_w = w;
+    if (out_d) *out_d = d;
+    if (out_l) *out_l = l;
+    if (out_cap_d) *out_cap_d = cap_d;
+    if (out_ptnml5) {
+        out_ptnml5[0] = p0; out_ptnml5[1] = p1; out_ptnml5[2] = p2; out_ptnml5[3] = p3; out_ptnml5[4] = p4;
+    }
 }

@@ -1,0 +1,73 @@
+{
+  "experiment": "H39_equal_thread_1t_vs_1t_benchmark",
+  "exe": "bayes_chess_v17_w1536.exe",
+  "net": "v16_3_lin_wdl_w1536_39m.bv15",
+  "conditions": "1T vs 1T, 5+0.05s, Hash=256, engine/openings.epd paired, Stockfish 19 UCI_LimitStrength (note: UCI_Elo calibrated at 120+1s, not CCRL 40/15)",
+  "total_elapsed_sec": 1074.9,
+  "mle_summary": {
+    "mle_sf19_uci_elo_1t": 3096.4,
+    "mle_ci95_err": 69.8,
+    "mle_ci95_lo": 3026.6,
+    "mle_ci95_hi": 3166.2,
+    "total_games": 120
+  },
+  "matches": [
+    {
+      "sf_uci_elo": 2800,
+      "threads_ours": 1,
+      "threads_opp": 1,
+      "tc": "5+0.05",
+      "hash_mb": 256,
+      "games": 40,
+      "wins": 32,
+      "losses": 5,
+      "draws": 3,
+      "points": 33.5,
+      "score_pct": 83.75,
+      "elo_diff": 284.85,
+      "elo_err95": 156.49,
+      "los_pct": 100.0,
+      "pairs_ratio": "15.00",
+      "ptnml": "[0, 1, 4, 2, 13]",
+      "elapsed_sec": 324.6
+    },
+    {
+      "sf_uci_elo": 3000,
+      "threads_ours": 1,
+      "threads_opp": 1,
+      "tc": "5+0.05",
+      "hash_mb": 256,
+      "games": 40,
+      "wins": 16,
+      "losses": 5,
+      "draws": 19,
+      "points": 25.5,
+      "score_pct": 63.75,
+      "elo_diff": 98.07,
+      "elo_err95": 82.0,
+      "los_pct": 99.42,
+      "pairs_ratio": "5.50",
+      "ptnml": "[1, 1, 7, 8, 3]",
+      "elapsed_sec": 377.2
+    },
+    {
+      "sf_uci_elo": 3190,
+      "threads_ours": 1,
+      "threads_opp": 1,
+      "tc": "5+0.05",
+      "hash_mb": 256,
+      "games": 40,
+      "wins": 6,
+      "losses": 16,
+      "draws": 18,
+      "points": 15.0,
+      "score_pct": 37.5,
+      "elo_diff": -88.74,
+      "elo_err95": 89.37,
+      "los_pct": 1.85,
+      "pairs_ratio": "0.45",
+      "ptnml": "[4, 7, 4, 5, 0]",
+      "elapsed_sec": 373.1
+    }
+  ]
+}
