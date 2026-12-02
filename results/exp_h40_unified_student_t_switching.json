@@ -1,0 +1,4479 @@
+{
+  "experiment": "H40_unified_student_t_switching_latent_cause",
+  "equation": "L(w,c) = ((nu+1)/2) sum log(1 + z_{c,k}^2/nu) + 0.5 (w_c - w_anchor)^T Lambda_0 (w_c - w_anchor) - log pi_c",
+  "config": {
+    "seeds": [
+      101,
+      202,
+      303,
+      404,
+      505
+    ],
+    "nu": 4.0,
+    "obs_var": 0.14,
+    "constant_prior": true,
+    "switch_margin_nats": 0.25,
+    "std_h2h_games_per_arm": 1000,
+    "koth_h2h_games_per_arm": 100,
+    "total_wall_s": 840.9
+  },
+  "separation_summary": {
+    "mean_dSt_koth": 0.1251,
+    "mean_dSG_koth": 0.1551,
+    "mean_dSt_spike2": 0.1544,
+    "mean_dSG_spike2": 0.8694,
+    "mean_dSt_spike3": 0.2318,
+    "mean_dSG_spike3": 1.3061,
+    "mean_dSt_flip12": 0.0994,
+    "mean_dSG_flip12": 0.169,
+    "mean_SNR_St_vs_spike2": 0.81,
+    "mean_SNR_SG_vs_spike2": 0.18,
+    "mean_SNR_St_vs_flip12": 1.29,
+    "mean_SNR_SG_vs_flip12": 0.95
+  },
+  "arm_summary": {
+    "Unified-StudentT-Switch": {
+      "ph2_false_switches_total": 0,
+      "ph3_detected_r1_of_5": 0,
+      "ph3_detected_ever_of_5": 0,
+      "ph4_recalled_h0_r1_of_5": 5,
+      "ph4_false_switches_total": 0,
+      "mean_final_habits": 1.0,
+      "ph2_std_1000g": {
+        "n_pairs": 500,
+        "n_games": 1000,
+        "score_pct": 61.1,
+        "se_pct": 1.49,
+        "elo_diff": 78.4,
+        "elo_ci95_lo": 57.3,
+        "elo_ci95_hi": 100.1,
+        "elo_err95": 21.4,
+        "z_score": 7.44,
+        "p_value_two_sided": 0.0,
+        "ptnml": [
+          54,
+          56,
+          168,
+          58,
+          164
+        ]
+      },
+      "ph3_koth_100g": {
+        "wins": 96,
+        "draws": 0,
+        "losses": 4,
+        "score_pct": 96.0,
+        "mean_king_hill_mg": 0.0929
+      },
+      "ph4_std_retention_1000g": {
+        "n_pairs": 500,
+        "n_games": 1000,
+        "score_pct": 62.95,
+        "se_pct": 1.44,
+        "elo_diff": 92.1,
+        "elo_ci95_lo": 71.4,
+        "elo_ci95_hi": 113.4,
+        "elo_err95": 21.0,
+        "z_score": 9.02,
+        "p_value_two_sided": 0.0,
+        "ptnml": [
+          49,
+          40,
+          176,
+          73,
+          162
+        ]
+      }
+    },
+    "Gaussian-Switch": {
+      "ph2_false_switches_total": 11,
+      "ph3_detected_r1_of_5": 0,
+      "ph3_detected_ever_of_5": 0,
+      "ph4_recalled_h0_r1_of_5": 0,
+      "ph4_false_switches_total": 5,
+      "mean_final_habits": 4.2,
+      "ph2_std_1000g": {
+        "n_pairs": 500,
+        "n_games": 1000,
+        "score_pct": 71.55,
+        "se_pct": 1.5,
+        "elo_diff": 160.2,
+        "elo_ci95_lo": 135.8,
+        "elo_ci95_hi": 186.2,
+        "elo_err95": 25.2,
+        "z_score": 14.32,
+        "p_value_two_sided": 0.0,
+        "ptnml": [
+          48,
+          26,
+          125,
+          49,
+          252
+        ]
+      },
+      "ph3_koth_100g": {
+        "wins": 99,
+        "draws": 0,
+        "losses": 1,
+        "score_pct": 99.0,
+        "mean_king_hill_mg": 0.3806
+      },
+      "ph4_std_retention_1000g": {
+        "n_pairs": 500,
+        "n_games": 1000,
+        "score_pct": 85.0,
+        "se_pct": 1.08,
+        "elo_diff": 301.3,
+        "elo_ci95_lo": 274.0,
+        "elo_ci95_hi": 332.1,
+        "elo_err95": 29.1,
+        "z_score": 32.33,
+        "p_value_two_sided": 0.0,
+        "ptnml": [
+          6,
+          14,
+          96,
+          42,
+          342
+        ]
+      }
+    },
+    "Single-Robust": {
+      "ph2_false_switches_total": 0,
+      "ph3_detected_r1_of_5": 0,
+      "ph3_detected_ever_of_5": 0,
+      "ph4_recalled_h0_r1_of_5": 5,
+      "ph4_false_switches_total": 0,
+      "mean_final_habits": 1.0,
+      "ph2_std_1000g": {
+        "n_pairs": 500,
+        "n_games": 1000,
+        "score_pct": 54.4,
+        "se_pct": 1.52,
+        "elo_diff": 30.7,
+        "elo_ci95_lo": 9.9,
+        "elo_ci95_hi": 51.6,
+        "elo_err95": 20.9,
+        "z_score": 2.9,
+        "p_value_two_sided": 0.00376,
+        "ptnml": [
+          79,
+          62,
+          176,
+          58,
+          125
+        ]
+      },
+      "ph3_koth_100g": {
+        "wins": 93,
+        "draws": 0,
+        "losses": 7,
+        "score_pct": 93.0,
+        "mean_king_hill_mg": 0.0856
+      },
+      "ph4_std_retention_1000g": {
+        "n_pairs": 500,
+        "n_games": 1000,
+        "score_pct": 54.55,
+        "se_pct": 1.56,
+        "elo_diff": 31.7,
+        "elo_ci95_lo": 10.3,
+        "elo_ci95_hi": 53.3,
+        "elo_err95": 21.5,
+        "z_score": 2.91,
+        "p_value_two_sided": 0.00359,
+        "ptnml": [
+          90,
+          42,
+          193,
+          37,
+          138
+        ]
+      }
+    },
+    "Single-Naive": {
+      "ph2_false_switches_total": 0,
+      "ph3_detected_r1_of_5": 0,
+      "ph3_detected_ever_of_5": 0,
+      "ph4_recalled_h0_r1_of_5": 5,
+      "ph4_false_switches_total": 0,
+      "mean_final_habits": 1.0,
+      "ph2_std_1000g": {
+        "n_pairs": 500,
+        "n_games": 1000,
+        "score_pct": 43.55,
+        "se_pct": 1.5,
+        "elo_diff": -45.1,
+        "elo_ci95_lo": -66.1,
+        "elo_ci95_hi": -24.4,
+        "elo_err95": 20.9,
+        "z_score": -4.29,
+        "p_value_two_sided": 2e-05,
+        "ptnml": [
+          126,
+          77,
+          175,
+          44,
+          78
+        ]
+      },
+      "ph3_koth_100g": {
+        "wins": 90,
+        "draws": 0,
+        "losses": 10,
+        "score_pct": 90.0,
+        "mean_king_hill_mg": 0.1459
+      },
+      "ph4_std_retention_1000g": {
+        "n_pairs": 500,
+        "n_games": 1000,
+        "score_pct": 56.8,
+        "se_pct": 1.55,
+        "elo_diff": 47.5,
+        "elo_ci95_lo": 26.2,
+        "elo_ci95_hi": 69.3,
+        "elo_err95": 21.6,
+        "z_score": 4.38,
+        "p_value_two_sided": 1e-05,
+        "ptnml": [
+          80,
+          48,
+          171,
+          58,
+          143
+        ]
+      }
+    }
+  },
+  "per_seed": {
+    "101": {
+      "separation": {
+        "seed": 101,
+        "clean_St": -0.904,
+        "clean_SG": -0.9111,
+        "dSt_spike2": 0.1534,
+        "dSG_spike2": 0.8651,
+        "dSt_spike3": 0.2321,
+        "dSG_spike3": 1.3054,
+        "dSt_flip12": 0.1086,
+        "dSG_flip12": 0.1984,
+        "dSt_koth": 0.1081,
+        "dSG_koth": 0.1377,
+        "SNR_t_vs_spike2": 0.7,
+        "SNR_G_vs_spike2": 0.16,
+        "SNR_t_vs_flip12": 1.0,
+        "SNR_G_vs_flip12": 0.69
+      },
+      "arms": {
+        "Unified-StudentT-Switch": {
+          "ph2_false_switches": 0,
+          "ph3_detected_r1": false,
+          "ph3_detected_ever": false,
+          "ph4_recalled_h0_r1": true,
+          "ph4_false_switches": 0,
+          "final_n_habits": 1,
+          "ph2_std": {
+            "wins": 76,
+            "draws": 40,
+            "losses": 84,
+            "cap_draws": 29,
+            "ptnml": [
+              17,
+              21,
+              33,
+              11,
+              18
+            ],
+            "n_pairs": 100,
+            "n_games": 200,
+            "score_pct": 48.0,
+            "se_pct": 3.29,
+            "elo_diff": -13.9,
+            "elo_ci95_lo": -59.3,
+            "elo_ci95_hi": 31.0,
+            "elo_err95": 45.1,
+            "z_score": -0.61,
+            "p_value_two_sided": 0.54314
+          },
+          "ph3_koth": {
+            "wins": 20,
+            "draws": 0,
+            "losses": 0,
+            "games": 20,
+            "score": 1.0,
+            "elo_diff": 400.0
+          },
+          "ph3_king_psqt": {
+            "king_hill_mg": 0.0907,
+            "king_backrank_mg": -0.0203,
+            "hill_minus_safe": 0.1111
+          },
+          "ph4_std": {
+            "wins": 103,
+            "draws": 57,
+            "losses": 40,
+            "cap_draws": 51,
+            "ptnml": [
+              2,
+              11,
+              34,
+              28,
+              25
+            ],
+            "n_pairs": 100,
+            "n_games": 200,
+            "score_pct": 65.75,
+            "se_pct": 2.6,
+            "elo_diff": 113.3,
+            "elo_ci95_lo": 75.1,
+            "elo_ci95_hi": 154.3,
+            "elo_err95": 39.6,
+            "z_score": 6.05,
+            "p_value_two_sided": 0.0
+          },
+          "trace": [
+            {
+              "round": 4,
+              "phase": "Ph2_Std_Spike2",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7339
+              ],
+              "mean_damper": 0.9644
+            },
+            {
+              "round": 5,
+              "phase": "Ph2_Std_Flip12",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.8263
+              ],
+              "mean_damper": 0.9608
+            },
+            {
+              "round": 6,
+              "phase": "Ph2_Std_Spike3",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.6749
+              ],
+              "mean_damper": 0.9588
+            },
+            {
+              "round": 7,
+              "phase": "Ph3_KOTH_1",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.8148
+              ],
+              "mean_damper": 0.9568
+            },
+            {
+              "round": 8,
+              "phase": "Ph3_KOTH_2",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7822
+              ],
+              "mean_damper": 0.9539
+            },
+            {
+              "round": 9,
+              "phase": "Ph3_KOTH_3",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7784
+              ],
+              "mean_damper": 0.9516
+            },
+            {
+              "round": 10,
+              "phase": "Ph3_KOTH_4",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7632
+              ],
+              "mean_damper": 0.9499
+            },
+            {
+              "round": 11,
+              "phase": "Ph3_KOTH_5",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7237
+              ],
+              "mean_damper": 0.9474
+            },
+            {
+              "round": 12,
+              "phase": "Ph4_StdRet_1",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.8318
+              ],
+              "mean_damper": 0.9474
+            },
+            {
+              "round": 13,
+              "phase": "Ph4_StdRet_Spike2",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7202
+              ],
+              "mean_damper": 0.9475
+            },
+            {
+              "round": 14,
+              "phase": "Ph4_StdRet_3",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.8938
+              ],
+              "mean_damper": 0.9474
+            }
+          ]
+        },
+        "Gaussian-Switch": {
+          "ph2_false_switches": 2,
+          "ph3_detected_r1": false,
+          "ph3_detected_ever": false,
+          "ph4_recalled_h0_r1": false,
+          "ph4_false_switches": 1,
+          "final_n_habits": 4,
+          "ph2_std": {
+            "wins": 167,
+            "draws": 21,
+            "losses": 12,
+            "cap_draws": 18,
+            "ptnml": [
+              2,
+              1,
+              9,
+              16,
+              72
+            ],
+            "n_pairs": 100,
+            "n_games": 200,
+            "score_pct": 88.75,
+            "se_pct": 2.14,
+            "elo_diff": 358.8,
+            "elo_ci95_lo": 295.3,
+            "elo_ci95_hi": 448.0,
+            "elo_err95": 76.4,
+            "z_score": 18.08,
+            "p_value_two_sided": 0.0
+          },
+          "ph3_koth": {
+            "wins": 20,
+            "draws": 0,
+            "losses": 0,
+            "games": 20,
+            "score": 1.0,
+            "elo_diff": 400.0
+          },
+          "ph3_king_psqt": {
+            "king_hill_mg": 0.4113,
+            "king_backrank_mg": -0.0767,
+            "hill_minus_safe": 0.488
+          },
+          "ph4_std": {
+            "wins": 183,
+            "draws": 8,
+            "losses": 9,
+            "cap_draws": 8,
+            "ptnml": [
+              0,
+              0,
+              10,
+              6,
+              84
+            ],
+            "n_pairs": 100,
+            "n_games": 200,
+            "score_pct": 93.5,
+            "se_pct": 1.57,
+            "elo_diff": 463.2,
+            "elo_ci95_lo": 389.9,
+            "elo_ci95_hi": 580.6,
+            "elo_err95": 95.4,
+            "z_score": 27.64,
+            "p_value_two_sided": 0.0
+          },
+          "trace": [
+            {
+              "round": 4,
+              "phase": "Ph2_Std_Spike2",
+              "active_h": 1,
+              "n_habits": 2,
+              "spawned": true,
+              "recalled": false,
+              "scores": [
+                -0.0213
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 5,
+              "phase": "Ph2_Std_Flip12",
+              "active_h": 0,
+              "n_habits": 2,
+              "spawned": false,
+              "recalled": true,
+              "scores": [
+                -0.6717,
+                -0.6511
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 6,
+              "phase": "Ph2_Std_Spike3",
+              "active_h": 2,
+              "n_habits": 3,
+              "spawned": true,
+              "recalled": false,
+              "scores": [
+                0.395,
+                0.3915
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 7,
+              "phase": "Ph3_KOTH_1",
+              "active_h": 2,
+              "n_habits": 3,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7579,
+                -0.7773,
+                -0.7958
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 8,
+              "phase": "Ph3_KOTH_2",
+              "active_h": 2,
+              "n_habits": 3,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.6466,
+                -0.6847,
+                -0.7733
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 9,
+              "phase": "Ph3_KOTH_3",
+              "active_h": 2,
+              "n_habits": 3,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.5429,
+                -0.5615,
+                -0.7006
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 10,
+              "phase": "Ph3_KOTH_4",
+              "active_h": 2,
+              "n_habits": 3,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.5385,
+                -0.6063,
+                -0.7672
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 11,
+              "phase": "Ph3_KOTH_5",
+              "active_h": 2,
+              "n_habits": 3,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.4901,
+                -0.5625,
+                -0.7445
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 12,
+              "phase": "Ph4_StdRet_1",
+              "active_h": 2,
+              "n_habits": 3,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.463,
+                -0.5569,
+                -0.702
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 13,
+              "phase": "Ph4_StdRet_Spike2",
+              "active_h": 3,
+              "n_habits": 4,
+              "spawned": true,
+              "recalled": false,
+              "scores": [
+                0.2291,
+                0.1629,
+                0.1045
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 14,
+              "phase": "Ph4_StdRet_3",
+              "active_h": 3,
+              "n_habits": 4,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7662,
+                -0.7817,
+                -0.8154,
+                -0.86
+              ],
+              "mean_damper": 1.0
+            }
+          ]
+        },
+        "Single-Robust": {
+          "ph2_false_switches": 0,
+          "ph3_detected_r1": false,
+          "ph3_detected_ever": false,
+          "ph4_recalled_h0_r1": true,
+          "ph4_false_switches": 0,
+          "final_n_habits": 1,
+          "ph2_std": {
+            "wins": 26,
+            "draws": 52,
+            "losses": 122,
+            "cap_draws": 43,
+            "ptnml": [
+              36,
+              36,
+              19,
+              6,
+              3
+            ],
+            "n_pairs": 100,
+            "n_games": 200,
+            "score_pct": 26.0,
+            "se_pct": 2.58,
+            "elo_diff": -181.7,
+            "elo_ci95_lo": -230.9,
+            "elo_ci95_hi": -138.5,
+            "elo_err95": 46.2,
+            "z_score": -9.28,
+            "p_value_two_sided": 0.0
+          },
+          "ph3_koth": {
+            "wins": 18,
+            "draws": 0,
+            "losses": 2,
+            "games": 20,
+            "score": 0.9,
+            "elo_diff": 381.7
+          },
+          "ph3_king_psqt": {
+            "king_hill_mg": 0.0853,
+            "king_backrank_mg": -0.0282,
+            "hill_minus_safe": 0.1136
+          },
+          "ph4_std": {
+            "wins": 43,
+            "draws": 37,
+            "losses": 120,
+            "cap_draws": 33,
+            "ptnml": [
+              35,
+              21,
+              33,
+              8,
+              3
+            ],
+            "n_pairs": 100,
+            "n_games": 200,
+            "score_pct": 30.75,
+            "se_pct": 2.77,
+            "elo_diff": -141.0,
+            "elo_ci95_lo": -187.9,
+            "elo_ci95_hi": -98.6,
+            "elo_err95": 44.7,
+            "z_score": -6.94,
+            "p_value_two_sided": 0.0
+          },
+          "trace": [
+            {
+              "round": 4,
+              "phase": "Ph2_Std_Spike2",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7339
+              ],
+              "mean_damper": 0.9646
+            },
+            {
+              "round": 5,
+              "phase": "Ph2_Std_Flip12",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.8003
+              ],
+              "mean_damper": 0.9608
+            },
+            {
+              "round": 6,
+              "phase": "Ph2_Std_Spike3",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.6847
+              ],
+              "mean_damper": 0.9581
+            },
+            {
+              "round": 7,
+              "phase": "Ph3_KOTH_1",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.8378
+              ],
+              "mean_damper": 0.9565
+            },
+            {
+              "round": 8,
+              "phase": "Ph3_KOTH_2",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7929
+              ],
+              "mean_damper": 0.9533
+            },
+            {
+              "round": 9,
+              "phase": "Ph3_KOTH_3",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7721
+              ],
+              "mean_damper": 0.9515
+            },
+            {
+              "round": 10,
+              "phase": "Ph3_KOTH_4",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7628
+              ],
+              "mean_damper": 0.9492
+            },
+            {
+              "round": 11,
+              "phase": "Ph3_KOTH_5",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7498
+              ],
+              "mean_damper": 0.9476
+            },
+            {
+              "round": 12,
+              "phase": "Ph4_StdRet_1",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.8792
+              ],
+              "mean_damper": 0.9485
+            },
+            {
+              "round": 13,
+              "phase": "Ph4_StdRet_Spike2",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7221
+              ],
+              "mean_damper": 0.9476
+            },
+            {
+              "round": 14,
+              "phase": "Ph4_StdRet_3",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.8751
+              ],
+              "mean_damper": 0.9487
+            }
+          ]
+        },
+        "Single-Naive": {
+          "ph2_false_switches": 0,
+          "ph3_detected_r1": false,
+          "ph3_detected_ever": false,
+          "ph4_recalled_h0_r1": true,
+          "ph4_false_switches": 0,
+          "final_n_habits": 1,
+          "ph2_std": {
+            "wins": 31,
+            "draws": 42,
+            "losses": 127,
+            "cap_draws": 31,
+            "ptnml": [
+              37,
+              33,
+              22,
+              5,
+              3
+            ],
+            "n_pairs": 100,
+            "n_games": 200,
+            "score_pct": 26.0,
+            "se_pct": 2.58,
+            "elo_diff": -181.7,
+            "elo_ci95_lo": -230.9,
+            "elo_ci95_hi": -138.5,
+            "elo_err95": 46.2,
+            "z_score": -9.28,
+            "p_value_two_sided": 0.0
+          },
+          "ph3_koth": {
+            "wins": 18,
+            "draws": 0,
+            "losses": 2,
+            "games": 20,
+            "score": 0.9,
+            "elo_diff": 381.7
+          },
+          "ph3_king_psqt": {
+            "king_hill_mg": 0.1378,
+            "king_backrank_mg": -0.043,
+            "hill_minus_safe": 0.1808
+          },
+          "ph4_std": {
+            "wins": 147,
+            "draws": 29,
+            "losses": 24,
+            "cap_draws": 24,
+            "ptnml": [
+              1,
+              1,
+              23,
+              24,
+              51
+            ],
+            "n_pairs": 100,
+            "n_games": 200,
+            "score_pct": 80.75,
+            "se_pct": 2.27,
+            "elo_diff": 249.1,
+            "elo_ci95_lo": 203.1,
+            "elo_ci95_hi": 304.1,
+            "elo_err95": 50.5,
+            "z_score": 13.54,
+            "p_value_two_sided": 0.0
+          },
+          "trace": [
+            {
+              "round": 4,
+              "phase": "Ph2_Std_Spike2",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.0213
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 5,
+              "phase": "Ph2_Std_Flip12",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7905
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 6,
+              "phase": "Ph2_Std_Spike3",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                0.3862
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 7,
+              "phase": "Ph3_KOTH_1",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7902
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 8,
+              "phase": "Ph3_KOTH_2",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7765
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 9,
+              "phase": "Ph3_KOTH_3",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7502
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 10,
+              "phase": "Ph3_KOTH_4",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7394
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 11,
+              "phase": "Ph3_KOTH_5",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7771
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 12,
+              "phase": "Ph4_StdRet_1",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.8646
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 13,
+              "phase": "Ph4_StdRet_Spike2",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                0.0297
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 14,
+              "phase": "Ph4_StdRet_3",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.8896
+              ],
+              "mean_damper": 1.0
+            }
+          ]
+        }
+      }
+    },
+    "202": {
+      "separation": {
+        "seed": 202,
+        "clean_St": -0.9148,
+        "clean_SG": -0.9215,
+        "dSt_spike2": 0.1549,
+        "dSG_spike2": 0.8724,
+        "dSt_spike3": 0.232,
+        "dSG_spike3": 1.3076,
+        "dSt_flip12": 0.0846,
+        "dSG_flip12": 0.1388,
+        "dSt_koth": 0.1233,
+        "dSG_koth": 0.1545,
+        "SNR_t_vs_spike2": 0.8,
+        "SNR_G_vs_spike2": 0.18,
+        "SNR_t_vs_flip12": 1.46,
+        "SNR_G_vs_flip12": 1.11
+      },
+      "arms": {
+        "Unified-StudentT-Switch": {
+          "ph2_false_switches": 0,
+          "ph3_detected_r1": false,
+          "ph3_detected_ever": false,
+          "ph4_recalled_h0_r1": true,
+          "ph4_false_switches": 0,
+          "final_n_habits": 1,
+          "ph2_std": {
+            "wins": 89,
+            "draws": 29,
+            "losses": 82,
+            "cap_draws": 18,
+            "ptnml": [
+              16,
+              14,
+              37,
+              13,
+              20
+            ],
+            "n_pairs": 100,
+            "n_games": 200,
+            "score_pct": 51.75,
+            "se_pct": 3.28,
+            "elo_diff": 12.2,
+            "elo_ci95_lo": -32.6,
+            "elo_ci95_hi": 57.4,
+            "elo_err95": 45.0,
+            "z_score": 0.53,
+            "p_value_two_sided": 0.59377
+          },
+          "ph3_koth": {
+            "wins": 20,
+            "draws": 0,
+            "losses": 0,
+            "games": 20,
+            "score": 1.0,
+            "elo_diff": 400.0
+          },
+          "ph3_king_psqt": {
+            "king_hill_mg": 0.0977,
+            "king_backrank_mg": -0.0505,
+            "hill_minus_safe": 0.1482
+          },
+          "ph4_std": {
+            "wins": 59,
+            "draws": 33,
+            "losses": 108,
+            "cap_draws": 27,
+            "ptnml": [
+              26,
+              20,
+              39,
+              7,
+              8
+            ],
+            "n_pairs": 100,
+            "n_games": 200,
+            "score_pct": 37.75,
+            "se_pct": 2.96,
+            "elo_diff": -86.9,
+            "elo_ci95_lo": -131.4,
+            "elo_ci95_hi": -45.0,
+            "elo_err95": 43.2,
+            "z_score": -4.14,
+            "p_value_two_sided": 4e-05
+          },
+          "trace": [
+            {
+              "round": 4,
+              "phase": "Ph2_Std_Spike2",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7648
+              ],
+              "mean_damper": 0.9641
+            },
+            {
+              "round": 5,
+              "phase": "Ph2_Std_Flip12",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.8107
+              ],
+              "mean_damper": 0.9604
+            },
+            {
+              "round": 6,
+              "phase": "Ph2_Std_Spike3",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.6749
+              ],
+              "mean_damper": 0.9575
+            },
+            {
+              "round": 7,
+              "phase": "Ph3_KOTH_1",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7889
+              ],
+              "mean_damper": 0.9542
+            },
+            {
+              "round": 8,
+              "phase": "Ph3_KOTH_2",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.782
+              ],
+              "mean_damper": 0.9534
+            },
+            {
+              "round": 9,
+              "phase": "Ph3_KOTH_3",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7818
+              ],
+              "mean_damper": 0.9508
+            },
+            {
+              "round": 10,
+              "phase": "Ph3_KOTH_4",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7903
+              ],
+              "mean_damper": 0.9497
+            },
+            {
+              "round": 11,
+              "phase": "Ph3_KOTH_5",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7261
+              ],
+              "mean_damper": 0.9478
+            },
+            {
+              "round": 12,
+              "phase": "Ph4_StdRet_1",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.8461
+              ],
+              "mean_damper": 0.9473
+            },
+            {
+              "round": 13,
+              "phase": "Ph4_StdRet_Spike2",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7126
+              ],
+              "mean_damper": 0.9467
+            },
+            {
+              "round": 14,
+              "phase": "Ph4_StdRet_3",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.8698
+              ],
+              "mean_damper": 0.9474
+            }
+          ]
+        },
+        "Gaussian-Switch": {
+          "ph2_false_switches": 2,
+          "ph3_detected_r1": false,
+          "ph3_detected_ever": false,
+          "ph4_recalled_h0_r1": false,
+          "ph4_false_switches": 1,
+          "final_n_habits": 4,
+          "ph2_std": {
+            "wins": 139,
+            "draws": 18,
+            "losses": 43,
+            "cap_draws": 13,
+            "ptnml": [
+              4,
+              4,
+              31,
+              14,
+              47
+            ],
+            "n_pairs": 100,
+            "n_games": 200,
+            "score_pct": 74.0,
+            "se_pct": 2.86,
+            "elo_diff": 181.7,
+            "elo_ci95_lo": 134.1,
+            "elo_ci95_hi": 236.6,
+            "elo_err95": 51.3,
+            "z_score": 8.38,
+            "p_value_two_sided": 0.0
+          },
+          "ph3_koth": {
+            "wins": 20,
+            "draws": 0,
+            "losses": 0,
+            "games": 20,
+            "score": 1.0,
+            "elo_diff": 400.0
+          },
+          "ph3_king_psqt": {
+            "king_hill_mg": 0.4178,
+            "king_backrank_mg": -0.0923,
+            "hill_minus_safe": 0.5102
+          },
+          "ph4_std": {
+            "wins": 139,
+            "draws": 17,
+            "losses": 44,
+            "cap_draws": 11,
+            "ptnml": [
+              3,
+              6,
+              32,
+              11,
+              48
+            ],
+            "n_pairs": 100,
+            "n_games": 200,
+            "score_pct": 73.75,
+            "se_pct": 2.87,
+            "elo_diff": 179.5,
+            "elo_ci95_lo": 131.9,
+            "elo_ci95_hi": 234.2,
+            "elo_err95": 51.1,
+            "z_score": 8.27,
+            "p_value_two_sided": 0.0
+          },
+          "trace": [
+            {
+              "round": 4,
+              "phase": "Ph2_Std_Spike2",
+              "active_h": 1,
+              "n_habits": 2,
+              "spawned": true,
+              "recalled": false,
+              "scores": [
+                -0.0556
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 5,
+              "phase": "Ph2_Std_Flip12",
+              "active_h": 0,
+              "n_habits": 2,
+              "spawned": false,
+              "recalled": true,
+              "scores": [
+                -0.6721,
+                -0.6453
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 6,
+              "phase": "Ph2_Std_Spike3",
+              "active_h": 2,
+              "n_habits": 3,
+              "spawned": true,
+              "recalled": false,
+              "scores": [
+                0.3738,
+                0.3847
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 7,
+              "phase": "Ph3_KOTH_1",
+              "active_h": 2,
+              "n_habits": 3,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7439,
+                -0.7598,
+                -0.7843
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 8,
+              "phase": "Ph3_KOTH_2",
+              "active_h": 2,
+              "n_habits": 3,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.677,
+                -0.7246,
+                -0.7932
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 9,
+              "phase": "Ph3_KOTH_3",
+              "active_h": 2,
+              "n_habits": 3,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.617,
+                -0.6582,
+                -0.7625
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 10,
+              "phase": "Ph3_KOTH_4",
+              "active_h": 2,
+              "n_habits": 3,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.5262,
+                -0.5983,
+                -0.7779
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 11,
+              "phase": "Ph3_KOTH_5",
+              "active_h": 2,
+              "n_habits": 3,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.5005,
+                -0.5415,
+                -0.718
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 12,
+              "phase": "Ph4_StdRet_1",
+              "active_h": 2,
+              "n_habits": 3,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.4783,
+                -0.5202,
+                -0.7295
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 13,
+              "phase": "Ph4_StdRet_Spike2",
+              "active_h": 3,
+              "n_habits": 4,
+              "spawned": true,
+              "recalled": false,
+              "scores": [
+                0.2085,
+                0.1688,
+                0.0968
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 14,
+              "phase": "Ph4_StdRet_3",
+              "active_h": 3,
+              "n_habits": 4,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7209,
+                -0.7557,
+                -0.814,
+                -0.8511
+              ],
+              "mean_damper": 1.0
+            }
+          ]
+        },
+        "Single-Robust": {
+          "ph2_false_switches": 0,
+          "ph3_detected_r1": false,
+          "ph3_detected_ever": false,
+          "ph4_recalled_h0_r1": true,
+          "ph4_false_switches": 0,
+          "final_n_habits": 1,
+          "ph2_std": {
+            "wins": 97,
+            "draws": 34,
+            "losses": 69,
+            "cap_draws": 25,
+            "ptnml": [
+              10,
+              10,
+              43,
+              16,
+              21
+            ],
+            "n_pairs": 100,
+            "n_games": 200,
+            "score_pct": 57.0,
+            "se_pct": 3.0,
+            "elo_diff": 49.0,
+            "elo_ci95_lo": 7.8,
+            "elo_ci95_hi": 91.5,
+            "elo_err95": 41.8,
+            "z_score": 2.34,
+            "p_value_two_sided": 0.01946
+          },
+          "ph3_koth": {
+            "wins": 20,
+            "draws": 0,
+            "losses": 0,
+            "games": 20,
+            "score": 1.0,
+            "elo_diff": 400.0
+          },
+          "ph3_king_psqt": {
+            "king_hill_mg": 0.098,
+            "king_backrank_mg": -0.0414,
+            "hill_minus_safe": 0.1394
+          },
+          "ph4_std": {
+            "wins": 95,
+            "draws": 22,
+            "losses": 83,
+            "cap_draws": 15,
+            "ptnml": [
+              15,
+              10,
+              44,
+              10,
+              21
+            ],
+            "n_pairs": 100,
+            "n_games": 200,
+            "score_pct": 53.0,
+            "se_pct": 3.2,
+            "elo_diff": 20.9,
+            "elo_ci95_lo": -22.8,
+            "elo_ci95_hi": 65.2,
+            "elo_err95": 44.0,
+            "z_score": 0.94,
+            "p_value_two_sided": 0.34903
+          },
+          "trace": [
+            {
+              "round": 4,
+              "phase": "Ph2_Std_Spike2",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7648
+              ],
+              "mean_damper": 0.9637
+            },
+            {
+              "round": 5,
+              "phase": "Ph2_Std_Flip12",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.8061
+              ],
+              "mean_damper": 0.9594
+            },
+            {
+              "round": 6,
+              "phase": "Ph2_Std_Spike3",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.6822
+              ],
+              "mean_damper": 0.9572
+            },
+            {
+              "round": 7,
+              "phase": "Ph3_KOTH_1",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7831
+              ],
+              "mean_damper": 0.9547
+            },
+            {
+              "round": 8,
+              "phase": "Ph3_KOTH_2",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7702
+              ],
+              "mean_damper": 0.9522
+            },
+            {
+              "round": 9,
+              "phase": "Ph3_KOTH_3",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7608
+              ],
+              "mean_damper": 0.9495
+            },
+            {
+              "round": 10,
+              "phase": "Ph3_KOTH_4",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7977
+              ],
+              "mean_damper": 0.9489
+            },
+            {
+              "round": 11,
+              "phase": "Ph3_KOTH_5",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7462
+              ],
+              "mean_damper": 0.9469
+            },
+            {
+              "round": 12,
+              "phase": "Ph4_StdRet_1",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.8627
+              ],
+              "mean_damper": 0.9473
+            },
+            {
+              "round": 13,
+              "phase": "Ph4_StdRet_Spike2",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.6977
+              ],
+              "mean_damper": 0.9466
+            },
+            {
+              "round": 14,
+              "phase": "Ph4_StdRet_3",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.8788
+              ],
+              "mean_damper": 0.9473
+            }
+          ]
+        },
+        "Single-Naive": {
+          "ph2_false_switches": 0,
+          "ph3_detected_r1": false,
+          "ph3_detected_ever": false,
+          "ph4_recalled_h0_r1": true,
+          "ph4_false_switches": 0,
+          "final_n_habits": 1,
+          "ph2_std": {
+            "wins": 111,
+            "draws": 27,
+            "losses": 62,
+            "cap_draws": 17,
+            "ptnml": [
+              6,
+              6,
+              48,
+              13,
+              27
+            ],
+            "n_pairs": 100,
+            "n_games": 200,
+            "score_pct": 62.25,
+            "se_pct": 2.83,
+            "elo_diff": 86.9,
+            "elo_ci95_lo": 46.8,
+            "elo_ci95_hi": 129.3,
+            "elo_err95": 41.3,
+            "z_score": 4.33,
+            "p_value_two_sided": 2e-05
+          },
+          "ph3_koth": {
+            "wins": 17,
+            "draws": 0,
+            "losses": 3,
+            "games": 20,
+            "score": 0.85,
+            "elo_diff": 301.3
+          },
+          "ph3_king_psqt": {
+            "king_hill_mg": 0.1489,
+            "king_backrank_mg": -0.0433,
+            "hill_minus_safe": 0.1922
+          },
+          "ph4_std": {
+            "wins": 124,
+            "draws": 15,
+            "losses": 61,
+            "cap_draws": 9,
+            "ptnml": [
+              8,
+              6,
+              39,
+              9,
+              38
+            ],
+            "n_pairs": 100,
+            "n_games": 200,
+            "score_pct": 65.75,
+            "se_pct": 3.17,
+            "elo_diff": 113.3,
+            "elo_ci95_lo": 67.1,
+            "elo_ci95_hi": 163.8,
+            "elo_err95": 48.4,
+            "z_score": 4.97,
+            "p_value_two_sided": 0.0
+          },
+          "trace": [
+            {
+              "round": 4,
+              "phase": "Ph2_Std_Spike2",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.0556
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 5,
+              "phase": "Ph2_Std_Flip12",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7703
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 6,
+              "phase": "Ph2_Std_Spike3",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                0.3933
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 7,
+              "phase": "Ph3_KOTH_1",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7628
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 8,
+              "phase": "Ph3_KOTH_2",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7037
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 9,
+              "phase": "Ph3_KOTH_3",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7969
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 10,
+              "phase": "Ph3_KOTH_4",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7154
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 11,
+              "phase": "Ph3_KOTH_5",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7569
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 12,
+              "phase": "Ph4_StdRet_1",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.8836
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 13,
+              "phase": "Ph4_StdRet_Spike2",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.0222
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 14,
+              "phase": "Ph4_StdRet_3",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.8708
+              ],
+              "mean_damper": 1.0
+            }
+          ]
+        }
+      }
+    },
+    "303": {
+      "separation": {
+        "seed": 303,
+        "clean_St": -0.9035,
+        "clean_SG": -0.9089,
+        "dSt_spike2": 0.1546,
+        "dSG_spike2": 0.8676,
+        "dSt_spike3": 0.232,
+        "dSG_spike3": 1.3079,
+        "dSt_flip12": 0.0873,
+        "dSG_flip12": 0.1384,
+        "dSt_koth": 0.1574,
+        "dSG_koth": 0.1957,
+        "SNR_t_vs_spike2": 1.02,
+        "SNR_G_vs_spike2": 0.23,
+        "SNR_t_vs_flip12": 1.8,
+        "SNR_G_vs_flip12": 1.41
+      },
+      "arms": {
+        "Unified-StudentT-Switch": {
+          "ph2_false_switches": 0,
+          "ph3_detected_r1": false,
+          "ph3_detected_ever": false,
+          "ph4_recalled_h0_r1": true,
+          "ph4_false_switches": 0,
+          "final_n_habits": 1,
+          "ph2_std": {
+            "wins": 103,
+            "draws": 24,
+            "losses": 73,
+            "cap_draws": 15,
+            "ptnml": [
+              11,
+              10,
+              45,
+              6,
+              28
+            ],
+            "n_pairs": 100,
+            "n_games": 200,
+            "score_pct": 57.5,
+            "se_pct": 3.21,
+            "elo_diff": 52.5,
+            "elo_ci95_lo": 8.4,
+            "elo_ci95_hi": 98.4,
+            "elo_err95": 45.0,
+            "z_score": 2.34,
+            "p_value_two_sided": 0.01939
+          },
+          "ph3_koth": {
+            "wins": 19,
+            "draws": 0,
+            "losses": 1,
+            "games": 20,
+            "score": 0.95,
+            "elo_diff": 511.5
+          },
+          "ph3_king_psqt": {
+            "king_hill_mg": 0.0789,
+            "king_backrank_mg": -0.0188,
+            "hill_minus_safe": 0.0978
+          },
+          "ph4_std": {
+            "wins": 142,
+            "draws": 14,
+            "losses": 44,
+            "cap_draws": 12,
+            "ptnml": [
+              2,
+              4,
+              36,
+              10,
+              48
+            ],
+            "n_pairs": 100,
+            "n_games": 200,
+            "score_pct": 74.5,
+            "se_pct": 2.73,
+            "elo_diff": 186.2,
+            "elo_ci95_lo": 140.2,
+            "elo_ci95_hi": 239.2,
+            "elo_err95": 49.5,
+            "z_score": 8.98,
+            "p_value_two_sided": 0.0
+          },
+          "trace": [
+            {
+              "round": 4,
+              "phase": "Ph2_Std_Spike2",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7554
+              ],
+              "mean_damper": 0.968
+            },
+            {
+              "round": 5,
+              "phase": "Ph2_Std_Flip12",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.818
+              ],
+              "mean_damper": 0.9642
+            },
+            {
+              "round": 6,
+              "phase": "Ph2_Std_Spike3",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.6866
+              ],
+              "mean_damper": 0.9623
+            },
+            {
+              "round": 7,
+              "phase": "Ph3_KOTH_1",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7411
+              ],
+              "mean_damper": 0.957
+            },
+            {
+              "round": 8,
+              "phase": "Ph3_KOTH_2",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7419
+              ],
+              "mean_damper": 0.9536
+            },
+            {
+              "round": 9,
+              "phase": "Ph3_KOTH_3",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.8022
+              ],
+              "mean_damper": 0.9505
+            },
+            {
+              "round": 10,
+              "phase": "Ph3_KOTH_4",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7671
+              ],
+              "mean_damper": 0.9485
+            },
+            {
+              "round": 11,
+              "phase": "Ph3_KOTH_5",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7925
+              ],
+              "mean_damper": 0.9484
+            },
+            {
+              "round": 12,
+              "phase": "Ph4_StdRet_1",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.8548
+              ],
+              "mean_damper": 0.9486
+            },
+            {
+              "round": 13,
+              "phase": "Ph4_StdRet_Spike2",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7345
+              ],
+              "mean_damper": 0.9488
+            },
+            {
+              "round": 14,
+              "phase": "Ph4_StdRet_3",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.8712
+              ],
+              "mean_damper": 0.9491
+            }
+          ]
+        },
+        "Gaussian-Switch": {
+          "ph2_false_switches": 2,
+          "ph3_detected_r1": false,
+          "ph3_detected_ever": false,
+          "ph4_recalled_h0_r1": false,
+          "ph4_false_switches": 1,
+          "final_n_habits": 4,
+          "ph2_std": {
+            "wins": 48,
+            "draws": 32,
+            "losses": 120,
+            "cap_draws": 31,
+            "ptnml": [
+              37,
+              18,
+              30,
+              10,
+              5
+            ],
+            "n_pairs": 100,
+            "n_games": 200,
+            "score_pct": 32.0,
+            "se_pct": 3.02,
+            "elo_diff": -130.9,
+            "elo_ci95_lo": -180.9,
+            "elo_ci95_hi": -85.7,
+            "elo_err95": 47.6,
+            "z_score": -5.97,
+            "p_value_two_sided": 0.0
+          },
+          "ph3_koth": {
+            "wins": 19,
+            "draws": 0,
+            "losses": 1,
+            "games": 20,
+            "score": 0.95,
+            "elo_diff": 511.5
+          },
+          "ph3_king_psqt": {
+            "king_hill_mg": 0.2913,
+            "king_backrank_mg": -0.0172,
+            "hill_minus_safe": 0.3085
+          },
+          "ph4_std": {
+            "wins": 136,
+            "draws": 22,
+            "losses": 42,
+            "cap_draws": 21,
+            "ptnml": [
+              3,
+              7,
+              29,
+              15,
+              46
+            ],
+            "n_pairs": 100,
+            "n_games": 200,
+            "score_pct": 73.5,
+            "se_pct": 2.86,
+            "elo_diff": 177.2,
+            "elo_ci95_lo": 130.1,
+            "elo_ci95_hi": 231.3,
+            "elo_err95": 50.6,
+            "z_score": 8.21,
+            "p_value_two_sided": 0.0
+          },
+          "trace": [
+            {
+              "round": 4,
+              "phase": "Ph2_Std_Spike2",
+              "active_h": 1,
+              "n_habits": 2,
+              "spawned": true,
+              "recalled": false,
+              "scores": [
+                -0.0488
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 5,
+              "phase": "Ph2_Std_Flip12",
+              "active_h": 0,
+              "n_habits": 2,
+              "spawned": false,
+              "recalled": true,
+              "scores": [
+                -0.661,
+                -0.6328
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 6,
+              "phase": "Ph2_Std_Spike3",
+              "active_h": 2,
+              "n_habits": 3,
+              "spawned": true,
+              "recalled": false,
+              "scores": [
+                0.4105,
+                0.3905
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 7,
+              "phase": "Ph3_KOTH_1",
+              "active_h": 2,
+              "n_habits": 3,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7301,
+                -0.7412,
+                -0.7746
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 8,
+              "phase": "Ph3_KOTH_2",
+              "active_h": 2,
+              "n_habits": 3,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.6683,
+                -0.6697,
+                -0.7815
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 9,
+              "phase": "Ph3_KOTH_3",
+              "active_h": 2,
+              "n_habits": 3,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.5884,
+                -0.5837,
+                -0.7601
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 10,
+              "phase": "Ph3_KOTH_4",
+              "active_h": 2,
+              "n_habits": 3,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.5429,
+                -0.5405,
+                -0.7721
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 11,
+              "phase": "Ph3_KOTH_5",
+              "active_h": 2,
+              "n_habits": 3,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.487,
+                -0.4582,
+                -0.7092
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 12,
+              "phase": "Ph4_StdRet_1",
+              "active_h": 2,
+              "n_habits": 3,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.6276,
+                -0.6611,
+                -0.7253
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 13,
+              "phase": "Ph4_StdRet_Spike2",
+              "active_h": 3,
+              "n_habits": 4,
+              "spawned": true,
+              "recalled": false,
+              "scores": [
+                0.1657,
+                0.1693,
+                0.0287
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 14,
+              "phase": "Ph4_StdRet_3",
+              "active_h": 3,
+              "n_habits": 4,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7399,
+                -0.7676,
+                -0.782,
+                -0.8332
+              ],
+              "mean_damper": 1.0
+            }
+          ]
+        },
+        "Single-Robust": {
+          "ph2_false_switches": 0,
+          "ph3_detected_r1": false,
+          "ph3_detected_ever": false,
+          "ph4_recalled_h0_r1": true,
+          "ph4_false_switches": 0,
+          "final_n_habits": 1,
+          "ph2_std": {
+            "wins": 95,
+            "draws": 20,
+            "losses": 85,
+            "cap_draws": 14,
+            "ptnml": [
+              20,
+              8,
+              39,
+              8,
+              25
+            ],
+            "n_pairs": 100,
+            "n_games": 200,
+            "score_pct": 52.5,
+            "se_pct": 3.51,
+            "elo_diff": 17.4,
+            "elo_ci95_lo": -30.5,
+            "elo_ci95_hi": 65.9,
+            "elo_err95": 48.2,
+            "z_score": 0.71,
+            "p_value_two_sided": 0.47614
+          },
+          "ph3_koth": {
+            "wins": 17,
+            "draws": 0,
+            "losses": 3,
+            "games": 20,
+            "score": 0.85,
+            "elo_diff": 301.3
+          },
+          "ph3_king_psqt": {
+            "king_hill_mg": 0.0745,
+            "king_backrank_mg": -0.0286,
+            "hill_minus_safe": 0.1031
+          },
+          "ph4_std": {
+            "wins": 63,
+            "draws": 13,
+            "losses": 124,
+            "cap_draws": 13,
+            "ptnml": [
+              37,
+              7,
+              44,
+              4,
+              8
+            ],
+            "n_pairs": 100,
+            "n_games": 200,
+            "score_pct": 34.75,
+            "se_pct": 3.12,
+            "elo_diff": -109.5,
+            "elo_ci95_lo": -158.6,
+            "elo_ci95_hi": -64.3,
+            "elo_err95": 47.2,
+            "z_score": -4.89,
+            "p_value_two_sided": 0.0
+          },
+          "trace": [
+            {
+              "round": 4,
+              "phase": "Ph2_Std_Spike2",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7554
+              ],
+              "mean_damper": 0.9677
+            },
+            {
+              "round": 5,
+              "phase": "Ph2_Std_Flip12",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7899
+              ],
+              "mean_damper": 0.9636
+            },
+            {
+              "round": 6,
+              "phase": "Ph2_Std_Spike3",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.685
+              ],
+              "mean_damper": 0.9607
+            },
+            {
+              "round": 7,
+              "phase": "Ph3_KOTH_1",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7491
+              ],
+              "mean_damper": 0.9564
+            },
+            {
+              "round": 8,
+              "phase": "Ph3_KOTH_2",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7879
+              ],
+              "mean_damper": 0.9542
+            },
+            {
+              "round": 9,
+              "phase": "Ph3_KOTH_3",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7919
+              ],
+              "mean_damper": 0.9531
+            },
+            {
+              "round": 10,
+              "phase": "Ph3_KOTH_4",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7553
+              ],
+              "mean_damper": 0.9504
+            },
+            {
+              "round": 11,
+              "phase": "Ph3_KOTH_5",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.816
+              ],
+              "mean_damper": 0.9492
+            },
+            {
+              "round": 12,
+              "phase": "Ph4_StdRet_1",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.8693
+              ],
+              "mean_damper": 0.9496
+            },
+            {
+              "round": 13,
+              "phase": "Ph4_StdRet_Spike2",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7088
+              ],
+              "mean_damper": 0.9488
+            },
+            {
+              "round": 14,
+              "phase": "Ph4_StdRet_3",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.8916
+              ],
+              "mean_damper": 0.9495
+            }
+          ]
+        },
+        "Single-Naive": {
+          "ph2_false_switches": 0,
+          "ph3_detected_r1": false,
+          "ph3_detected_ever": false,
+          "ph4_recalled_h0_r1": true,
+          "ph4_false_switches": 0,
+          "final_n_habits": 1,
+          "ph2_std": {
+            "wins": 43,
+            "draws": 26,
+            "losses": 131,
+            "cap_draws": 21,
+            "ptnml": [
+              42,
+              19,
+              30,
+              3,
+              6
+            ],
+            "n_pairs": 100,
+            "n_games": 200,
+            "score_pct": 28.0,
+            "se_pct": 2.94,
+            "elo_diff": -164.1,
+            "elo_ci95_lo": -217.4,
+            "elo_ci95_hi": -117.1,
+            "elo_err95": 50.1,
+            "z_score": -7.49,
+            "p_value_two_sided": 0.0
+          },
+          "ph3_koth": {
+            "wins": 17,
+            "draws": 0,
+            "losses": 3,
+            "games": 20,
+            "score": 0.85,
+            "elo_diff": 301.3
+          },
+          "ph3_king_psqt": {
+            "king_hill_mg": 0.1284,
+            "king_backrank_mg": -0.0386,
+            "hill_minus_safe": 0.167
+          },
+          "ph4_std": {
+            "wins": 41,
+            "draws": 31,
+            "losses": 128,
+            "cap_draws": 28,
+            "ptnml": [
+              41,
+              21,
+              27,
+              6,
+              5
+            ],
+            "n_pairs": 100,
+            "n_games": 200,
+            "score_pct": 28.25,
+            "se_pct": 2.92,
+            "elo_diff": -161.9,
+            "elo_ci95_lo": -214.6,
+            "elo_ci95_hi": -115.4,
+            "elo_err95": 49.6,
+            "z_score": -7.44,
+            "p_value_two_sided": 0.0
+          },
+          "trace": [
+            {
+              "round": 4,
+              "phase": "Ph2_Std_Spike2",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.0488
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 5,
+              "phase": "Ph2_Std_Flip12",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7402
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 6,
+              "phase": "Ph2_Std_Spike3",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                0.3803
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 7,
+              "phase": "Ph3_KOTH_1",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7377
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 8,
+              "phase": "Ph3_KOTH_2",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7505
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 9,
+              "phase": "Ph3_KOTH_3",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7523
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 10,
+              "phase": "Ph3_KOTH_4",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7056
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 11,
+              "phase": "Ph3_KOTH_5",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7245
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 12,
+              "phase": "Ph4_StdRet_1",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.8214
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 13,
+              "phase": "Ph4_StdRet_Spike2",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                0.0034
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 14,
+              "phase": "Ph4_StdRet_3",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.8176
+              ],
+              "mean_damper": 1.0
+            }
+          ]
+        }
+      }
+    },
+    "404": {
+      "separation": {
+        "seed": 404,
+        "clean_St": -0.8939,
+        "clean_SG": -0.9011,
+        "dSt_spike2": 0.155,
+        "dSG_spike2": 0.8776,
+        "dSt_spike3": 0.2308,
+        "dSG_spike3": 1.2986,
+        "dSt_flip12": 0.1121,
+        "dSG_flip12": 0.1982,
+        "dSt_koth": 0.1191,
+        "dSG_koth": 0.1454,
+        "SNR_t_vs_spike2": 0.77,
+        "SNR_G_vs_spike2": 0.17,
+        "SNR_t_vs_flip12": 1.06,
+        "SNR_G_vs_flip12": 0.73
+      },
+      "arms": {
+        "Unified-StudentT-Switch": {
+          "ph2_false_switches": 0,
+          "ph3_detected_r1": false,
+          "ph3_detected_ever": false,
+          "ph4_recalled_h0_r1": true,
+          "ph4_false_switches": 0,
+          "final_n_habits": 1,
+          "ph2_std": {
+            "wins": 165,
+            "draws": 18,
+            "losses": 17,
+            "cap_draws": 10,
+            "ptnml": [
+              0,
+              0,
+              19,
+              14,
+              67
+            ],
+            "n_pairs": 100,
+            "n_games": 200,
+            "score_pct": 87.0,
+            "se_pct": 1.99,
+            "elo_diff": 330.2,
+            "elo_ci95_lo": 276.6,
+            "elo_ci95_hi": 400.0,
+            "elo_err95": 61.7,
+            "z_score": 18.56,
+            "p_value_two_sided": 0.0
+          },
+          "ph3_koth": {
+            "wins": 18,
+            "draws": 0,
+            "losses": 2,
+            "games": 20,
+            "score": 0.9,
+            "elo_diff": 381.7
+          },
+          "ph3_king_psqt": {
+            "king_hill_mg": 0.0883,
+            "king_backrank_mg": -0.0276,
+            "hill_minus_safe": 0.1159
+          },
+          "ph4_std": {
+            "wins": 140,
+            "draws": 17,
+            "losses": 43,
+            "cap_draws": 15,
+            "ptnml": [
+              7,
+              2,
+              29,
+              11,
+              51
+            ],
+            "n_pairs": 100,
+            "n_games": 200,
+            "score_pct": 74.25,
+            "se_pct": 3.09,
+            "elo_diff": 184.0,
+            "elo_ci95_lo": 132.5,
+            "elo_ci95_hi": 244.1,
+            "elo_err95": 55.8,
+            "z_score": 7.86,
+            "p_value_two_sided": 0.0
+          },
+          "trace": [
+            {
+              "round": 4,
+              "phase": "Ph2_Std_Spike2",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7396
+              ],
+              "mean_damper": 0.9646
+            },
+            {
+              "round": 5,
+              "phase": "Ph2_Std_Flip12",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.8138
+              ],
+              "mean_damper": 0.9605
+            },
+            {
+              "round": 6,
+              "phase": "Ph2_Std_Spike3",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.6689
+              ],
+              "mean_damper": 0.9578
+            },
+            {
+              "round": 7,
+              "phase": "Ph3_KOTH_1",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7859
+              ],
+              "mean_damper": 0.9561
+            },
+            {
+              "round": 8,
+              "phase": "Ph3_KOTH_2",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.771
+              ],
+              "mean_damper": 0.9523
+            },
+            {
+              "round": 9,
+              "phase": "Ph3_KOTH_3",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.8224
+              ],
+              "mean_damper": 0.9523
+            },
+            {
+              "round": 10,
+              "phase": "Ph3_KOTH_4",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7339
+              ],
+              "mean_damper": 0.9495
+            },
+            {
+              "round": 11,
+              "phase": "Ph3_KOTH_5",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.736
+              ],
+              "mean_damper": 0.9471
+            },
+            {
+              "round": 12,
+              "phase": "Ph4_StdRet_1",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.8793
+              ],
+              "mean_damper": 0.947
+            },
+            {
+              "round": 13,
+              "phase": "Ph4_StdRet_Spike2",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.716
+              ],
+              "mean_damper": 0.9466
+            },
+            {
+              "round": 14,
+              "phase": "Ph4_StdRet_3",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.8733
+              ],
+              "mean_damper": 0.9474
+            }
+          ]
+        },
+        "Gaussian-Switch": {
+          "ph2_false_switches": 2,
+          "ph3_detected_r1": false,
+          "ph3_detected_ever": false,
+          "ph4_recalled_h0_r1": false,
+          "ph4_false_switches": 1,
+          "final_n_habits": 4,
+          "ph2_std": {
+            "wins": 168,
+            "draws": 3,
+            "losses": 29,
+            "cap_draws": 3,
+            "ptnml": [
+              2,
+              0,
+              25,
+              3,
+              70
+            ],
+            "n_pairs": 100,
+            "n_games": 200,
+            "score_pct": 84.75,
+            "se_pct": 2.48,
+            "elo_diff": 297.9,
+            "elo_ci95_lo": 239.5,
+            "elo_ci95_hi": 374.5,
+            "elo_err95": 67.5,
+            "z_score": 13.99,
+            "p_value_two_sided": 0.0
+          },
+          "ph3_koth": {
+            "wins": 20,
+            "draws": 0,
+            "losses": 0,
+            "games": 20,
+            "score": 1.0,
+            "elo_diff": 400.0
+          },
+          "ph3_king_psqt": {
+            "king_hill_mg": 0.4331,
+            "king_backrank_mg": -0.1106,
+            "hill_minus_safe": 0.5437
+          },
+          "ph4_std": {
+            "wins": 190,
+            "draws": 2,
+            "losses": 8,
+            "cap_draws": 2,
+            "ptnml": [
+              0,
+              0,
+              8,
+              2,
+              90
+            ],
+            "n_pairs": 100,
+            "n_games": 200,
+            "score_pct": 95.5,
+            "se_pct": 1.39,
+            "elo_diff": 530.7,
+            "elo_ci95_lo": 443.3,
+            "elo_ci95_hi": 697.8,
+            "elo_err95": 127.3,
+            "z_score": 32.65,
+            "p_value_two_sided": 0.0
+          },
+          "trace": [
+            {
+              "round": 4,
+              "phase": "Ph2_Std_Spike2",
+              "active_h": 1,
+              "n_habits": 2,
+              "spawned": true,
+              "recalled": false,
+              "scores": [
+                -0.0299
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 5,
+              "phase": "Ph2_Std_Flip12",
+              "active_h": 0,
+              "n_habits": 2,
+              "spawned": false,
+              "recalled": true,
+              "scores": [
+                -0.7251,
+                -0.7137
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 6,
+              "phase": "Ph2_Std_Spike3",
+              "active_h": 2,
+              "n_habits": 3,
+              "spawned": true,
+              "recalled": false,
+              "scores": [
+                0.3845,
+                0.3768
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 7,
+              "phase": "Ph3_KOTH_1",
+              "active_h": 2,
+              "n_habits": 3,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7505,
+                -0.7853,
+                -0.7999
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 8,
+              "phase": "Ph3_KOTH_2",
+              "active_h": 2,
+              "n_habits": 3,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.608,
+                -0.6416,
+                -0.7551
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 9,
+              "phase": "Ph3_KOTH_3",
+              "active_h": 2,
+              "n_habits": 3,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.5788,
+                -0.6054,
+                -0.779
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 10,
+              "phase": "Ph3_KOTH_4",
+              "active_h": 2,
+              "n_habits": 3,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.5437,
+                -0.5464,
+                -0.7008
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 11,
+              "phase": "Ph3_KOTH_5",
+              "active_h": 2,
+              "n_habits": 3,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.5912,
+                -0.6264,
+                -0.7698
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 12,
+              "phase": "Ph4_StdRet_1",
+              "active_h": 2,
+              "n_habits": 3,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.4948,
+                -0.617,
+                -0.6854
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 13,
+              "phase": "Ph4_StdRet_Spike2",
+              "active_h": 3,
+              "n_habits": 4,
+              "spawned": true,
+              "recalled": false,
+              "scores": [
+                0.229,
+                0.1431,
+                0.0598
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 14,
+              "phase": "Ph4_StdRet_3",
+              "active_h": 3,
+              "n_habits": 4,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7439,
+                -0.7683,
+                -0.7284,
+                -0.7886
+              ],
+              "mean_damper": 1.0
+            }
+          ]
+        },
+        "Single-Robust": {
+          "ph2_false_switches": 0,
+          "ph3_detected_r1": false,
+          "ph3_detected_ever": false,
+          "ph4_recalled_h0_r1": true,
+          "ph4_false_switches": 0,
+          "final_n_habits": 1,
+          "ph2_std": {
+            "wins": 139,
+            "draws": 18,
+            "losses": 43,
+            "cap_draws": 12,
+            "ptnml": [
+              4,
+              4,
+              31,
+              14,
+              47
+            ],
+            "n_pairs": 100,
+            "n_games": 200,
+            "score_pct": 74.0,
+            "se_pct": 2.86,
+            "elo_diff": 181.7,
+            "elo_ci95_lo": 134.1,
+            "elo_ci95_hi": 236.6,
+            "elo_err95": 51.3,
+            "z_score": 8.38,
+            "p_value_two_sided": 0.0
+          },
+          "ph3_koth": {
+            "wins": 20,
+            "draws": 0,
+            "losses": 0,
+            "games": 20,
+            "score": 1.0,
+            "elo_diff": 400.0
+          },
+          "ph3_king_psqt": {
+            "king_hill_mg": 0.0751,
+            "king_backrank_mg": -0.0219,
+            "hill_minus_safe": 0.0971
+          },
+          "ph4_std": {
+            "wins": 145,
+            "draws": 14,
+            "losses": 41,
+            "cap_draws": 13,
+            "ptnml": [
+              1,
+              2,
+              38,
+              10,
+              49
+            ],
+            "n_pairs": 100,
+            "n_games": 200,
+            "score_pct": 76.0,
+            "se_pct": 2.56,
+            "elo_diff": 200.2,
+            "elo_ci95_lo": 155.4,
+            "elo_ci95_hi": 252.1,
+            "elo_err95": 48.4,
+            "z_score": 10.15,
+            "p_value_two_sided": 0.0
+          },
+          "trace": [
+            {
+              "round": 4,
+              "phase": "Ph2_Std_Spike2",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7396
+              ],
+              "mean_damper": 0.9653
+            },
+            {
+              "round": 5,
+              "phase": "Ph2_Std_Flip12",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7905
+              ],
+              "mean_damper": 0.9596
+            },
+            {
+              "round": 6,
+              "phase": "Ph2_Std_Spike3",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.6747
+              ],
+              "mean_damper": 0.9572
+            },
+            {
+              "round": 7,
+              "phase": "Ph3_KOTH_1",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7873
+              ],
+              "mean_damper": 0.9554
+            },
+            {
+              "round": 8,
+              "phase": "Ph3_KOTH_2",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7952
+              ],
+              "mean_damper": 0.9533
+            },
+            {
+              "round": 9,
+              "phase": "Ph3_KOTH_3",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.8368
+              ],
+              "mean_damper": 0.9517
+            },
+            {
+              "round": 10,
+              "phase": "Ph3_KOTH_4",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.8276
+              ],
+              "mean_damper": 0.9503
+            },
+            {
+              "round": 11,
+              "phase": "Ph3_KOTH_5",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7784
+              ],
+              "mean_damper": 0.9487
+            },
+            {
+              "round": 12,
+              "phase": "Ph4_StdRet_1",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.8539
+              ],
+              "mean_damper": 0.9489
+            },
+            {
+              "round": 13,
+              "phase": "Ph4_StdRet_Spike2",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7293
+              ],
+              "mean_damper": 0.9484
+            },
+            {
+              "round": 14,
+              "phase": "Ph4_StdRet_3",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.8698
+              ],
+              "mean_damper": 0.9491
+            }
+          ]
+        },
+        "Single-Naive": {
+          "ph2_false_switches": 0,
+          "ph3_detected_r1": false,
+          "ph3_detected_ever": false,
+          "ph4_recalled_h0_r1": true,
+          "ph4_false_switches": 0,
+          "final_n_habits": 1,
+          "ph2_std": {
+            "wins": 99,
+            "draws": 29,
+            "losses": 72,
+            "cap_draws": 15,
+            "ptnml": [
+              17,
+              9,
+              32,
+              14,
+              28
+            ],
+            "n_pairs": 100,
+            "n_games": 200,
+            "score_pct": 56.75,
+            "se_pct": 3.52,
+            "elo_diff": 47.2,
+            "elo_ci95_lo": -1.0,
+            "elo_ci95_hi": 97.2,
+            "elo_err95": 49.1,
+            "z_score": 1.92,
+            "p_value_two_sided": 0.05482
+          },
+          "ph3_koth": {
+            "wins": 19,
+            "draws": 0,
+            "losses": 1,
+            "games": 20,
+            "score": 0.95,
+            "elo_diff": 511.5
+          },
+          "ph3_king_psqt": {
+            "king_hill_mg": 0.1438,
+            "king_backrank_mg": -0.0417,
+            "hill_minus_safe": 0.1856
+          },
+          "ph4_std": {
+            "wins": 112,
+            "draws": 28,
+            "losses": 60,
+            "cap_draws": 24,
+            "ptnml": [
+              9,
+              9,
+              35,
+              15,
+              32
+            ],
+            "n_pairs": 100,
+            "n_games": 200,
+            "score_pct": 63.0,
+            "se_pct": 3.19,
+            "elo_diff": 92.5,
+            "elo_ci95_lo": 47.2,
+            "elo_ci95_hi": 141.0,
+            "elo_err95": 46.9,
+            "z_score": 4.08,
+            "p_value_two_sided": 5e-05
+          },
+          "trace": [
+            {
+              "round": 4,
+              "phase": "Ph2_Std_Spike2",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.0299
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 5,
+              "phase": "Ph2_Std_Flip12",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7021
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 6,
+              "phase": "Ph2_Std_Spike3",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                0.3982
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 7,
+              "phase": "Ph3_KOTH_1",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7746
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 8,
+              "phase": "Ph3_KOTH_2",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7225
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 9,
+              "phase": "Ph3_KOTH_3",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7105
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 10,
+              "phase": "Ph3_KOTH_4",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7644
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 11,
+              "phase": "Ph3_KOTH_5",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7564
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 12,
+              "phase": "Ph4_StdRet_1",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.8431
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 13,
+              "phase": "Ph4_StdRet_Spike2",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.0299
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 14,
+              "phase": "Ph4_StdRet_3",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.8819
+              ],
+              "mean_damper": 1.0
+            }
+          ]
+        }
+      }
+    },
+    "505": {
+      "separation": {
+        "seed": 505,
+        "clean_St": -0.9029,
+        "clean_SG": -0.9045,
+        "dSt_spike2": 0.1543,
+        "dSG_spike2": 0.8642,
+        "dSt_spike3": 0.2321,
+        "dSG_spike3": 1.3111,
+        "dSt_flip12": 0.1042,
+        "dSG_flip12": 0.171,
+        "dSt_koth": 0.1178,
+        "dSG_koth": 0.142,
+        "SNR_t_vs_spike2": 0.76,
+        "SNR_G_vs_spike2": 0.16,
+        "SNR_t_vs_flip12": 1.13,
+        "SNR_G_vs_flip12": 0.83
+      },
+      "arms": {
+        "Unified-StudentT-Switch": {
+          "ph2_false_switches": 0,
+          "ph3_detected_r1": false,
+          "ph3_detected_ever": false,
+          "ph4_recalled_h0_r1": true,
+          "ph4_false_switches": 0,
+          "final_n_habits": 1,
+          "ph2_std": {
+            "wins": 110,
+            "draws": 25,
+            "losses": 65,
+            "cap_draws": 17,
+            "ptnml": [
+              10,
+              11,
+              34,
+              14,
+              31
+            ],
+            "n_pairs": 100,
+            "n_games": 200,
+            "score_pct": 61.25,
+            "se_pct": 3.26,
+            "elo_diff": 79.5,
+            "elo_ci95_lo": 33.8,
+            "elo_ci95_hi": 128.1,
+            "elo_err95": 47.2,
+            "z_score": 3.45,
+            "p_value_two_sided": 0.00057
+          },
+          "ph3_koth": {
+            "wins": 19,
+            "draws": 0,
+            "losses": 1,
+            "games": 20,
+            "score": 0.95,
+            "elo_diff": 511.5
+          },
+          "ph3_king_psqt": {
+            "king_hill_mg": 0.1089,
+            "king_backrank_mg": -0.0418,
+            "hill_minus_safe": 0.1507
+          },
+          "ph4_std": {
+            "wins": 115,
+            "draws": 20,
+            "losses": 65,
+            "cap_draws": 18,
+            "ptnml": [
+              12,
+              3,
+              38,
+              17,
+              30
+            ],
+            "n_pairs": 100,
+            "n_games": 200,
+            "score_pct": 62.5,
+            "se_pct": 3.21,
+            "elo_diff": 88.7,
+            "elo_ci95_lo": 43.4,
+            "elo_ci95_hi": 137.3,
+            "elo_err95": 46.9,
+            "z_score": 3.9,
+            "p_value_two_sided": 0.0001
+          },
+          "trace": [
+            {
+              "round": 4,
+              "phase": "Ph2_Std_Spike2",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7435
+              ],
+              "mean_damper": 0.9645
+            },
+            {
+              "round": 5,
+              "phase": "Ph2_Std_Flip12",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.8218
+              ],
+              "mean_damper": 0.9606
+            },
+            {
+              "round": 6,
+              "phase": "Ph2_Std_Spike3",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.6729
+              ],
+              "mean_damper": 0.958
+            },
+            {
+              "round": 7,
+              "phase": "Ph3_KOTH_1",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.8128
+              ],
+              "mean_damper": 0.9569
+            },
+            {
+              "round": 8,
+              "phase": "Ph3_KOTH_2",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.8301
+              ],
+              "mean_damper": 0.9547
+            },
+            {
+              "round": 9,
+              "phase": "Ph3_KOTH_3",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7494
+              ],
+              "mean_damper": 0.9517
+            },
+            {
+              "round": 10,
+              "phase": "Ph3_KOTH_4",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7696
+              ],
+              "mean_damper": 0.9503
+            },
+            {
+              "round": 11,
+              "phase": "Ph3_KOTH_5",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7796
+              ],
+              "mean_damper": 0.949
+            },
+            {
+              "round": 12,
+              "phase": "Ph4_StdRet_1",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.8771
+              ],
+              "mean_damper": 0.9495
+            },
+            {
+              "round": 13,
+              "phase": "Ph4_StdRet_Spike2",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7299
+              ],
+              "mean_damper": 0.9485
+            },
+            {
+              "round": 14,
+              "phase": "Ph4_StdRet_3",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.8712
+              ],
+              "mean_damper": 0.9494
+            }
+          ]
+        },
+        "Gaussian-Switch": {
+          "ph2_false_switches": 3,
+          "ph3_detected_r1": false,
+          "ph3_detected_ever": false,
+          "ph4_recalled_h0_r1": false,
+          "ph4_false_switches": 1,
+          "final_n_habits": 5,
+          "ph2_std": {
+            "wins": 152,
+            "draws": 9,
+            "losses": 39,
+            "cap_draws": 8,
+            "ptnml": [
+              3,
+              3,
+              30,
+              6,
+              58
+            ],
+            "n_pairs": 100,
+            "n_games": 200,
+            "score_pct": 78.25,
+            "se_pct": 2.81,
+            "elo_diff": 222.4,
+            "elo_ci95_lo": 170.5,
+            "elo_ci95_hi": 285.0,
+            "elo_err95": 57.3,
+            "z_score": 10.04,
+            "p_value_two_sided": 0.0
+          },
+          "ph3_koth": {
+            "wins": 20,
+            "draws": 0,
+            "losses": 0,
+            "games": 20,
+            "score": 1.0,
+            "elo_diff": 400.0
+          },
+          "ph3_king_psqt": {
+            "king_hill_mg": 0.3495,
+            "king_backrank_mg": -0.0866,
+            "hill_minus_safe": 0.4361
+          },
+          "ph4_std": {
+            "wins": 173,
+            "draws": 9,
+            "losses": 18,
+            "cap_draws": 8,
+            "ptnml": [
+              0,
+              1,
+              17,
+              8,
+              74
+            ],
+            "n_pairs": 100,
+            "n_games": 200,
+            "score_pct": 88.75,
+            "se_pct": 2.02,
+            "elo_diff": 358.8,
+            "elo_ci95_lo": 298.4,
+            "elo_ci95_hi": 441.8,
+            "elo_err95": 71.7,
+            "z_score": 19.17,
+            "p_value_two_sided": 0.0
+          },
+          "trace": [
+            {
+              "round": 4,
+              "phase": "Ph2_Std_Spike2",
+              "active_h": 1,
+              "n_habits": 2,
+              "spawned": true,
+              "recalled": false,
+              "scores": [
+                -0.0325
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 5,
+              "phase": "Ph2_Std_Flip12",
+              "active_h": 2,
+              "n_habits": 3,
+              "spawned": true,
+              "recalled": false,
+              "scores": [
+                -0.6535,
+                -0.6014
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 6,
+              "phase": "Ph2_Std_Spike3",
+              "active_h": 3,
+              "n_habits": 4,
+              "spawned": true,
+              "recalled": false,
+              "scores": [
+                0.4753,
+                0.4498,
+                0.4041
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 7,
+              "phase": "Ph3_KOTH_1",
+              "active_h": 3,
+              "n_habits": 4,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7017,
+                -0.7281,
+                -0.7235,
+                -0.7749
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 8,
+              "phase": "Ph3_KOTH_2",
+              "active_h": 3,
+              "n_habits": 4,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.6918,
+                -0.706,
+                -0.6966,
+                -0.761
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 9,
+              "phase": "Ph3_KOTH_3",
+              "active_h": 3,
+              "n_habits": 4,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.5246,
+                -0.5642,
+                -0.5593,
+                -0.7627
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 10,
+              "phase": "Ph3_KOTH_4",
+              "active_h": 3,
+              "n_habits": 4,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.5334,
+                -0.5508,
+                -0.5411,
+                -0.7707
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 11,
+              "phase": "Ph3_KOTH_5",
+              "active_h": 3,
+              "n_habits": 4,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.5447,
+                -0.5874,
+                -0.5749,
+                -0.7576
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 12,
+              "phase": "Ph4_StdRet_1",
+              "active_h": 3,
+              "n_habits": 4,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.5038,
+                -0.5304,
+                -0.5903,
+                -0.7145
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 13,
+              "phase": "Ph4_StdRet_Spike2",
+              "active_h": 4,
+              "n_habits": 5,
+              "spawned": true,
+              "recalled": false,
+              "scores": [
+                0.2107,
+                0.1834,
+                0.1386,
+                0.0425
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 14,
+              "phase": "Ph4_StdRet_3",
+              "active_h": 4,
+              "n_habits": 5,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7241,
+                -0.7617,
+                -0.7656,
+                -0.8192,
+                -0.828
+              ],
+              "mean_damper": 1.0
+            }
+          ]
+        },
+        "Single-Robust": {
+          "ph2_false_switches": 0,
+          "ph3_detected_r1": false,
+          "ph3_detected_ever": false,
+          "ph4_recalled_h0_r1": true,
+          "ph4_false_switches": 0,
+          "final_n_habits": 1,
+          "ph2_std": {
+            "wins": 114,
+            "draws": 22,
+            "losses": 64,
+            "cap_draws": 13,
+            "ptnml": [
+              9,
+              4,
+              44,
+              14,
+              29
+            ],
+            "n_pairs": 100,
+            "n_games": 200,
+            "score_pct": 62.5,
+            "se_pct": 3.03,
+            "elo_diff": 88.7,
+            "elo_ci95_lo": 45.9,
+            "elo_ci95_hi": 134.4,
+            "elo_err95": 44.2,
+            "z_score": 4.13,
+            "p_value_two_sided": 4e-05
+          },
+          "ph3_koth": {
+            "wins": 18,
+            "draws": 0,
+            "losses": 2,
+            "games": 20,
+            "score": 0.9,
+            "elo_diff": 381.7
+          },
+          "ph3_king_psqt": {
+            "king_hill_mg": 0.0949,
+            "king_backrank_mg": -0.0348,
+            "hill_minus_safe": 0.1297
+          },
+          "ph4_std": {
+            "wins": 151,
+            "draws": 11,
+            "losses": 38,
+            "cap_draws": 10,
+            "ptnml": [
+              2,
+              2,
+              34,
+              5,
+              57
+            ],
+            "n_pairs": 100,
+            "n_games": 200,
+            "score_pct": 78.25,
+            "se_pct": 2.7,
+            "elo_diff": 222.4,
+            "elo_ci95_lo": 172.4,
+            "elo_ci95_hi": 282.2,
+            "elo_err95": 54.9,
+            "z_score": 10.47,
+            "p_value_two_sided": 0.0
+          },
+          "trace": [
+            {
+              "round": 4,
+              "phase": "Ph2_Std_Spike2",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7435
+              ],
+              "mean_damper": 0.9648
+            },
+            {
+              "round": 5,
+              "phase": "Ph2_Std_Flip12",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.8193
+              ],
+              "mean_damper": 0.9606
+            },
+            {
+              "round": 6,
+              "phase": "Ph2_Std_Spike3",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.6889
+              ],
+              "mean_damper": 0.9585
+            },
+            {
+              "round": 7,
+              "phase": "Ph3_KOTH_1",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7921
+              ],
+              "mean_damper": 0.9561
+            },
+            {
+              "round": 8,
+              "phase": "Ph3_KOTH_2",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.788
+              ],
+              "mean_damper": 0.9538
+            },
+            {
+              "round": 9,
+              "phase": "Ph3_KOTH_3",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7874
+              ],
+              "mean_damper": 0.9524
+            },
+            {
+              "round": 10,
+              "phase": "Ph3_KOTH_4",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7593
+              ],
+              "mean_damper": 0.9505
+            },
+            {
+              "round": 11,
+              "phase": "Ph3_KOTH_5",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.8176
+              ],
+              "mean_damper": 0.9491
+            },
+            {
+              "round": 12,
+              "phase": "Ph4_StdRet_1",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.8869
+              ],
+              "mean_damper": 0.9497
+            },
+            {
+              "round": 13,
+              "phase": "Ph4_StdRet_Spike2",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7232
+              ],
+              "mean_damper": 0.949
+            },
+            {
+              "round": 14,
+              "phase": "Ph4_StdRet_3",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.8861
+              ],
+              "mean_damper": 0.9497
+            }
+          ]
+        },
+        "Single-Naive": {
+          "ph2_false_switches": 0,
+          "ph3_detected_r1": false,
+          "ph3_detected_ever": false,
+          "ph4_recalled_h0_r1": true,
+          "ph4_false_switches": 0,
+          "final_n_habits": 1,
+          "ph2_std": {
+            "wins": 79,
+            "draws": 21,
+            "losses": 100,
+            "cap_draws": 15,
+            "ptnml": [
+              24,
+              10,
+              43,
+              9,
+              14
+            ],
+            "n_pairs": 100,
+            "n_games": 200,
+            "score_pct": 44.75,
+            "se_pct": 3.24,
+            "elo_diff": -36.6,
+            "elo_ci95_lo": -82.1,
+            "elo_ci95_hi": 7.7,
+            "elo_err95": 44.9,
+            "z_score": -1.62,
+            "p_value_two_sided": 0.10547
+          },
+          "ph3_koth": {
+            "wins": 19,
+            "draws": 0,
+            "losses": 1,
+            "games": 20,
+            "score": 0.95,
+            "elo_diff": 511.5
+          },
+          "ph3_king_psqt": {
+            "king_hill_mg": 0.1705,
+            "king_backrank_mg": -0.0594,
+            "hill_minus_safe": 0.2299
+          },
+          "ph4_std": {
+            "wins": 84,
+            "draws": 17,
+            "losses": 99,
+            "cap_draws": 12,
+            "ptnml": [
+              21,
+              11,
+              47,
+              4,
+              17
+            ],
+            "n_pairs": 100,
+            "n_games": 200,
+            "score_pct": 46.25,
+            "se_pct": 3.23,
+            "elo_diff": -26.1,
+            "elo_ci95_lo": -71.0,
+            "elo_ci95_hi": 17.9,
+            "elo_err95": 44.4,
+            "z_score": -1.16,
+            "p_value_two_sided": 0.24492
+          },
+          "trace": [
+            {
+              "round": 4,
+              "phase": "Ph2_Std_Spike2",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.0325
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 5,
+              "phase": "Ph2_Std_Flip12",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7799
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 6,
+              "phase": "Ph2_Std_Spike3",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                0.4014
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 7,
+              "phase": "Ph3_KOTH_1",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.775
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 8,
+              "phase": "Ph3_KOTH_2",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7463
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 9,
+              "phase": "Ph3_KOTH_3",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7284
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 10,
+              "phase": "Ph3_KOTH_4",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7248
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 11,
+              "phase": "Ph3_KOTH_5",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.7182
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 12,
+              "phase": "Ph4_StdRet_1",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.8555
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 13,
+              "phase": "Ph4_StdRet_Spike2",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.0159
+              ],
+              "mean_damper": 1.0
+            },
+            {
+              "round": 14,
+              "phase": "Ph4_StdRet_3",
+              "active_h": 0,
+              "n_habits": 1,
+              "spawned": false,
+              "recalled": false,
+              "scores": [
+                -0.8838
+              ],
+              "mean_damper": 1.0
+            }
+          ]
+        }
+      }
+    }
+  }
+}
