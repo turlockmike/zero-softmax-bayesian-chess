@@ -674,6 +674,7 @@ def main():
     ap.add_argument("--gen1-npz", type=str, default="C:/workspace/zero-softmax-bayesian-chess/v14_gm_dataset.npz")
     ap.add_argument("--bin-dir", type=str, default="")
     ap.add_argument("--extra-bin-dir", type=str, default="")
+    ap.add_argument("--extra-bin-dir-2", type=str, default="")
     ap.add_argument("--h1", type=int, default=HKP_H1)
     ap.add_argument("--l2-out", type=int, default=L2_OUT)
     ap.add_argument("--w-score", type=float, default=0.55)
@@ -706,8 +707,11 @@ def main():
         extra_bins = []
         if args.extra_bin_dir and Path(args.extra_bin_dir).is_dir():
             extra_bins = sorted(p for p in Path(args.extra_bin_dir).glob("*.bin") if p.stat().st_size >= 20_000_000)
-        tot_bins = len(main_bins) + len(extra_bins)
-        print(f"=== V15-NET DEEP ZERO-SOFTMAX BAYESIAN NNUE TRAINER | h1={args.h1} | {tot_bins} complete .bin shards | device={DEVICE} ===", flush=True)
+        extra_bins2 = []
+        if args.extra_bin_dir_2 and Path(args.extra_bin_dir_2).is_dir():
+            extra_bins2 = sorted(p for p in Path(args.extra_bin_dir_2).glob("*.bin") if p.stat().st_size >= 20_000_000)
+        tot_bins = len(main_bins) + len(extra_bins) + len(extra_bins2)
+        print(f"=== V15-NET DEEP ZERO-SOFTMAX BAYESIAN NNUE TRAINER | h1={args.h1} l2={args.l2_out} | {tot_bins} complete .bin shards | device={DEVICE} ===", flush=True)
         val_bins = [main_bins[-1]]
         tr_main = main_bins[:-1] if len(main_bins) > 1 else main_bins
         if args.max_main_shards > 0 and len(tr_main) > args.max_main_shards:
@@ -715,13 +719,16 @@ def main():
         if args.quantile_k:
             k_main = fit_quantile_k(main_bins)
             k_extra = fit_quantile_k(extra_bins) if extra_bins else args.cp_k
+            k_extra2 = fit_quantile_k(extra_bins2) if extra_bins2 else args.cp_k
         elif args.auto_wdl_k:
             k_main = fit_auto_wdl_k(main_bins)
             k_extra = fit_auto_wdl_k(extra_bins) if extra_bins else args.cp_k
+            k_extra2 = fit_auto_wdl_k(extra_bins2) if extra_bins2 else args.cp_k
         else:
             k_main = args.cp_k
             k_extra = args.cp_k
-        print(f"Train .bin shards: {len(tr_main)} main (cp_k={k_main:.0f}) + {len(extra_bins)} extra (cp_k={k_extra:.0f}) | Unseen Val: {[p.name for p in val_bins]}", flush=True)
+            k_extra2 = args.cp_k
+        print(f"Train .bin shards: {len(tr_main)} main (cp_k={k_main:.0f}) + {len(extra_bins)} extra1 (cp_k={k_extra:.0f}) + {len(extra_bins2)} extra2 (cp_k={k_extra2:.0f}) | Unseen Val: {[p.name for p in val_bins]}", flush=True)
         tr_stm, tr_nstm, tr_bk, tr_ex8, y_tr = load_v15_bin_shards(work_dir, tr_main, w_score=args.w_score, cp_k=k_main)
         if extra_bins:
             e_stm, e_nstm, e_bk, e_ex8, y_e = load_v15_bin_shards(work_dir, extra_bins, w_score=args.w_score, cp_k=k_extra)
@@ -730,6 +737,13 @@ def main():
             tr_bk = torch.cat([tr_bk, e_bk], dim=0)
             tr_ex8 = torch.cat([tr_ex8, e_ex8], dim=0)
             y_tr = np.concatenate([y_tr, y_e], axis=0)
+        if extra_bins2:
+            e2_stm, e2_nstm, e2_bk, e2_ex8, y_e2 = load_v15_bin_shards(work_dir, extra_bins2, w_score=args.w_score, cp_k=k_extra2)
+            tr_stm = torch.cat([tr_stm, e2_stm], dim=0)
+            tr_nstm = torch.cat([tr_nstm, e2_nstm], dim=0)
+            tr_bk = torch.cat([tr_bk, e2_bk], dim=0)
+            tr_ex8 = torch.cat([tr_ex8, e2_ex8], dim=0)
+            y_tr = np.concatenate([y_tr, y_e2], axis=0)
         if args.relabel_bin and Path(args.relabel_bin).is_file():
             rb_path = [Path(args.relabel_bin)]
             # Always match the population scale k_main so extreme-surprise blindspots aren't rescaled differently!
