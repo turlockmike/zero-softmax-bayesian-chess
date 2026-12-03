@@ -29,17 +29,22 @@ with $\sigma_v = \max(\operatorname{RMS}(v_i), 0.05)$, $\bar{g} = \mathbb{E}[\ps
 - **Cross-Time Speedup (`RatGN G2` at `3.25m` vs `B0 G3` at `6.58m`, `2.02×` longer):** `RatGN` at half the wall-clock time beat `B0_Std_MSE` **`79W–10D–31L` (`70.0%`, `+147.2 ± 65.8` Elo, $p = 5.3 \times 10^{-7}$)** in `1T vs 1T` `fastchess` (`120g`).
 - **3-Anchor `1T vs 1T` SF19 MLE (`Seed 701 RatGN G3`, `5.81m`, `120g`):** **`2,509.2 ± 63.9` Elo** (`61.25%` vs `2400`, `51.25%` vs `2500`, `41.25%` vs `2600`).
 - **Cross-Architecture Replication (`H47b`, `V13 HalfKP-256`, 3 Seeds `711–713`, `600g`, [results/exp_h47b_v13_ratgn_3seed.json](results/exp_h47b_v13_ratgn_3seed.json)):** Exact same `c = 2.0` equation with zero retuning scored **`444W–31D–125L` (`76.58%`, `+205.8 ± 31.8` Elo, `z = +15.95`, $p = 2.91 \times 10^{-57}$)**.
-- **Zero-Shot Non-Chess Transfer (`H48`, `MNIST`, 5 Seeds, [results/exp_h48_mnist_ratgn.json](results/exp_h48_mnist_ratgn.json)):** Exact same `c = 2.0` equation beat both `Softmax_CE` and `MSE` on clean 60k (`99.40% ± 0.05` vs `99.23%` / `99.27%`; **`2.27×–2.53×` fewer gradient steps** to `99.0%–99.3%` at matched `lr=1e-3`), low-data (`N=500`: `94.09%` vs `90.79%` Softmax), and Fashion-MNIST OOD AUROC (`99.11%` vs `97.60%` MSP). Under `40%` uniform label noise, both `MSE` (`98.73%`) and `RatGN_SGD` (`98.58%`) beat `Softmax_CE` (`98.09%`).
+- **Chess SOTA Value-Loss Showdown (`H49a`, `V14 HalfKAv2_hm 1024`, 3 Seeds `801–803`, `600g` pooled H2H/matchup, [results/exp_h49a_chess_sota_losses.json](results/exp_h49a_chess_sota_losses.json)):** On identical G2 quiet datasets, zero-softmax `RatGN_c20` beat **every** SOTA value-loss baseline with statistical significance (`p < 0.008`): **`+180.2 ± 29.0` Elo** vs `B0_MSE` ($p = 6.3\times 10^{-48}$), **`+157.0 ± 28.4` Elo** vs **`HL-Gauss` 51-bin softmax** ($p = 2.1\times 10^{-35}$, `25%` faster GPU time), **`+91.2 ± 27.5` Elo** vs `Huber` ($p = 8.6\times 10^{-12}$), **`+44.8 ± 26.8` Elo** vs **`Symlog_GN`** (DreamerV3 equipped with our own unit-curvature normalization + GN Cholesky, $p = 9.1\times 10^{-4}$), and **`+35.4 ± 26.0` Elo** vs **`Sigmoid_WDL`** (Stockfish-style equipped with the same, $p = 0.0070$). All three unit-curvature GN losses beat `B0_MSE` by `+111` to `+180` Elo, directly validating the general unit-curvature decision-geometry principle, with `RatGN`'s inverse-quartic polynomial tails winning outright with zero `exp()`, `log()`, or softmax.
+- **Cross-Domain Supervised Transfer & Honest Boundary Conditions (`H48`, `H49b`, `H49c`):**
+  - **Wins (Small-$K$ Vision without BatchNorm):** Beat LR-controlled `Softmax_CE` and `MSE` on **MNIST** (`H48`: `99.40%` vs `99.23%`/`99.27%`, `2.5×` fewer steps at `lr=1e-3`, `N=500` `94.09%` vs `90.79%`) and **Fashion-MNIST** (`H49c`, 5 seeds: `92.90%` vs `92.69%`/`92.54%` LR-tuned Softmax; `N=1,000`: **`83.91%`** vs `83.25%` LR-tuned Softmax).
+  - **Mixed / Fails (Hard BatchNorm Vision & Large-$K$ `{-1,+1}` Imbalance):** On **Forest Covertype** (`H49c`, `K=7`), `RatGN_Chol` beat `MSE` (`+1.21%`) and won Epoch-1 speed (`+2.2%`), while LR-tuned `Softmax 3e-3` won final accuracy (`85.12%` vs `84.54%`). On **CIFAR-10 ResNet-18** (`H49b`, 3 seeds) and **20 Newsgroups** (`H49c`, `K=20`), naive `{-1, +1}` `RatGN (c=2.0)` trailed plain zero-softmax `MSE` (`92.35%` vs **`92.81%`** on CIFAR-10; `69.35%` vs **`71.37%`** on 20 Newsgroups) and `Softmax_CE` (`92.49%` / `70.38%`), proving naive `{-1,+1}` targets suffer negative-class dominance (`90–95%` `-1`s) and target-tail squashing when no targets lie near `0`. (`RatGN_SkipEasy50` cut ResNet-18 GPU time `22–31%` and beat full `RatGN` `+2.01%` on `N=5k`, though dropping 50% of chess positions lost `-85.7` Elo vs full `RatGN`.)
 
 ```bash
 # Reproduce the 3-seed V14/V17 0 -> 2,400+ RatGN vs MSE proof (H47)
 python experiments/exp_h47_ratgn_zero_to_2400_proof.py --seeds 701,702,703 --gens 3
 
-# Reproduce the 3-seed V13 HalfKP-256 cross-architecture confirmation (H47b, ~2 min)
-python experiments/exp_h47b_v13_ratgn_3seed.py
+# Reproduce the 3-seed Chess SOTA Value-Loss Showdown vs HL-Gauss / Symlog / Sigmoid-WDL (H49a)
+python experiments/exp_h49a_chess_sota_losses.py --seeds 801,802,803
 
-# Reproduce the 5-seed MNIST non-chess transfer benchmark (H48)
+# Reproduce the cross-domain supervised benchmarks (H48 MNIST, H49b CIFAR-10, H49c Fashion-MNIST/Covertype/20NG)
 python experiments/exp_h48_mnist_ratgn.py
+python experiments/exp_h49b_cifar10_ratgn.py
+python experiments/exp_h49c_other_classification_ratgn.py
 ```
 
 ---
