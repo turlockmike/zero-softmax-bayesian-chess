@@ -1,0 +1,933 @@
+{
+  "experiment": "H50b_postmortem_blunder_coach",
+  "config": {
+    "seeds": "951,952,953",
+    "g1_games": 2560,
+    "g2_d5_games": 3072,
+    "epochs": 8,
+    "fast_node_frac": 0.7,
+    "deep_depth": 7,
+    "deep_node_limit": 80000
+  },
+  "seeds": {
+    "951": {
+      "target_nodes": 5758587929,
+      "arms": {
+        "C0_Std_d5": {
+          "games": 3072,
+          "positions": 340227,
+          "nodes": 5758587929,
+          "node_ratio": 1.0,
+          "datagen_sec": 182.36,
+          "train_sec": 9.18,
+          "d7_val_mse": 0.016942,
+          "d7_val_mse_crit": 0.004101,
+          "relabel_stats": null
+        },
+        "C1_Fast_d4": {
+          "games": 8963,
+          "positions": 977915,
+          "nodes": 5748807167,
+          "node_ratio": 0.9983,
+          "datagen_sec": 252.56,
+          "train_sec": 25.45,
+          "d7_val_mse": 0.015814,
+          "d7_val_mse_crit": 0.004222,
+          "relabel_stats": null
+        },
+        "C2_Deep_d6": {
+          "games": 1184,
+          "positions": 127549,
+          "nodes": 5834676154,
+          "node_ratio": 1.0132,
+          "datagen_sec": 173.68,
+          "train_sec": 3.54,
+          "d7_val_mse": 0.017474,
+          "d7_val_mse_crit": 0.004287,
+          "relabel_stats": null
+        },
+        "A1_BlunderCoach": {
+          "games": 6279,
+          "positions": 682962,
+          "nodes": 5763142896,
+          "node_ratio": 1.0008,
+          "datagen_sec": 227.75,
+          "train_sec": 17.87,
+          "d7_val_mse": 0.016161,
+          "d7_val_mse_crit": 0.003804,
+          "relabel_stats": {
+            "n_relabeled": 30218,
+            "relabel_pct": 4.42,
+            "relabel_nodes": 1733005487,
+            "relabel_sec": 45.42,
+            "mean_abs_shift": 0.1629,
+            "big_shift_ge015_pct": 28.01
+          }
+        },
+        "A2_RandDeepCoach": {
+          "games": 6279,
+          "positions": 682962,
+          "nodes": 5759913693,
+          "node_ratio": 1.0002,
+          "datagen_sec": 226.04,
+          "train_sec": 17.85,
+          "d7_val_mse": 0.015866,
+          "d7_val_mse_crit": 0.003842,
+          "relabel_stats": {
+            "n_relabeled": 33721,
+            "relabel_pct": 4.94,
+            "relabel_nodes": 1729776284,
+            "relabel_sec": 43.71,
+            "mean_abs_shift": 0.079,
+            "big_shift_ge015_pct": 9.51
+          }
+        }
+      },
+      "h2h_vs_C0": {
+        "C1_Fast_d4": {
+          "wins": 103,
+          "draws": 20,
+          "losses": 77,
+          "cap_draws": 12,
+          "score_pct": 56.5,
+          "elo": 45.4,
+          "ci95": 46.9,
+          "z": 1.93,
+          "p_val": 0.05332,
+          "ptnml": [
+            13,
+            12,
+            40,
+            6,
+            29
+          ],
+          "sec": 6.2
+        },
+        "C2_Deep_d6": {
+          "wins": 82,
+          "draws": 24,
+          "losses": 94,
+          "cap_draws": 16,
+          "score_pct": 47.0,
+          "elo": -20.9,
+          "ci95": 45.1,
+          "z": -0.91,
+          "p_val": 0.3606,
+          "ptnml": [
+            21,
+            13,
+            39,
+            11,
+            16
+          ],
+          "sec": 6.2
+        },
+        "A1_BlunderCoach": {
+          "wins": 113,
+          "draws": 22,
+          "losses": 65,
+          "cap_draws": 16,
+          "score_pct": 62.0,
+          "elo": 85.0,
+          "ci95": 50.1,
+          "z": 3.49,
+          "p_val": 0.0004778,
+          "ptnml": [
+            14,
+            6,
+            31,
+            16,
+            33
+          ],
+          "sec": 6.4
+        },
+        "A2_RandDeepCoach": {
+          "wins": 111,
+          "draws": 24,
+          "losses": 65,
+          "cap_draws": 21,
+          "score_pct": 61.5,
+          "elo": 81.4,
+          "ci95": 44.1,
+          "z": 3.78,
+          "p_val": 0.0001587,
+          "ptnml": [
+            9,
+            7,
+            40,
+            17,
+            27
+          ],
+          "sec": 6.5
+        }
+      },
+      "h2h_vs_C1": {
+        "C2_Deep_d6": {
+          "wins": 58,
+          "draws": 26,
+          "losses": 116,
+          "cap_draws": 21,
+          "score_pct": 35.5,
+          "elo": -103.7,
+          "ci95": 46.8,
+          "z": -4.64,
+          "p_val": 3.402e-06,
+          "ptnml": [
+            33,
+            15,
+            38,
+            5,
+            9
+          ],
+          "sec": 6.2
+        },
+        "A1_BlunderCoach": {
+          "wins": 117,
+          "draws": 21,
+          "losses": 62,
+          "cap_draws": 13,
+          "score_pct": 63.75,
+          "elo": 98.1,
+          "ci95": 47.6,
+          "z": 4.29,
+          "p_val": 1.79e-05,
+          "ptnml": [
+            10,
+            5,
+            39,
+            12,
+            34
+          ],
+          "sec": 6.3
+        },
+        "A2_RandDeepCoach": {
+          "wins": 99,
+          "draws": 29,
+          "losses": 72,
+          "cap_draws": 21,
+          "score_pct": 56.75,
+          "elo": 47.2,
+          "ci95": 43.7,
+          "z": 2.15,
+          "p_val": 0.03133,
+          "ptnml": [
+            11,
+            11,
+            42,
+            12,
+            24
+          ],
+          "sec": 6.5
+        }
+      },
+      "h2h_A1_vs_A2": {
+        "wins": 106,
+        "draws": 32,
+        "losses": 62,
+        "cap_draws": 22,
+        "score_pct": 61.0,
+        "elo": 77.7,
+        "ci95": 47.6,
+        "z": 3.33,
+        "p_val": 0.0008624,
+        "ptnml": [
+          10,
+          13,
+          31,
+          15,
+          31
+        ],
+        "sec": 6.7
+      }
+    },
+    "952": {
+      "target_nodes": 5201364431,
+      "arms": {
+        "C0_Std_d5": {
+          "games": 3072,
+          "positions": 345744,
+          "nodes": 5201364431,
+          "node_ratio": 1.0,
+          "datagen_sec": 175.28,
+          "train_sec": 9.51,
+          "d7_val_mse": 0.020152,
+          "d7_val_mse_crit": 0.005501,
+          "relabel_stats": null
+        },
+        "C1_Fast_d4": {
+          "games": 8981,
+          "positions": 961182,
+          "nodes": 5197782526,
+          "node_ratio": 0.9993,
+          "datagen_sec": 262.35,
+          "train_sec": 25.4,
+          "d7_val_mse": 0.018441,
+          "d7_val_mse_crit": 0.005795,
+          "relabel_stats": null
+        },
+        "C2_Deep_d6": {
+          "games": 1200,
+          "positions": 127386,
+          "nodes": 5215262091,
+          "node_ratio": 1.0027,
+          "datagen_sec": 157.39,
+          "train_sec": 3.49,
+          "d7_val_mse": 0.020052,
+          "d7_val_mse_crit": 0.006288,
+          "relabel_stats": null
+        },
+        "A1_BlunderCoach": {
+          "games": 6251,
+          "positions": 671954,
+          "nodes": 5216571574,
+          "node_ratio": 1.0029,
+          "datagen_sec": 223.58,
+          "train_sec": 17.79,
+          "d7_val_mse": 0.018882,
+          "d7_val_mse_crit": 0.005768,
+          "relabel_stats": {
+            "n_relabeled": 31354,
+            "relabel_pct": 4.67,
+            "relabel_nodes": 1581064386,
+            "relabel_sec": 41.04,
+            "mean_abs_shift": 0.1748,
+            "big_shift_ge015_pct": 36.11
+          }
+        },
+        "A2_RandDeepCoach": {
+          "games": 6251,
+          "positions": 671954,
+          "nodes": 5200925644,
+          "node_ratio": 0.9999,
+          "datagen_sec": 222.75,
+          "train_sec": 17.79,
+          "d7_val_mse": 0.018588,
+          "d7_val_mse_crit": 0.005819,
+          "relabel_stats": {
+            "n_relabeled": 35297,
+            "relabel_pct": 5.25,
+            "relabel_nodes": 1565418456,
+            "relabel_sec": 40.2,
+            "mean_abs_shift": 0.0834,
+            "big_shift_ge015_pct": 11.91
+          }
+        }
+      },
+      "h2h_vs_C0": {
+        "C1_Fast_d4": {
+          "wins": 107,
+          "draws": 19,
+          "losses": 74,
+          "cap_draws": 14,
+          "score_pct": 58.25,
+          "elo": 57.9,
+          "ci95": 47.8,
+          "z": 2.43,
+          "p_val": 0.01497,
+          "ptnml": [
+            15,
+            6,
+            39,
+            11,
+            29
+          ],
+          "sec": 6.4
+        },
+        "C2_Deep_d6": {
+          "wins": 67,
+          "draws": 22,
+          "losses": 111,
+          "cap_draws": 18,
+          "score_pct": 39.0,
+          "elo": -77.7,
+          "ci95": 47.0,
+          "z": -3.37,
+          "p_val": 0.0007483,
+          "ptnml": [
+            31,
+            11,
+            41,
+            5,
+            12
+          ],
+          "sec": 6.5
+        },
+        "A1_BlunderCoach": {
+          "wins": 115,
+          "draws": 11,
+          "losses": 74,
+          "cap_draws": 9,
+          "score_pct": 60.25,
+          "elo": 72.2,
+          "ci95": 51.2,
+          "z": 2.87,
+          "p_val": 0.004118,
+          "ptnml": [
+            16,
+            5,
+            37,
+            6,
+            36
+          ],
+          "sec": 6.4
+        },
+        "A2_RandDeepCoach": {
+          "wins": 99,
+          "draws": 18,
+          "losses": 83,
+          "cap_draws": 18,
+          "score_pct": 54.0,
+          "elo": 27.9,
+          "ci95": 44.3,
+          "z": 1.25,
+          "p_val": 0.213,
+          "ptnml": [
+            14,
+            10,
+            45,
+            8,
+            23
+          ],
+          "sec": 6.0
+        }
+      },
+      "h2h_vs_C1": {
+        "C2_Deep_d6": {
+          "wins": 54,
+          "draws": 17,
+          "losses": 129,
+          "cap_draws": 8,
+          "score_pct": 31.25,
+          "elo": -137.0,
+          "ci95": 50.7,
+          "z": -5.92,
+          "p_val": 3.166e-09,
+          "ptnml": [
+            43,
+            9,
+            35,
+            6,
+            7
+          ],
+          "sec": 5.9
+        },
+        "A1_BlunderCoach": {
+          "wins": 99,
+          "draws": 23,
+          "losses": 78,
+          "cap_draws": 16,
+          "score_pct": 55.25,
+          "elo": 36.6,
+          "ci95": 47.6,
+          "z": 1.53,
+          "p_val": 0.1261,
+          "ptnml": [
+            16,
+            11,
+            35,
+            12,
+            26
+          ],
+          "sec": 5.8
+        },
+        "A2_RandDeepCoach": {
+          "wins": 84,
+          "draws": 28,
+          "losses": 88,
+          "cap_draws": 19,
+          "score_pct": 49.0,
+          "elo": -6.9,
+          "ci95": 45.9,
+          "z": -0.3,
+          "p_val": 0.7654,
+          "ptnml": [
+            21,
+            11,
+            36,
+            15,
+            17
+          ],
+          "sec": 5.7
+        }
+      },
+      "h2h_A1_vs_A2": {
+        "wins": 97,
+        "draws": 25,
+        "losses": 78,
+        "cap_draws": 19,
+        "score_pct": 54.75,
+        "elo": 33.1,
+        "ci95": 51.8,
+        "z": 1.27,
+        "p_val": 0.2039,
+        "ptnml": [
+          21,
+          10,
+          28,
+          11,
+          30
+        ],
+        "sec": 6.1
+      }
+    },
+    "953": {
+      "target_nodes": 5179426667,
+      "arms": {
+        "C0_Std_d5": {
+          "games": 3072,
+          "positions": 346150,
+          "nodes": 5179426667,
+          "node_ratio": 1.0,
+          "datagen_sec": 168.85,
+          "train_sec": 9.67,
+          "d7_val_mse": 0.017822,
+          "d7_val_mse_crit": 0.005443,
+          "relabel_stats": null
+        },
+        "C1_Fast_d4": {
+          "games": 9136,
+          "positions": 970429,
+          "nodes": 5174743947,
+          "node_ratio": 0.9991,
+          "datagen_sec": 243.11,
+          "train_sec": 26.06,
+          "d7_val_mse": 0.015962,
+          "d7_val_mse_crit": 0.005161,
+          "relabel_stats": null
+        },
+        "C2_Deep_d6": {
+          "games": 1152,
+          "positions": 126583,
+          "nodes": 5165970978,
+          "node_ratio": 0.9974,
+          "datagen_sec": 158.92,
+          "train_sec": 3.58,
+          "d7_val_mse": 0.017845,
+          "d7_val_mse_crit": 0.00524,
+          "relabel_stats": null
+        },
+        "A1_BlunderCoach": {
+          "games": 6392,
+          "positions": 681498,
+          "nodes": 5175681146,
+          "node_ratio": 0.9993,
+          "datagen_sec": 216.67,
+          "train_sec": 18.3,
+          "d7_val_mse": 0.016025,
+          "d7_val_mse_crit": 0.005044,
+          "relabel_stats": {
+            "n_relabeled": 29696,
+            "relabel_pct": 4.36,
+            "relabel_nodes": 1552018845,
+            "relabel_sec": 41.69,
+            "mean_abs_shift": 0.1798,
+            "big_shift_ge015_pct": 37.59
+          }
+        },
+        "A2_RandDeepCoach": {
+          "games": 6392,
+          "positions": 681498,
+          "nodes": 5180614404,
+          "node_ratio": 1.0002,
+          "datagen_sec": 216.7,
+          "train_sec": 18.23,
+          "d7_val_mse": 0.015994,
+          "d7_val_mse_crit": 0.005212,
+          "relabel_stats": {
+            "n_relabeled": 35777,
+            "relabel_pct": 5.25,
+            "relabel_nodes": 1556952103,
+            "relabel_sec": 41.72,
+            "mean_abs_shift": 0.083,
+            "big_shift_ge015_pct": 12.23
+          }
+        }
+      },
+      "h2h_vs_C0": {
+        "C1_Fast_d4": {
+          "wins": 104,
+          "draws": 24,
+          "losses": 72,
+          "cap_draws": 17,
+          "score_pct": 58.0,
+          "elo": 56.1,
+          "ci95": 45.8,
+          "z": 2.46,
+          "p_val": 0.01396,
+          "ptnml": [
+            12,
+            10,
+            39,
+            12,
+            27
+          ],
+          "sec": 5.9
+        },
+        "C2_Deep_d6": {
+          "wins": 81,
+          "draws": 33,
+          "losses": 86,
+          "cap_draws": 20,
+          "score_pct": 48.75,
+          "elo": -8.7,
+          "ci95": 46.0,
+          "z": -0.37,
+          "p_val": 0.7098,
+          "ptnml": [
+            21,
+            13,
+            32,
+            18,
+            16
+          ],
+          "sec": 5.8
+        },
+        "A1_BlunderCoach": {
+          "wins": 123,
+          "draws": 22,
+          "losses": 55,
+          "cap_draws": 15,
+          "score_pct": 67.0,
+          "elo": 123.0,
+          "ci95": 46.1,
+          "z": 5.72,
+          "p_val": 1.046e-08,
+          "ptnml": [
+            5,
+            8,
+            37,
+            14,
+            36
+          ],
+          "sec": 6.1
+        },
+        "A2_RandDeepCoach": {
+          "wins": 112,
+          "draws": 21,
+          "losses": 67,
+          "cap_draws": 18,
+          "score_pct": 61.25,
+          "elo": 79.5,
+          "ci95": 46.9,
+          "z": 3.47,
+          "p_val": 0.0005256,
+          "ptnml": [
+            11,
+            7,
+            39,
+            12,
+            31
+          ],
+          "sec": 6.0
+        }
+      },
+      "h2h_vs_C1": {
+        "C2_Deep_d6": {
+          "wins": 65,
+          "draws": 19,
+          "losses": 116,
+          "cap_draws": 14,
+          "score_pct": 37.25,
+          "elo": -90.6,
+          "ci95": 41.5,
+          "z": -4.5,
+          "p_val": 6.7e-06,
+          "ptnml": [
+            29,
+            10,
+            49,
+            7,
+            5
+          ],
+          "sec": 5.9
+        },
+        "A1_BlunderCoach": {
+          "wins": 114,
+          "draws": 14,
+          "losses": 72,
+          "cap_draws": 10,
+          "score_pct": 60.5,
+          "elo": 74.1,
+          "ci95": 47.0,
+          "z": 3.2,
+          "p_val": 0.001366,
+          "ptnml": [
+            12,
+            5,
+            44,
+            7,
+            32
+          ],
+          "sec": 5.9
+        },
+        "A2_RandDeepCoach": {
+          "wins": 94,
+          "draws": 23,
+          "losses": 83,
+          "cap_draws": 13,
+          "score_pct": 52.75,
+          "elo": 19.1,
+          "ci95": 43.1,
+          "z": 0.88,
+          "p_val": 0.3806,
+          "ptnml": [
+            17,
+            5,
+            45,
+            16,
+            17
+          ],
+          "sec": 5.7
+        }
+      },
+      "h2h_A1_vs_A2": {
+        "wins": 96,
+        "draws": 24,
+        "losses": 80,
+        "cap_draws": 15,
+        "score_pct": 54.0,
+        "elo": 27.9,
+        "ci95": 44.8,
+        "z": 1.23,
+        "p_val": 0.2186,
+        "ptnml": [
+          14,
+          12,
+          41,
+          10,
+          23
+        ],
+        "sec": 6.5
+      }
+    }
+  },
+  "pooled_summary": {
+    "C0_Std_d5": {
+      "mean_games": 3072.0,
+      "mean_positions": 344040.3,
+      "mean_node_ratio": 1.0,
+      "mean_d7_val_mse": 0.018305,
+      "mean_d7_val_mse_crit": 0.005015
+    },
+    "C1_Fast_d4": {
+      "mean_games": 9026.7,
+      "mean_positions": 969842.0,
+      "mean_node_ratio": 0.9989,
+      "mean_d7_val_mse": 0.016739,
+      "mean_d7_val_mse_crit": 0.005059,
+      "pooled_vs_C0": {
+        "games": 600,
+        "wins": 314,
+        "draws": 63,
+        "losses": 223,
+        "cap_draws": 43,
+        "score_pct": 57.58,
+        "elo": 53.1,
+        "ci95": 26.8,
+        "z": 3.95,
+        "p_val": 7.866e-05,
+        "ptnml": [
+          40,
+          28,
+          118,
+          29,
+          85
+        ],
+        "per_seed_elos": [
+          45.4,
+          57.9,
+          56.1
+        ]
+      }
+    },
+    "C2_Deep_d6": {
+      "mean_games": 1178.7,
+      "mean_positions": 127172.7,
+      "mean_node_ratio": 1.0044,
+      "mean_d7_val_mse": 0.018457,
+      "mean_d7_val_mse_crit": 0.005272,
+      "pooled_vs_C0": {
+        "games": 600,
+        "wins": 230,
+        "draws": 79,
+        "losses": 291,
+        "cap_draws": 54,
+        "score_pct": 44.92,
+        "elo": -35.4,
+        "ci95": 26.4,
+        "z": -2.65,
+        "p_val": 0.007959,
+        "ptnml": [
+          73,
+          37,
+          112,
+          34,
+          44
+        ],
+        "per_seed_elos": [
+          -20.9,
+          -77.7,
+          -8.7
+        ]
+      },
+      "pooled_vs_C1": {
+        "games": 600,
+        "wins": 177,
+        "draws": 62,
+        "losses": 361,
+        "cap_draws": 43,
+        "score_pct": 34.67,
+        "elo": -110.1,
+        "ci95": 26.5,
+        "z": -8.73,
+        "p_val": 2.637e-18,
+        "ptnml": [
+          105,
+          34,
+          122,
+          18,
+          21
+        ],
+        "per_seed_elos": [
+          -103.7,
+          -137.0,
+          -90.6
+        ]
+      }
+    },
+    "A1_BlunderCoach": {
+      "mean_games": 6307.3,
+      "mean_positions": 678804.7,
+      "mean_node_ratio": 1.001,
+      "mean_d7_val_mse": 0.017023,
+      "mean_d7_val_mse_crit": 0.004872,
+      "pooled_vs_C0": {
+        "games": 600,
+        "wins": 351,
+        "draws": 55,
+        "losses": 194,
+        "cap_draws": 40,
+        "score_pct": 63.08,
+        "elo": 93.1,
+        "ci95": 28.2,
+        "z": 6.79,
+        "p_val": 1.12e-11,
+        "ptnml": [
+          35,
+          19,
+          105,
+          36,
+          105
+        ],
+        "per_seed_elos": [
+          85.0,
+          72.2,
+          123.0
+        ]
+      },
+      "pooled_vs_C1": {
+        "games": 600,
+        "wins": 330,
+        "draws": 58,
+        "losses": 212,
+        "cap_draws": 39,
+        "score_pct": 59.83,
+        "elo": 69.2,
+        "ci95": 27.2,
+        "z": 5.14,
+        "p_val": 2.77e-07,
+        "ptnml": [
+          38,
+          21,
+          118,
+          31,
+          92
+        ],
+        "per_seed_elos": [
+          98.1,
+          36.6,
+          74.1
+        ]
+      }
+    },
+    "A2_RandDeepCoach": {
+      "mean_games": 6307.3,
+      "mean_positions": 678804.7,
+      "mean_node_ratio": 1.0001,
+      "mean_d7_val_mse": 0.016816,
+      "mean_d7_val_mse_crit": 0.004958,
+      "pooled_vs_C0": {
+        "games": 600,
+        "wins": 322,
+        "draws": 63,
+        "losses": 215,
+        "cap_draws": 57,
+        "score_pct": 58.92,
+        "elo": 62.6,
+        "ci95": 25.9,
+        "z": 4.86,
+        "p_val": 1.166e-06,
+        "ptnml": [
+          34,
+          24,
+          124,
+          37,
+          81
+        ],
+        "per_seed_elos": [
+          81.4,
+          27.9,
+          79.5
+        ]
+      },
+      "pooled_vs_C1": {
+        "games": 600,
+        "wins": 277,
+        "draws": 80,
+        "losses": 243,
+        "cap_draws": 53,
+        "score_pct": 52.83,
+        "elo": 19.7,
+        "ci95": 25.4,
+        "z": 1.53,
+        "p_val": 0.1268,
+        "ptnml": [
+          49,
+          27,
+          123,
+          43,
+          58
+        ],
+        "per_seed_elos": [
+          47.2,
+          -6.9,
+          19.1
+        ]
+      }
+    },
+    "A1_vs_A2": {
+      "games": 600,
+      "wins": 299,
+      "draws": 81,
+      "losses": 220,
+      "cap_draws": 56,
+      "score_pct": 56.58,
+      "elo": 46.0,
+      "ci95": 27.6,
+      "z": 3.31,
+      "p_val": 0.0009181,
+      "ptnml": [
+        45,
+        35,
+        100,
+        36,
+        84
+      ],
+      "per_seed_elos": [
+        77.7,
+        33.1,
+        27.9
+      ]
+    }
+  }
+}

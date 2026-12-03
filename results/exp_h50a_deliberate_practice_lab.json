@@ -1,0 +1,923 @@
+{
+  "experiment": "H50a_deliberate_practice_equal_nodes",
+  "config": {
+    "seeds": "901,902,903",
+    "g1_games": 2560,
+    "g2_games": 3072,
+    "epochs": 8,
+    "spawn_prob": 0.5,
+    "top_frac": 0.15,
+    "min_rem_plies": 12
+  },
+  "seeds": {
+    "901": {
+      "target_nodes": 5207139774,
+      "arms": {
+        "C0_Move1": {
+          "games": 3072,
+          "positions": 348514,
+          "nodes": 5207139774,
+          "node_ratio": 1.0,
+          "mates_pct": 51.73,
+          "datagen_sec": 173.89,
+          "train_sec": 10.61,
+          "mean_abs_vpv_data": 0.2079,
+          "shared_val_mse": 0.022919,
+          "shared_val_mse_crit": 0.015921,
+          "pool_stats": {
+            "pool_n": 0
+          }
+        },
+        "C1_RandMid": {
+          "games": 3639,
+          "positions": 415944,
+          "nodes": 5203321047,
+          "node_ratio": 0.9993,
+          "mates_pct": 43.47,
+          "datagen_sec": 181.15,
+          "train_sec": 13.11,
+          "mean_abs_vpv_data": 0.2109,
+          "shared_val_mse": 0.023329,
+          "shared_val_mse_crit": 0.015806,
+          "pool_stats": {
+            "pool_n": 261963,
+            "mean_abs_vpv": 0.2129,
+            "mean_ep_var": 0.00044,
+            "mean_surprise": 0.0623,
+            "mean_rem_plies": 74.7
+          }
+        },
+        "A1_MarginOnly": {
+          "games": 3300,
+          "positions": 378436,
+          "nodes": 5220214581,
+          "node_ratio": 1.0025,
+          "mates_pct": 46.12,
+          "datagen_sec": 180.37,
+          "train_sec": 11.61,
+          "mean_abs_vpv_data": 0.2063,
+          "shared_val_mse": 0.022759,
+          "shared_val_mse_crit": 0.015707,
+          "pool_stats": {
+            "pool_n": 39294,
+            "mean_abs_vpv": 0.0065,
+            "mean_ep_var": 0.00023,
+            "mean_surprise": 0.0243,
+            "mean_rem_plies": 95.5
+          }
+        },
+        "A2_BayesDP": {
+          "games": 3518,
+          "positions": 390784,
+          "nodes": 5203760392,
+          "node_ratio": 0.9994,
+          "mates_pct": 50.4,
+          "datagen_sec": 181.16,
+          "train_sec": 12.11,
+          "mean_abs_vpv_data": 0.2123,
+          "shared_val_mse": 0.023065,
+          "shared_val_mse_crit": 0.01573,
+          "pool_stats": {
+            "pool_n": 39294,
+            "mean_abs_vpv": 0.0201,
+            "mean_ep_var": 0.00044,
+            "mean_surprise": 0.04,
+            "mean_rem_plies": 86.2
+          }
+        },
+        "A3_SurpriseDP": {
+          "games": 3584,
+          "positions": 402174,
+          "nodes": 5173522393,
+          "node_ratio": 0.9935,
+          "mates_pct": 47.27,
+          "datagen_sec": 176.98,
+          "train_sec": 12.65,
+          "mean_abs_vpv_data": 0.2046,
+          "shared_val_mse": 0.023231,
+          "shared_val_mse_crit": 0.016008,
+          "pool_stats": {
+            "pool_n": 39294,
+            "mean_abs_vpv": 0.0398,
+            "mean_ep_var": 0.00039,
+            "mean_surprise": 0.0809,
+            "mean_rem_plies": 78.9
+          }
+        }
+      },
+      "h2h_vs_C0": {
+        "C1_RandMid": {
+          "wins": 109,
+          "draws": 19,
+          "losses": 72,
+          "cap_draws": 13,
+          "score_pct": 59.25,
+          "elo": 65.0,
+          "ci95": 45.6,
+          "z": 2.88,
+          "p_val": 0.003967,
+          "ptnml": [
+            10,
+            10,
+            43,
+            7,
+            30
+          ],
+          "sec": 6.1
+        },
+        "A1_MarginOnly": {
+          "wins": 103,
+          "draws": 20,
+          "losses": 77,
+          "cap_draws": 15,
+          "score_pct": 56.5,
+          "elo": 45.4,
+          "ci95": 46.9,
+          "z": 1.93,
+          "p_val": 0.05332,
+          "ptnml": [
+            15,
+            8,
+            40,
+            10,
+            27
+          ],
+          "sec": 6.1
+        },
+        "A2_BayesDP": {
+          "wins": 92,
+          "draws": 20,
+          "losses": 88,
+          "cap_draws": 16,
+          "score_pct": 51.0,
+          "elo": 6.9,
+          "ci95": 46.2,
+          "z": 0.3,
+          "p_val": 0.7666,
+          "ptnml": [
+            18,
+            12,
+            40,
+            8,
+            22
+          ],
+          "sec": 6.2
+        },
+        "A3_SurpriseDP": {
+          "wins": 86,
+          "draws": 26,
+          "losses": 88,
+          "cap_draws": 21,
+          "score_pct": 49.5,
+          "elo": -3.5,
+          "ci95": 46.2,
+          "z": -0.15,
+          "p_val": 0.8821,
+          "ptnml": [
+            21,
+            10,
+            37,
+            14,
+            18
+          ],
+          "sec": 6.3
+        }
+      },
+      "h2h_vs_C1": {
+        "A1_MarginOnly": {
+          "wins": 82,
+          "draws": 25,
+          "losses": 93,
+          "cap_draws": 12,
+          "score_pct": 47.25,
+          "elo": -19.1,
+          "ci95": 44.4,
+          "z": -0.85,
+          "p_val": 0.3953,
+          "ptnml": [
+            20,
+            13,
+            41,
+            10,
+            16
+          ],
+          "sec": 6.4
+        },
+        "A2_BayesDP": {
+          "wins": 78,
+          "draws": 22,
+          "losses": 100,
+          "cap_draws": 14,
+          "score_pct": 44.5,
+          "elo": -38.4,
+          "ci95": 45.6,
+          "z": -1.67,
+          "p_val": 0.09429,
+          "ptnml": [
+            24,
+            12,
+            41,
+            8,
+            15
+          ],
+          "sec": 6.5
+        },
+        "A3_SurpriseDP": {
+          "wins": 77,
+          "draws": 16,
+          "losses": 107,
+          "cap_draws": 14,
+          "score_pct": 42.5,
+          "elo": -52.5,
+          "ci95": 47.7,
+          "z": -2.21,
+          "p_val": 0.02735,
+          "ptnml": [
+            29,
+            9,
+            40,
+            7,
+            15
+          ],
+          "sec": 6.5
+        }
+      }
+    },
+    "902": {
+      "target_nodes": 5287714261,
+      "arms": {
+        "C0_Move1": {
+          "games": 3072,
+          "positions": 358914,
+          "nodes": 5287714261,
+          "node_ratio": 1.0,
+          "mates_pct": 48.67,
+          "datagen_sec": 182.4,
+          "train_sec": 11.09,
+          "mean_abs_vpv_data": 0.2011,
+          "shared_val_mse": 0.024115,
+          "shared_val_mse_crit": 0.017438,
+          "pool_stats": {
+            "pool_n": 0
+          }
+        },
+        "C1_RandMid": {
+          "games": 3644,
+          "positions": 418815,
+          "nodes": 5280467411,
+          "node_ratio": 0.9986,
+          "mates_pct": 43.3,
+          "datagen_sec": 189.24,
+          "train_sec": 13.62,
+          "mean_abs_vpv_data": 0.2076,
+          "shared_val_mse": 0.02421,
+          "shared_val_mse_crit": 0.017822,
+          "pool_stats": {
+            "pool_n": 263192,
+            "mean_abs_vpv": 0.219,
+            "mean_ep_var": 0.00042,
+            "mean_surprise": 0.0635,
+            "mean_rem_plies": 74.3
+          }
+        },
+        "A1_MarginOnly": {
+          "games": 3328,
+          "positions": 386001,
+          "nodes": 5240295116,
+          "node_ratio": 0.991,
+          "mates_pct": 47.48,
+          "datagen_sec": 188.6,
+          "train_sec": 11.85,
+          "mean_abs_vpv_data": 0.2069,
+          "shared_val_mse": 0.024257,
+          "shared_val_mse_crit": 0.017793,
+          "pool_stats": {
+            "pool_n": 39478,
+            "mean_abs_vpv": 0.0094,
+            "mean_ep_var": 0.00026,
+            "mean_surprise": 0.0334,
+            "mean_rem_plies": 94.6
+          }
+        },
+        "A2_BayesDP": {
+          "games": 3539,
+          "positions": 407976,
+          "nodes": 5292365545,
+          "node_ratio": 1.0009,
+          "mates_pct": 46.82,
+          "datagen_sec": 193.07,
+          "train_sec": 12.61,
+          "mean_abs_vpv_data": 0.207,
+          "shared_val_mse": 0.024466,
+          "shared_val_mse_crit": 0.017832,
+          "pool_stats": {
+            "pool_n": 39478,
+            "mean_abs_vpv": 0.0238,
+            "mean_ep_var": 0.00045,
+            "mean_surprise": 0.0475,
+            "mean_rem_plies": 83.3
+          }
+        },
+        "A3_SurpriseDP": {
+          "games": 3508,
+          "positions": 415992,
+          "nodes": 5297360884,
+          "node_ratio": 1.0018,
+          "mates_pct": 41.48,
+          "datagen_sec": 188.26,
+          "train_sec": 12.95,
+          "mean_abs_vpv_data": 0.2004,
+          "shared_val_mse": 0.024198,
+          "shared_val_mse_crit": 0.01788,
+          "pool_stats": {
+            "pool_n": 39478,
+            "mean_abs_vpv": 0.0357,
+            "mean_ep_var": 0.00038,
+            "mean_surprise": 0.0811,
+            "mean_rem_plies": 81.0
+          }
+        }
+      },
+      "h2h_vs_C0": {
+        "C1_RandMid": {
+          "wins": 88,
+          "draws": 19,
+          "losses": 93,
+          "cap_draws": 12,
+          "score_pct": 48.75,
+          "elo": -8.7,
+          "ci95": 45.8,
+          "z": -0.37,
+          "p_val": 0.7083,
+          "ptnml": [
+            23,
+            5,
+            43,
+            12,
+            17
+          ],
+          "sec": 6.3
+        },
+        "A1_MarginOnly": {
+          "wins": 79,
+          "draws": 26,
+          "losses": 95,
+          "cap_draws": 19,
+          "score_pct": 46.0,
+          "elo": -27.9,
+          "ci95": 41.7,
+          "z": -1.32,
+          "p_val": 0.1868,
+          "ptnml": [
+            17,
+            17,
+            45,
+            7,
+            14
+          ],
+          "sec": 6.1
+        },
+        "A2_BayesDP": {
+          "wins": 80,
+          "draws": 24,
+          "losses": 96,
+          "cap_draws": 18,
+          "score_pct": 46.0,
+          "elo": -27.9,
+          "ci95": 42.0,
+          "z": -1.31,
+          "p_val": 0.1898,
+          "ptnml": [
+            18,
+            15,
+            46,
+            7,
+            14
+          ],
+          "sec": 6.3
+        },
+        "A3_SurpriseDP": {
+          "wins": 117,
+          "draws": 11,
+          "losses": 72,
+          "cap_draws": 9,
+          "score_pct": 61.25,
+          "elo": 79.5,
+          "ci95": 50.2,
+          "z": 3.24,
+          "p_val": 0.001187,
+          "ptnml": [
+            14,
+            5,
+            39,
+            6,
+            36
+          ],
+          "sec": 6.0
+        }
+      },
+      "h2h_vs_C1": {
+        "A1_MarginOnly": {
+          "wins": 70,
+          "draws": 14,
+          "losses": 116,
+          "cap_draws": 13,
+          "score_pct": 38.5,
+          "elo": -81.4,
+          "ci95": 45.6,
+          "z": -3.65,
+          "p_val": 0.0002575,
+          "ptnml": [
+            32,
+            7,
+            45,
+            7,
+            9
+          ],
+          "sec": 5.9
+        },
+        "A2_BayesDP": {
+          "wins": 65,
+          "draws": 23,
+          "losses": 112,
+          "cap_draws": 17,
+          "score_pct": 38.25,
+          "elo": -83.2,
+          "ci95": 49.1,
+          "z": -3.48,
+          "p_val": 0.0005074,
+          "ptnml": [
+            32,
+            15,
+            35,
+            4,
+            14
+          ],
+          "sec": 6.2
+        },
+        "A3_SurpriseDP": {
+          "wins": 98,
+          "draws": 18,
+          "losses": 84,
+          "cap_draws": 15,
+          "score_pct": 53.5,
+          "elo": 24.4,
+          "ci95": 48.2,
+          "z": 1.0,
+          "p_val": 0.3173,
+          "ptnml": [
+            18,
+            10,
+            39,
+            6,
+            27
+          ],
+          "sec": 6.2
+        }
+      }
+    },
+    "903": {
+      "target_nodes": 5550616282,
+      "arms": {
+        "C0_Move1": {
+          "games": 3072,
+          "positions": 345781,
+          "nodes": 5550616282,
+          "node_ratio": 1.0,
+          "mates_pct": 54.65,
+          "datagen_sec": 175.67,
+          "train_sec": 10.92,
+          "mean_abs_vpv_data": 0.1887,
+          "shared_val_mse": 0.024112,
+          "shared_val_mse_crit": 0.017079,
+          "pool_stats": {
+            "pool_n": 0
+          }
+        },
+        "C1_RandMid": {
+          "games": 3901,
+          "positions": 424655,
+          "nodes": 5543996469,
+          "node_ratio": 0.9988,
+          "mates_pct": 49.09,
+          "datagen_sec": 184.43,
+          "train_sec": 13.69,
+          "mean_abs_vpv_data": 0.2058,
+          "shared_val_mse": 0.024009,
+          "shared_val_mse_crit": 0.017335,
+          "pool_stats": {
+            "pool_n": 263961,
+            "mean_abs_vpv": 0.1855,
+            "mean_ep_var": 0.00038,
+            "mean_surprise": 0.0592,
+            "mean_rem_plies": 74.6
+          }
+        },
+        "A1_MarginOnly": {
+          "games": 3379,
+          "positions": 377508,
+          "nodes": 5546786481,
+          "node_ratio": 0.9993,
+          "mates_pct": 51.14,
+          "datagen_sec": 183.65,
+          "train_sec": 11.32,
+          "mean_abs_vpv_data": 0.1939,
+          "shared_val_mse": 0.023809,
+          "shared_val_mse_crit": 0.016773,
+          "pool_stats": {
+            "pool_n": 39594,
+            "mean_abs_vpv": 0.0065,
+            "mean_ep_var": 0.00021,
+            "mean_surprise": 0.026,
+            "mean_rem_plies": 96.7
+          }
+        },
+        "A2_BayesDP": {
+          "games": 3639,
+          "positions": 399250,
+          "nodes": 5547512759,
+          "node_ratio": 0.9994,
+          "mates_pct": 51.88,
+          "datagen_sec": 187.12,
+          "train_sec": 12.18,
+          "mean_abs_vpv_data": 0.2019,
+          "shared_val_mse": 0.02386,
+          "shared_val_mse_crit": 0.017033,
+          "pool_stats": {
+            "pool_n": 39594,
+            "mean_abs_vpv": 0.0173,
+            "mean_ep_var": 0.00037,
+            "mean_surprise": 0.0401,
+            "mean_rem_plies": 83.6
+          }
+        },
+        "A3_SurpriseDP": {
+          "games": 3644,
+          "positions": 409536,
+          "nodes": 5553782451,
+          "node_ratio": 1.0006,
+          "mates_pct": 48.33,
+          "datagen_sec": 186.91,
+          "train_sec": 12.72,
+          "mean_abs_vpv_data": 0.1965,
+          "shared_val_mse": 0.024034,
+          "shared_val_mse_crit": 0.017243,
+          "pool_stats": {
+            "pool_n": 39594,
+            "mean_abs_vpv": 0.0301,
+            "mean_ep_var": 0.00033,
+            "mean_surprise": 0.0719,
+            "mean_rem_plies": 80.2
+          }
+        }
+      },
+      "h2h_vs_C0": {
+        "C1_RandMid": {
+          "wins": 89,
+          "draws": 22,
+          "losses": 89,
+          "cap_draws": 17,
+          "score_pct": 50.0,
+          "elo": -0.0,
+          "ci95": 43.2,
+          "z": 0.0,
+          "p_val": 1.0,
+          "ptnml": [
+            18,
+            8,
+            47,
+            10,
+            17
+          ],
+          "sec": 6.6
+        },
+        "A1_MarginOnly": {
+          "wins": 92,
+          "draws": 23,
+          "losses": 85,
+          "cap_draws": 15,
+          "score_pct": 51.75,
+          "elo": 12.2,
+          "ci95": 47.6,
+          "z": 0.5,
+          "p_val": 0.6138,
+          "ptnml": [
+            21,
+            6,
+            41,
+            9,
+            23
+          ],
+          "sec": 6.5
+        },
+        "A2_BayesDP": {
+          "wins": 83,
+          "draws": 22,
+          "losses": 95,
+          "cap_draws": 18,
+          "score_pct": 47.0,
+          "elo": -20.9,
+          "ci95": 46.7,
+          "z": -0.88,
+          "p_val": 0.3769,
+          "ptnml": [
+            25,
+            7,
+            39,
+            13,
+            16
+          ],
+          "sec": 6.2
+        },
+        "A3_SurpriseDP": {
+          "wins": 84,
+          "draws": 19,
+          "losses": 97,
+          "cap_draws": 11,
+          "score_pct": 46.75,
+          "elo": -22.6,
+          "ci95": 48.8,
+          "z": -0.92,
+          "p_val": 0.3596,
+          "ptnml": [
+            26,
+            8,
+            40,
+            5,
+            21
+          ],
+          "sec": 6.0
+        }
+      },
+      "h2h_vs_C1": {
+        "A1_MarginOnly": {
+          "wins": 91,
+          "draws": 31,
+          "losses": 78,
+          "cap_draws": 22,
+          "score_pct": 53.25,
+          "elo": 22.6,
+          "ci95": 42.2,
+          "z": 1.06,
+          "p_val": 0.2898,
+          "ptnml": [
+            15,
+            8,
+            42,
+            19,
+            16
+          ],
+          "sec": 6.4
+        },
+        "A2_BayesDP": {
+          "wins": 82,
+          "draws": 25,
+          "losses": 93,
+          "cap_draws": 13,
+          "score_pct": 47.25,
+          "elo": -19.1,
+          "ci95": 49.3,
+          "z": -0.77,
+          "p_val": 0.4433,
+          "ptnml": [
+            26,
+            11,
+            30,
+            14,
+            19
+          ],
+          "sec": 6.2
+        },
+        "A3_SurpriseDP": {
+          "wins": 76,
+          "draws": 20,
+          "losses": 104,
+          "cap_draws": 14,
+          "score_pct": 43.0,
+          "elo": -49.0,
+          "ci95": 45.5,
+          "z": -2.15,
+          "p_val": 0.03168,
+          "ptnml": [
+            27,
+            9,
+            41,
+            11,
+            12
+          ],
+          "sec": 6.5
+        }
+      }
+    }
+  },
+  "pooled_summary": {
+    "C0_Move1": {
+      "mean_games": 3072.0,
+      "mean_positions": 351069.7,
+      "mean_node_ratio": 1.0,
+      "mean_datagen_sec": 177.3,
+      "mean_shared_val_mse": 0.023715,
+      "mean_shared_val_mse_crit": 0.016813
+    },
+    "C1_RandMid": {
+      "mean_games": 3728.0,
+      "mean_positions": 419804.7,
+      "mean_node_ratio": 0.9989,
+      "mean_datagen_sec": 184.9,
+      "mean_shared_val_mse": 0.023849,
+      "mean_shared_val_mse_crit": 0.016988,
+      "pooled_vs_C0": {
+        "games": 600,
+        "wins": 286,
+        "draws": 60,
+        "losses": 254,
+        "cap_draws": 42,
+        "score_pct": 52.67,
+        "elo": 18.5,
+        "ci95": 25.8,
+        "z": 1.42,
+        "p_val": 0.1566,
+        "ptnml": [
+          51,
+          23,
+          133,
+          29,
+          64
+        ],
+        "per_seed_elos": [
+          65.0,
+          -8.7,
+          -0.0
+        ]
+      }
+    },
+    "A1_MarginOnly": {
+      "mean_games": 3335.7,
+      "mean_positions": 380648.3,
+      "mean_node_ratio": 0.9976,
+      "mean_datagen_sec": 184.2,
+      "mean_shared_val_mse": 0.023608,
+      "mean_shared_val_mse_crit": 0.016758,
+      "pooled_vs_C0": {
+        "games": 600,
+        "wins": 274,
+        "draws": 69,
+        "losses": 257,
+        "cap_draws": 49,
+        "score_pct": 51.42,
+        "elo": 9.8,
+        "ci95": 26.1,
+        "z": 0.74,
+        "p_val": 0.4585,
+        "ptnml": [
+          53,
+          31,
+          126,
+          26,
+          64
+        ],
+        "per_seed_elos": [
+          45.4,
+          -27.9,
+          12.2
+        ]
+      },
+      "pooled_vs_C1": {
+        "games": 600,
+        "wins": 243,
+        "draws": 70,
+        "losses": 287,
+        "cap_draws": 47,
+        "score_pct": 46.33,
+        "elo": -25.5,
+        "ci95": 25.3,
+        "z": -1.99,
+        "p_val": 0.04711,
+        "ptnml": [
+          67,
+          28,
+          128,
+          36,
+          41
+        ],
+        "per_seed_elos": [
+          -19.1,
+          -81.4,
+          22.6
+        ]
+      }
+    },
+    "A2_BayesDP": {
+      "mean_games": 3565.3,
+      "mean_positions": 399336.7,
+      "mean_node_ratio": 0.9999,
+      "mean_datagen_sec": 187.1,
+      "mean_shared_val_mse": 0.023797,
+      "mean_shared_val_mse_crit": 0.016865,
+      "pooled_vs_C0": {
+        "games": 600,
+        "wins": 255,
+        "draws": 66,
+        "losses": 279,
+        "cap_draws": 52,
+        "score_pct": 48.0,
+        "elo": -13.9,
+        "ci95": 25.8,
+        "z": -1.06,
+        "p_val": 0.2897,
+        "ptnml": [
+          61,
+          34,
+          125,
+          28,
+          52
+        ],
+        "per_seed_elos": [
+          6.9,
+          -27.9,
+          -20.9
+        ]
+      },
+      "pooled_vs_C1": {
+        "games": 600,
+        "wins": 225,
+        "draws": 70,
+        "losses": 305,
+        "cap_draws": 44,
+        "score_pct": 43.33,
+        "elo": -46.6,
+        "ci95": 27.5,
+        "z": -3.37,
+        "p_val": 0.00076,
+        "ptnml": [
+          82,
+          38,
+          106,
+          26,
+          48
+        ],
+        "per_seed_elos": [
+          -38.4,
+          -83.2,
+          -19.1
+        ]
+      }
+    },
+    "A3_SurpriseDP": {
+      "mean_games": 3578.7,
+      "mean_positions": 409234.0,
+      "mean_node_ratio": 0.9986,
+      "mean_datagen_sec": 184.0,
+      "mean_shared_val_mse": 0.023821,
+      "mean_shared_val_mse_crit": 0.017044,
+      "pooled_vs_C0": {
+        "games": 600,
+        "wins": 287,
+        "draws": 56,
+        "losses": 257,
+        "cap_draws": 41,
+        "score_pct": 52.5,
+        "elo": 17.4,
+        "ci95": 27.7,
+        "z": 1.23,
+        "p_val": 0.2172,
+        "ptnml": [
+          61,
+          23,
+          116,
+          25,
+          75
+        ],
+        "per_seed_elos": [
+          -3.5,
+          79.5,
+          -22.6
+        ]
+      },
+      "pooled_vs_C1": {
+        "games": 600,
+        "wins": 251,
+        "draws": 54,
+        "losses": 295,
+        "cap_draws": 43,
+        "score_pct": 46.33,
+        "elo": -25.5,
+        "ci95": 27.0,
+        "z": -1.86,
+        "p_val": 0.06284,
+        "ptnml": [
+          74,
+          28,
+          120,
+          24,
+          54
+        ],
+        "per_seed_elos": [
+          -52.5,
+          24.4,
+          -49.0
+        ]
+      }
+    }
+  }
+}

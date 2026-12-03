@@ -1,0 +1,364 @@
+{
+  "experiment": "H52_nonchess_rl_ratgn",
+  "seeds": [
+    501,
+    502,
+    503,
+    504,
+    505
+  ],
+  "envs": {
+    "MultiScaleMDP": {
+      "MSE": {
+        "final_mean": 28.36,
+        "final_std": 0.25,
+        "auc_mean": 27.67,
+        "auc_std": 0.07,
+        "steps_to_solve_mean": 2000.0,
+        "solved_count": "5/5",
+        "sec_mean": 38.25,
+        "per_seed_final": [
+          27.88,
+          28.56,
+          28.52,
+          28.36,
+          28.48
+        ],
+        "per_seed_auc": [
+          27.56,
+          27.66,
+          27.74,
+          27.63,
+          27.73
+        ]
+      },
+      "Huber": {
+        "final_mean": 29.14,
+        "final_std": 0.2,
+        "auc_mean": 28.65,
+        "auc_std": 0.1,
+        "steps_to_solve_mean": 2000.0,
+        "solved_count": "5/5",
+        "sec_mean": 35.65,
+        "per_seed_final": [
+          29.28,
+          29.08,
+          28.8,
+          29.4,
+          29.12
+        ],
+        "per_seed_auc": [
+          28.64,
+          28.74,
+          28.7,
+          28.45,
+          28.7
+        ]
+      },
+      "Symlog_GN": {
+        "final_mean": 28.76,
+        "final_std": 0.18,
+        "auc_mean": 28.14,
+        "auc_std": 0.09,
+        "steps_to_solve_mean": 2000.0,
+        "solved_count": "5/5",
+        "sec_mean": 43.95,
+        "per_seed_final": [
+          28.96,
+          28.6,
+          28.52,
+          28.96,
+          28.76
+        ],
+        "per_seed_auc": [
+          28.11,
+          28.09,
+          28.31,
+          28.13,
+          28.04
+        ]
+      },
+      "HL_Gauss_51": {
+        "final_mean": 28.38,
+        "final_std": 0.21,
+        "auc_mean": 27.9,
+        "auc_std": 0.22,
+        "steps_to_solve_mean": 2000.0,
+        "solved_count": "5/5",
+        "sec_mean": 40.78,
+        "per_seed_final": [
+          28.16,
+          28.12,
+          28.68,
+          28.44,
+          28.48
+        ],
+        "per_seed_auc": [
+          27.52,
+          27.82,
+          28.12,
+          28.1,
+          27.94
+        ]
+      },
+      "RatGN_Centered": {
+        "final_mean": 29.08,
+        "final_std": 0.09,
+        "auc_mean": 28.49,
+        "auc_std": 0.16,
+        "steps_to_solve_mean": 2000.0,
+        "solved_count": "5/5",
+        "sec_mean": 43.19,
+        "per_seed_final": [
+          29.04,
+          28.92,
+          29.2,
+          29.12,
+          29.12
+        ],
+        "per_seed_auc": [
+          28.58,
+          28.67,
+          28.6,
+          28.36,
+          28.23
+        ]
+      }
+    },
+    "CartPole_v1": {
+      "MSE": {
+        "final_mean": 440.25,
+        "final_std": 119.5,
+        "auc_mean": 258.35,
+        "auc_std": 46.39,
+        "steps_to_solve_mean": 20000.0,
+        "solved_count": "4/5",
+        "sec_mean": 57.12,
+        "per_seed_final": [
+          201.26,
+          500.0,
+          500.0,
+          500.0,
+          500.0
+        ],
+        "per_seed_auc": [
+          179.28,
+          322.88,
+          276.57,
+          255.18,
+          257.83
+        ]
+      },
+      "Huber": {
+        "final_mean": 120.45,
+        "final_std": 41.86,
+        "auc_mean": 168.66,
+        "auc_std": 70.39,
+        "steps_to_solve_mean": 22500.0,
+        "solved_count": "2/5",
+        "sec_mean": 52.22,
+        "per_seed_final": [
+          93.14,
+          202.64,
+          91.74,
+          100.48,
+          114.24
+        ],
+        "per_seed_auc": [
+          116.71,
+          264.79,
+          112.82,
+          105.04,
+          243.94
+        ]
+      },
+      "Symlog_GN": {
+        "final_mean": 390.67,
+        "final_std": 147.66,
+        "auc_mean": 216.41,
+        "auc_std": 35.24,
+        "steps_to_solve_mean": 25000.0,
+        "solved_count": "5/5",
+        "sec_mean": 65.25,
+        "per_seed_final": [
+          115.68,
+          481.72,
+          355.96,
+          500.0,
+          500.0
+        ],
+        "per_seed_auc": [
+          161.23,
+          228.64,
+          228.74,
+          266.32,
+          197.14
+        ]
+      },
+      "HL_Gauss_51": {
+        "final_mean": 500.0,
+        "final_std": 0.0,
+        "auc_mean": 311.11,
+        "auc_std": 27.27,
+        "steps_to_solve_mean": 27000.0,
+        "solved_count": "5/5",
+        "sec_mean": 72.42,
+        "per_seed_final": [
+          500.0,
+          500.0,
+          500.0,
+          500.0,
+          500.0
+        ],
+        "per_seed_auc": [
+          302.12,
+          328.78,
+          287.63,
+          282.01,
+          355.0
+        ]
+      },
+      "RatGN_Centered": {
+        "final_mean": 353.36,
+        "final_std": 179.94,
+        "auc_mean": 251.96,
+        "auc_std": 28.15,
+        "steps_to_solve_mean": 29000.0,
+        "solved_count": "5/5",
+        "sec_mean": 65.4,
+        "per_seed_final": [
+          500.0,
+          500.0,
+          151.0,
+          115.82,
+          500.0
+        ],
+        "per_seed_auc": [
+          256.48,
+          302.0,
+          250.14,
+          230.27,
+          220.92
+        ]
+      }
+    },
+    "Acrobot_v1": {
+      "MSE": {
+        "final_mean": -84.39,
+        "final_std": 5.9,
+        "auc_mean": -196.26,
+        "auc_std": 15.5,
+        "steps_to_solve_mean": 19000.0,
+        "solved_count": "5/5",
+        "sec_mean": 64.11,
+        "per_seed_final": [
+          -80.64,
+          -85.06,
+          -79.96,
+          -95.62,
+          -80.66
+        ],
+        "per_seed_auc": [
+          -196.88,
+          -190.64,
+          -170.55,
+          -215.87,
+          -207.37
+        ]
+      },
+      "Huber": {
+        "final_mean": -144.17,
+        "final_std": 121.97,
+        "auc_mean": -260.87,
+        "auc_std": 79.43,
+        "steps_to_solve_mean": 23000.0,
+        "solved_count": "5/5",
+        "sec_mean": 66.77,
+        "per_seed_final": [
+          -85.72,
+          -388.06,
+          -79.1,
+          -82.9,
+          -85.06
+        ],
+        "per_seed_auc": [
+          -253.6,
+          -249.66,
+          -166.19,
+          -228.0,
+          -406.89
+        ]
+      },
+      "Symlog_GN": {
+        "final_mean": -83.5,
+        "final_std": 4.83,
+        "auc_mean": -182.77,
+        "auc_std": 46.97,
+        "steps_to_solve_mean": 16000.0,
+        "solved_count": "5/5",
+        "sec_mean": 76.89,
+        "per_seed_final": [
+          -83.48,
+          -88.7,
+          -79.24,
+          -77.08,
+          -89.02
+        ],
+        "per_seed_auc": [
+          -251.04,
+          -192.82,
+          -104.38,
+          -190.62,
+          -174.98
+        ]
+      },
+      "HL_Gauss_51": {
+        "final_mean": -80.32,
+        "final_std": 4.01,
+        "auc_mean": -212.68,
+        "auc_std": 19.06,
+        "steps_to_solve_mean": 24000.0,
+        "solved_count": "5/5",
+        "sec_mean": 76.29,
+        "per_seed_final": [
+          -77.82,
+          -79.14,
+          -86.22,
+          -75.0,
+          -83.4
+        ],
+        "per_seed_auc": [
+          -212.25,
+          -182.1,
+          -242.1,
+          -210.83,
+          -216.12
+        ]
+      },
+      "RatGN_Centered": {
+        "final_mean": -142.91,
+        "final_std": 79.13,
+        "auc_mean": -251.34,
+        "auc_std": 83.6,
+        "steps_to_solve_mean": 16250.0,
+        "solved_count": "4/5",
+        "sec_mean": 78.31,
+        "per_seed_final": [
+          -84.62,
+          -298.6,
+          -92.68,
+          -123.36,
+          -115.3
+        ],
+        "per_seed_auc": [
+          -183.45,
+          -409.96,
+          -198.15,
+          -203.94,
+          -261.22
+        ]
+      }
+    }
+  },
+  "total_sec": 4476.2
+}

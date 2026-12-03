@@ -2330,3 +2330,230 @@ EXPORT void play_h2h_v14_batch(
         out_ptnml5[0] = p0; out_ptnml5[1] = p1; out_ptnml5[2] = p2; out_ptnml5[3] = p3; out_ptnml5[4] = p4;
     }
 }
+
+
+static bool unpack_board_state12(Board& b, const uint64_t* bb12, uint16_t meta) {
+    b.clear();
+    int persp = (int)(meta & 1);
+    int opp = persp ^ 1;
+    for (int p = 0; p < 6; ++p) {
+        uint64_t m1 = bb12[p];
+        while (m1) { int sq = ctz64(m1); m1 &= m1 - 1; b.put_raw(persp, p, sq); }
+        uint64_t m2 = bb12[6 + p];
+        while (m2) { int sq = ctz64(m2); m2 &= m2 - 1; b.put_raw(opp, p, sq); }
+    }
+    if (!b.bb[0][5] || !b.bb[1][5]) return false;
+    b.side = (meta & 64) ? opp : persp;
+    if (b.side) b.hash ^= ZOB_SIDE;
+    int cshift = (persp == 0) ? 0 : 2, oshift = (persp == 0) ? 2 : 0;
+    uint8_t cast = 0;
+    if ((meta >> 1) & 1) cast |= (uint8_t)(1 << (cshift + 0));
+    if ((meta >> 2) & 1) cast |= (uint8_t)(1 << (cshift + 1));
+    if ((meta >> 3) & 1) cast |= (uint8_t)(1 << (oshift + 0));
+    if ((meta >> 4) & 1) cast |= (uint8_t)(1 << (oshift + 1));
+    b.castling = cast;
+    b.hash ^= ZOB_CASTLE[cast];
+    b.ep_sq = 64;
+    b.hash ^= ZOB_EP[64];
+    b.halfmove = 0;
+    b.sync_all_acc();
+    if (b.in_check(b.side ^ 1)) return false;
+    return true;
+}
+
+EXPORT int run_selfplay_batch_rich_dp(
+    int n_games, int search_depth, int qdepth, uint64_t move_node_limit, int max_plies,
+    float endgame_prob, float mid_imbal_prob, int rand_open_plies,
+    float explore_scale, float gamma, float td_lambda, int seed,
+    const uint64_t* spawn_bb12, const uint16_t* spawn_meta, int n_spawn_pool,
+    float spawn_prob, int spawn_explore_plies, float spawn_explore_mult,
+    int max_out_pos,
+    uint64_t* out_bb12, uint16_t* out_meta, float* out_y_td,
+    float* out_v_pv, float* out_v_static, float* out_z_mover, int16_t* out_rem_plies,
+    uint8_t* out_dec,
+    uint64_t* out_ref_bb12, uint16_t* out_ref_meta, float* out_ref_bound,
+    float* out_ref_static, uint8_t* out_has_ref,
+    int* out_mates, int* out_draws
+) {
+    init_tables();
+    struct RichStep {
+        std::array<uint64_t, 12> bb;
+        uint16_t meta;
+        int mover;
+        float pv_val;
+        float static_val;
+        uint8_t has_ref;
+        std::array<uint64_t, 12> ref_bb;
+        uint16_t ref_meta;
+        float ref_bound;
+        float ref_static;
+    };
+    struct RichGame {
+        std::vector<RichStep> steps;
+        std::vector<float> ys;
+        float white_out = 0.0f;
+        bool decisive = false;
+    };
+    std::vector<RichGame> results(n_games);
+    int mates_cnt = 0, draws_cnt = 0;
+    uint64_t total_nodes = 0;
+
+    #pragma omp parallel for schedule(dynamic, 1) reduction(+:mates_cnt,draws_cnt,total_nodes)
+    for (int gi = 0; gi < n_games; ++gi) {
+        std::mt19937 rng((uint32_t)(seed * 1315423911u + gi * 2654435761u + 17u));
+        std::uniform_real_distribution<float> uf(0.0f, 1.0f);
+        auto srp = std::make_unique<Searcher>(&GW, qdepth, move_node_limit, nullptr, SP_TT_SIZE);
+        Searcher& sr = *srp;
+        auto bp = std::make_unique<Board>(&GW);
+        Board& b = *bp;
+
+        bool is_spawned = false;
+        if (spawn_bb12 && spawn_meta && n_spawn_pool > 0 && uf(rng) < spawn_prob) {
+            for (int tries = 0; tries < 8; ++tries) {
+                int idx = (int)(rng() % (uint32_t)n_spawn_pool);
+                if (unpack_board_state12(b, spawn_bb12 + (size_t)idx * 12, spawn_meta[idx])) {
+                    Move tmp[256];
+                    if (b.gen_legal(tmp, false) > 0 && !b.is_insufficient_material()) {
+                        is_spawned = true;
+                        break;
+                    }
+                }
+            }
+        }
+        if (!is_spawned) {
+            *bp = make_curriculum_board(rng, endgame_prob, mid_imbal_prob, rand_open_plies);
+        }
+
+        uint64_t hist[512]; int hlen = 1; hist[0] = b.hash;
+        std::vector<RichStep> traj; traj.reserve(max_plies);
+
+        float white_out = 0.0f; bool is_mate = false;
+        for (int ply = 0; ply < max_plies; ++ply) {
+            if (b.is_insufficient_material() || b.halfmove >= 100) break;
+            int reps = 0;
+            for (int i = hlen - 2; i >= 0; i -= 2) if (hist[i] == b.hash) reps++;
+            if (reps >= 2) break;
+
+            Move legal[256]; int nl = b.gen_legal(legal, false);
+            if (nl == 0) { if (b.in_check(b.side)) { white_out = (b.side == 0) ? -1.0f : 1.0f; is_mate = true; } break; }
+
+            sr.nodes = 0; sr.aborted = false; float v_est = 0.0f; int mover = b.side;
+            float sc;
+            if (is_spawned) {
+                sc = (ply < spawn_explore_plies) ? (explore_scale * spawn_explore_mult) : explore_scale;
+            } else {
+                sc = (SP_EXPLORE_MODE == 2) ? 0.0f
+                    : ((SP_EXPLORE_MODE == 3) ? ((ply < 8) ? (explore_scale * 2.5f) : 0.0f)
+                    : ((ply < 8) ? (explore_scale * 1.4f) : explore_scale));
+            }
+            RefInfo rinfo;
+            Move m = sr.search_root(b, search_depth, sc, rng, hist, hlen, v_est,
+                                    SP_ACTIVE_META != 0, SP_ACTIVE_Z, SP_ACTIVE_VAR, nullptr, 0, &rinfo);
+            total_nodes += sr.nodes;
+
+            RichStep st;
+            st.mover = mover;
+            st.pv_val = v_est;
+            st.static_val = rinfo.played_static;
+            st.has_ref = 0;
+            st.ref_bound = 0.0f;
+            st.ref_static = 0.0f;
+            st.ref_meta = 0;
+            st.ref_bb.fill(0);
+
+            Undo u; b.make_move_check(m, u); b.commit_acc(); hist[hlen++] = b.hash;
+            pack_board_state12(b, mover, st.bb.data(), st.meta);
+            bool is_quiet_pos = (!m.is_cap() && !m.promo() && !b.in_check(0) && !b.in_check(1));
+            if (SP_QUIET_ONLY && !is_quiet_pos) st.meta |= 256;
+            traj.push_back(st);
+        }
+
+        if (is_mate) mates_cnt++; else draws_cnt++;
+        RichGame& go = results[gi];
+        go.decisive = is_mate;
+        go.white_out = white_out;
+        int T = (int)traj.size();
+        go.ys.resize(T);
+
+        float g_next_w = white_out;
+        for (int t = T - 1; t >= 0; --t) {
+            float target_w;
+            if (t == T - 1 || td_lambda >= 0.999f) target_w = g_next_w;
+            else {
+                float v_nxt_w = (traj[t + 1].mover == 0) ? traj[t + 1].pv_val : -traj[t + 1].pv_val;
+                target_w = (1.0f - td_lambda) * v_nxt_w + td_lambda * g_next_w;
+            }
+            float y_mover = (traj[t].mover == 0) ? target_w : -target_w;
+            go.ys[t] = std::max(-1.0f, std::min(1.0f, y_mover));
+            g_next_w = target_w * std::sqrt(gamma);
+        }
+        go.steps = std::move(traj);
+    }
+
+    int written = 0;
+    for (int gi = 0; gi < n_games; ++gi) {
+        const RichGame& go = results[gi];
+        int T = (int)go.steps.size();
+        for (int t = 0; t < T && written < max_out_pos; ++t) {
+            const RichStep& st = go.steps[t];
+            if (SP_QUIET_ONLY && (st.meta & 256)) continue;
+            std::memcpy(out_bb12 + (size_t)written * 12, st.bb.data(), 12 * sizeof(uint64_t));
+            out_meta[written] = (uint16_t)(st.meta & 255);
+            out_y_td[written] = go.ys[t];
+            out_v_pv[written] = st.pv_val;
+            out_v_static[written] = st.static_val;
+            out_z_mover[written] = (st.mover == 0) ? go.white_out : -go.white_out;
+            out_rem_plies[written] = (int16_t)(T - 1 - t);
+            out_dec[written] = go.decisive ? 1 : 0;
+            std::memcpy(out_ref_bb12 + (size_t)written * 12, st.ref_bb.data(), 12 * sizeof(uint64_t));
+            out_ref_meta[written] = (uint16_t)(st.ref_meta & 255);
+            out_ref_bound[written] = st.ref_bound;
+            out_ref_static[written] = st.ref_static;
+            out_has_ref[written] = st.has_ref;
+            written++;
+        }
+    }
+    LAST_SP_NODES = total_nodes;
+    *out_mates = mates_cnt;
+    *out_draws = draws_cnt;
+    return written;
+}
+
+EXPORT uint64_t relabel_positions_deep_v14(
+    const uint64_t* in_bb12, const uint16_t* in_meta, int n_pos,
+    int depth, int qdepth, uint64_t node_limit, int seed,
+    float* out_v_mover
+) {
+    init_tables();
+    uint64_t total_nodes = 0;
+    #pragma omp parallel for schedule(dynamic, 16) reduction(+:total_nodes)
+    for (int i = 0; i < n_pos; ++i) {
+        auto bp = std::make_unique<Board>(&GW);
+        Board& b = *bp;
+        if (!unpack_board_state12(b, in_bb12 + (size_t)i * 12, in_meta[i])) {
+            out_v_mover[i] = 0.0f;
+            continue;
+        }
+        Move legal[256];
+        int nl = b.gen_legal(legal, false);
+        int persp = (int)(in_meta[i] & 1);
+        if (nl == 0) {
+            float v_side = b.in_check(b.side) ? -1.0f : 0.0f;
+            out_v_mover[i] = (b.side == persp) ? v_side : -v_side;
+            continue;
+        }
+        if (b.is_insufficient_material()) {
+            out_v_mover[i] = 0.0f;
+            continue;
+        }
+        auto srp = std::make_unique<Searcher>(&GW, qdepth, node_limit, nullptr, 1 << 16);
+        std::mt19937 rng((uint32_t)(seed * 2654435761u + i * 1315423911u + 7u));
+        uint64_t hist[8];
+        hist[0] = b.hash;
+        float v_side = 0.0f;
+        srp->search_root(b, depth, 0.0f, rng, hist, 1, v_side, false, 1.2f, 0.001f, nullptr, 0);
+        total_nodes += srp->nodes;
+        out_v_mover[i] = (b.side == persp) ? v_side : -v_side;
+    }
+    return total_nodes;
+}
