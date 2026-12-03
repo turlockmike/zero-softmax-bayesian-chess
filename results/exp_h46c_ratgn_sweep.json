@@ -1,0 +1,650 @@
+{
+  "g1": {
+    "B0_Std_MSE": {
+      "cfg": {
+        "loss": "mse",
+        "chol": "unweighted",
+        "alpha_ref": 0.0
+      },
+      "train": {
+        "train_sec": 9.9,
+        "g_bar": 0.2471,
+        "final_w_norm": 2.76,
+        "pv5": [
+          0.014,
+          0.0505,
+          0.0604,
+          0.0801,
+          0.1747
+        ]
+      }
+    },
+    "RatGN_c15": {
+      "cfg": {
+        "loss": "ratfc",
+        "rat_c": 1.5,
+        "alpha_ref": 0.0,
+        "chol": "gn"
+      },
+      "train": {
+        "train_sec": 6.9,
+        "g_bar": 0.3319,
+        "final_w_norm": 2.13,
+        "pv5": [
+          0.0118,
+          0.0439,
+          0.0542,
+          0.0728,
+          0.1547
+        ]
+      },
+      "h2h_vs_B0": {
+        "wins": 122,
+        "draws": 31,
+        "losses": 47,
+        "cap_draws": 23,
+        "score_pct": 68.75,
+        "elo": 137.0,
+        "ci95": 45.2,
+        "z": 6.63,
+        "p_val": 3.395e-11,
+        "ptnml": [
+          4,
+          6,
+          37,
+          17,
+          36
+        ],
+        "sec": 7.4
+      }
+    },
+    "RatGN_c20": {
+      "cfg": {
+        "loss": "ratfc",
+        "rat_c": 2.0,
+        "alpha_ref": 0.0,
+        "chol": "gn"
+      },
+      "train": {
+        "train_sec": 7.0,
+        "g_bar": 0.2823,
+        "final_w_norm": 2.04,
+        "pv5": [
+          0.0119,
+          0.0437,
+          0.0528,
+          0.0712,
+          0.1477
+        ]
+      },
+      "h2h_vs_B0": {
+        "wins": 131,
+        "draws": 28,
+        "losses": 41,
+        "cap_draws": 25,
+        "score_pct": 72.5,
+        "elo": 168.4,
+        "ci95": 52.3,
+        "z": 7.44,
+        "p_val": 1.033e-13,
+        "ptnml": [
+          5,
+          8,
+          24,
+          18,
+          45
+        ],
+        "sec": 7.5
+      }
+    },
+    "RatGN_c25": {
+      "cfg": {
+        "loss": "ratfc",
+        "rat_c": 2.5,
+        "alpha_ref": 0.0,
+        "chol": "gn"
+      },
+      "train": {
+        "train_sec": 6.8,
+        "g_bar": 0.2471,
+        "final_w_norm": 1.96,
+        "pv5": [
+          0.0119,
+          0.0423,
+          0.0542,
+          0.0703,
+          0.1384
+        ]
+      },
+      "h2h_vs_B0": {
+        "wins": 135,
+        "draws": 23,
+        "losses": 42,
+        "cap_draws": 20,
+        "score_pct": 73.25,
+        "elo": 175.0,
+        "ci95": 53.2,
+        "z": 7.7,
+        "p_val": 1.387e-14,
+        "ptnml": [
+          6,
+          5,
+          25,
+          18,
+          46
+        ],
+        "sec": 7.2
+      }
+    },
+    "RatGN_c35": {
+      "cfg": {
+        "loss": "ratfc",
+        "rat_c": 3.5,
+        "alpha_ref": 0.0,
+        "chol": "gn"
+      },
+      "train": {
+        "train_sec": 6.7,
+        "g_bar": 0.1999,
+        "final_w_norm": 1.85,
+        "pv5": [
+          0.0124,
+          0.0405,
+          0.055,
+          0.0693,
+          0.1229
+        ]
+      },
+      "h2h_vs_B0": {
+        "wins": 104,
+        "draws": 31,
+        "losses": 65,
+        "cap_draws": 26,
+        "score_pct": 59.75,
+        "elo": 68.6,
+        "ci95": 41.0,
+        "z": 3.38,
+        "p_val": 0.0007244,
+        "ptnml": [
+          7,
+          10,
+          43,
+          17,
+          23
+        ],
+        "sec": 7.3
+      }
+    },
+    "RatUnw_c20": {
+      "cfg": {
+        "loss": "ratfc",
+        "rat_c": 2.0,
+        "alpha_ref": 0.0,
+        "chol": "unweighted"
+      },
+      "train": {
+        "train_sec": 6.7,
+        "g_bar": 0.2823,
+        "final_w_norm": 2.97,
+        "pv5": [
+          0.0128,
+          0.0463,
+          0.0569,
+          0.0794,
+          0.1748
+        ]
+      },
+      "h2h_vs_B0": {
+        "wins": 109,
+        "draws": 39,
+        "losses": 52,
+        "cap_draws": 29,
+        "score_pct": 64.25,
+        "elo": 101.8,
+        "ci95": 41.5,
+        "z": 5.12,
+        "p_val": 2.992e-07,
+        "ptnml": [
+          5,
+          7,
+          41,
+          20,
+          27
+        ],
+        "sec": 7.0
+      }
+    },
+    "RatUnw_c25": {
+      "cfg": {
+        "loss": "ratfc",
+        "rat_c": 2.5,
+        "alpha_ref": 0.0,
+        "chol": "unweighted"
+      },
+      "train": {
+        "train_sec": 6.7,
+        "g_bar": 0.2471,
+        "final_w_norm": 2.92,
+        "pv5": [
+          0.0128,
+          0.0455,
+          0.0601,
+          0.0811,
+          0.1797
+        ]
+      },
+      "h2h_vs_B0": {
+        "wins": 109,
+        "draws": 36,
+        "losses": 55,
+        "cap_draws": 28,
+        "score_pct": 63.5,
+        "elo": 96.2,
+        "ci95": 43.5,
+        "z": 4.59,
+        "p_val": 4.367e-06,
+        "ptnml": [
+          5,
+          13,
+          33,
+          21,
+          28
+        ],
+        "sec": 7.0
+      }
+    },
+    "RatFish_c25": {
+      "cfg": {
+        "loss": "ratfc",
+        "rat_c": 2.5,
+        "alpha_ref": 0.0,
+        "chol": "fish"
+      },
+      "train": {
+        "train_sec": 6.7,
+        "g_bar": 0.2471,
+        "final_w_norm": 2.35,
+        "pv5": [
+          0.0124,
+          0.0444,
+          0.057,
+          0.0763,
+          0.1658
+        ]
+      },
+      "h2h_vs_B0": {
+        "wins": 127,
+        "draws": 32,
+        "losses": 41,
+        "cap_draws": 25,
+        "score_pct": 71.5,
+        "elo": 159.8,
+        "ci95": 48.0,
+        "z": 7.56,
+        "p_val": 3.966e-14,
+        "ptnml": [
+          4,
+          7,
+          27,
+          23,
+          39
+        ],
+        "sec": 6.9
+      }
+    }
+  },
+  "g2": {
+    "B0_Std_MSE": {
+      "cfg": {
+        "loss": "mse",
+        "chol": "unweighted",
+        "alpha_ref": 0.0
+      },
+      "train": {
+        "train_sec": 5.9,
+        "g_bar": 0.23,
+        "final_w_norm": 2.41,
+        "pv5": [
+          0.0147,
+          0.0524,
+          0.0506,
+          0.0589,
+          0.1391
+        ]
+      },
+      "sf19_2400": {
+        "games": 40,
+        "wins": 9,
+        "losses": 31,
+        "draws": 0,
+        "points": 9.0,
+        "score_pct": 22.5,
+        "elo_diff": -214.85,
+        "elo_err95": 116.47,
+        "los_pct": 0.0,
+        "ptnml": "[11, 0, 9, 0, 0]",
+        "sf_uci_elo": 2400,
+        "est_elo": 2185.2,
+        "elapsed_sec": 165.7
+      }
+    },
+    "RatGN_c15": {
+      "cfg": {
+        "loss": "ratfc",
+        "rat_c": 1.5,
+        "alpha_ref": 0.0,
+        "chol": "gn"
+      },
+      "train": {
+        "train_sec": 5.7,
+        "g_bar": 0.314,
+        "final_w_norm": 1.77,
+        "pv5": [
+          0.0138,
+          0.0485,
+          0.0472,
+          0.0532,
+          0.1116
+        ]
+      },
+      "h2h_vs_B0": {
+        "wins": 147,
+        "draws": 15,
+        "losses": 38,
+        "cap_draws": 10,
+        "score_pct": 77.25,
+        "elo": 212.4,
+        "ci95": 57.4,
+        "z": 9.36,
+        "p_val": 7.8e-21,
+        "ptnml": [
+          5,
+          2,
+          27,
+          11,
+          55
+        ],
+        "sec": 7.1
+      }
+    },
+    "RatGN_c20": {
+      "cfg": {
+        "loss": "ratfc",
+        "rat_c": 2.0,
+        "alpha_ref": 0.0,
+        "chol": "gn"
+      },
+      "train": {
+        "train_sec": 5.7,
+        "g_bar": 0.2647,
+        "final_w_norm": 1.66,
+        "pv5": [
+          0.0131,
+          0.0477,
+          0.0465,
+          0.0514,
+          0.1062
+        ]
+      },
+      "h2h_vs_B0": {
+        "wins": 147,
+        "draws": 17,
+        "losses": 36,
+        "cap_draws": 12,
+        "score_pct": 77.75,
+        "elo": 217.3,
+        "ci95": 52.1,
+        "z": 10.64,
+        "p_val": 1.988e-26,
+        "ptnml": [
+          2,
+          2,
+          31,
+          13,
+          52
+        ],
+        "sec": 7.0
+      },
+      "sf19_2400": {
+        "games": 40,
+        "wins": 22,
+        "losses": 14,
+        "draws": 4,
+        "points": 24.0,
+        "score_pct": 60.0,
+        "elo_diff": 70.44,
+        "elo_err95": 86.64,
+        "los_pct": 95.31,
+        "ptnml": "[1, 1, 12, 1, 5]",
+        "sf_uci_elo": 2400,
+        "est_elo": 2470.4,
+        "elapsed_sec": 164.6
+      }
+    },
+    "RatGN_c25": {
+      "cfg": {
+        "loss": "ratfc",
+        "rat_c": 2.5,
+        "alpha_ref": 0.0,
+        "chol": "gn"
+      },
+      "train": {
+        "train_sec": 5.7,
+        "g_bar": 0.23,
+        "final_w_norm": 1.58,
+        "pv5": [
+          0.013,
+          0.0465,
+          0.0455,
+          0.0503,
+          0.0988
+        ]
+      },
+      "h2h_vs_B0": {
+        "wins": 152,
+        "draws": 16,
+        "losses": 32,
+        "cap_draws": 13,
+        "score_pct": 80.0,
+        "elo": 240.8,
+        "ci95": 57.1,
+        "z": 11.38,
+        "p_val": 5.013e-30,
+        "ptnml": [
+          2,
+          3,
+          26,
+          11,
+          58
+        ],
+        "sec": 7.0
+      },
+      "sf19_2400": {
+        "games": 40,
+        "wins": 21,
+        "losses": 17,
+        "draws": 2,
+        "points": 22.0,
+        "score_pct": 55.0,
+        "elo_diff": 34.86,
+        "elo_err95": 88.23,
+        "los_pct": 78.72,
+        "ptnml": "[2, 1, 12, 1, 4]",
+        "sf_uci_elo": 2400,
+        "est_elo": 2434.9,
+        "elapsed_sec": 168.5
+      }
+    },
+    "RatGN_c35": {
+      "cfg": {
+        "loss": "ratfc",
+        "rat_c": 3.5,
+        "alpha_ref": 0.0,
+        "chol": "gn"
+      },
+      "train": {
+        "train_sec": 5.7,
+        "g_bar": 0.1839,
+        "final_w_norm": 1.46,
+        "pv5": [
+          0.0119,
+          0.043,
+          0.043,
+          0.0467,
+          0.0866
+        ]
+      },
+      "h2h_vs_B0": {
+        "wins": 148,
+        "draws": 12,
+        "losses": 40,
+        "cap_draws": 9,
+        "score_pct": 77.0,
+        "elo": 209.9,
+        "ci95": 54.5,
+        "z": 9.68,
+        "p_val": 3.848e-22,
+        "ptnml": [
+          3,
+          3,
+          31,
+          9,
+          54
+        ],
+        "sec": 7.1
+      }
+    },
+    "RatUnw_c20": {
+      "cfg": {
+        "loss": "ratfc",
+        "rat_c": 2.0,
+        "alpha_ref": 0.0,
+        "chol": "unweighted"
+      },
+      "train": {
+        "train_sec": 5.7,
+        "g_bar": 0.2647,
+        "final_w_norm": 2.49,
+        "pv5": [
+          0.0139,
+          0.0509,
+          0.0506,
+          0.059,
+          0.1319
+        ]
+      },
+      "h2h_vs_B0": {
+        "wins": 123,
+        "draws": 29,
+        "losses": 48,
+        "cap_draws": 22,
+        "score_pct": 68.75,
+        "elo": 137.0,
+        "ci95": 44.1,
+        "z": 6.79,
+        "p_val": 1.113e-11,
+        "ptnml": [
+          4,
+          5,
+          37,
+          20,
+          34
+        ],
+        "sec": 7.0
+      }
+    },
+    "RatUnw_c25": {
+      "cfg": {
+        "loss": "ratfc",
+        "rat_c": 2.5,
+        "alpha_ref": 0.0,
+        "chol": "unweighted"
+      },
+      "train": {
+        "train_sec": 5.8,
+        "g_bar": 0.23,
+        "final_w_norm": 2.44,
+        "pv5": [
+          0.0143,
+          0.0528,
+          0.0521,
+          0.0611,
+          0.1365
+        ]
+      },
+      "h2h_vs_B0": {
+        "wins": 143,
+        "draws": 15,
+        "losses": 42,
+        "cap_draws": 11,
+        "score_pct": 75.25,
+        "elo": 193.2,
+        "ci95": 57.0,
+        "z": 8.23,
+        "p_val": 1.825e-16,
+        "ptnml": [
+          6,
+          4,
+          26,
+          11,
+          53
+        ],
+        "sec": 6.5
+      },
+      "sf19_2400": {
+        "games": 40,
+        "wins": 11,
+        "losses": 28,
+        "draws": 1,
+        "points": 11.5,
+        "score_pct": 28.75,
+        "elo_diff": -157.66,
+        "elo_err95": 131.23,
+        "los_pct": 0.19,
+        "ptnml": "[10, 1, 7, 0, 2]",
+        "sf_uci_elo": 2400,
+        "est_elo": 2242.3,
+        "elapsed_sec": 180.7
+      }
+    },
+    "RatFish_c25": {
+      "cfg": {
+        "loss": "ratfc",
+        "rat_c": 2.5,
+        "alpha_ref": 0.0,
+        "chol": "fish"
+      },
+      "train": {
+        "train_sec": 5.8,
+        "g_bar": 0.23,
+        "final_w_norm": 1.91,
+        "pv5": [
+          0.0133,
+          0.049,
+          0.0486,
+          0.0553,
+          0.1215
+        ]
+      },
+      "h2h_vs_B0": {
+        "wins": 148,
+        "draws": 15,
+        "losses": 37,
+        "cap_draws": 9,
+        "score_pct": 77.75,
+        "elo": 217.3,
+        "ci95": 52.1,
+        "z": 10.64,
+        "p_val": 1.988e-26,
+        "ptnml": [
+          2,
+          2,
+          31,
+          13,
+          52
+        ],
+        "sec": 7.0
+      }
+    }
+  }
+}

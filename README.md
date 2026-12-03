@@ -3,7 +3,8 @@
 **Fast Pure Self-Play Chess Bootstrapping on Consumer Hardware — `0 → ~2,200` (1T SF19) in `95 Seconds` on CPU, Scaling to `3,096 ± 70` (`1T vs 1T` SF19 `UCI_Elo`, `5+0.05s`, `120g`) / `56.7%–57.5%` (`8T vs 1T` SF19 `3190`) in `~5.5–8h` Wall-Clock Time (`~130–195` CPU-core-h + `0.8–1.0` GPU-h).**
 
 - **100% Pure Self-Play RL:** Zero Stockfish/PGN imitation, zero hardcoded piece values in evaluation **or** search (`SEE`, `MVV-LVA`, `RFP`, and `Futility` calibrate strictly from emergent learned piece weights), and no policy softmax network (like standard alpha-beta engines, contrasting with MCTS engines like AlphaZero/Lc0).
-- **Engineering & Research Focus:** Combining **closed-form Bayesian linear / Laplace last-layer solves** (prior art: LS-DQN 2017, BDQN 2018) with **fast C++ alpha-beta search**, plus rigorous high-N controlled ablations—including **`H38` (6,000 paired games, 5 seeds)** which **falsified** our earlier 40-game `H10` active-depth claim under strictly equal search nodes!
+- **Single-Equation Breakthrough (`H47` / `H47b` — Scale-Invariant Rational Gauss-Newton, `RatGN`):** Replacing standard `TD-Leaf + MSE` with ONE algebraic scale-invariant transform $\psi(u) = u / (1 + c|u|/\sigma_v)$ ($c = 2.0$, zero softmax, zero extra data, zero extra GPU compute) and its **exact induced Gauss-Newton Bayesian Cholesky posterior** $w_\psi(v_i) = \psi'(v_i)^2 / \bar{g} = (1 + c|v_i|/\sigma_v)^{-4} / \bar{g}$ delivers **`+236` to `+280` Elo** (`1T vs 1T` `fastchess`, $p \le 5.7 \times 10^{-18}$) across 3 independent seeds on `HalfKAv2_hm 1024` and **`+205.8 ± 31.8` Elo** ($p = 2.9 \times 10^{-57}$) across 3 seeds on `HalfKP-256`—reaching **`2,400+` (`1T vs 1T` SF19, `5+0.05s`) in `~2.6–4.7 min` from exact zero weights** (`2,509 ± 64` MLE in `5.8m`), where standard MSE sits at `~2,260` after `6.6m` (`>2.5×–3×` wall-clock speedup; `RatGN` at `3.25m` beats `MSE` at `6.58m` by `+147.2 ± 65.8` Elo, $p = 5.3 \times 10^{-7}$).
+- **Rigorous High-N Verification:** Includes **`H38` (6,000 paired games, 5 seeds)** which **falsified** our earlier 40-game `H10` active-depth claim under strictly equal search nodes, and **`H39`** (`1T vs 1T` flagship benchmark).
 
 Read the full paper: **[WHITEPAPER.md](WHITEPAPER.md)** | Full experiment log (wins, failures & caveats): **[EXPERIMENTS.md](EXPERIMENTS.md)** | Pre-trained Weights: **[`v16.3-gen5-linwdl`](https://github.com/turlockmike/zero-softmax-bayesian-chess/releases/tag/v16.3-gen5-linwdl)**
 
@@ -16,6 +17,7 @@ Read the full paper: **[WHITEPAPER.md](WHITEPAPER.md)** | Full experiment log (w
 | System | Hardware | Self-Play Games | Machine Run Time (CPU + Accel.) | Measured Strength (Exact Conditions) |
 | :--- | :--- | :---: | :---: | :--- |
 | **Ours — `H17` Linear (`0` NNs)** | 16-core CPU (`0` GPUs) | `10.6k` games | `95 sec` (`~0.4` CPU-core-h) | `~2,160–2,205` (1T vs SF19 `UCI_LimitStrength`, `0.15s/mv`, 60g; greedy & Thompson tie within CI) |
+| **Ours — `H47` `RatGN` (`HalfKAv2_hm 1024`, `w=0`)** | 16-core CPU + `1× RTX 5080` | `~13.8k` games | **`5.8–7.3 min`** (`~1.6` CPU-core-h + `0.02` GPU-h) | **`2,453 ± 62` (3-seed pooled `1T vs 1T` vs SF19 `2400`, `5+0.05s`, `120g`: `57.5%`, `3/3` seeds `>= 50%`); Seed 701 `5.81m` 3-anchor MLE = `2,509 ± 64`** (`B0 MSE`: `2,260` at `6.6m`) |
 | **Ours — `V15.4` (Gen-4)** | 16-core CPU + `1× RTX 5080` | `~560k` games | `~5.5h` wall (`~8.9h` 1 PC: `~130` CPU-core-h + `0.8` GPU-h) | `>50%` (`8T` vs `1T` SF19 `UCI_Elo=3190`, `5+0.05s`) |
 | **Ours — `V16.3` / `V17` (Equal-Thread `H39`)** | 16-core CPU + `1× RTX 5080` | `~750k` games | `~8.0h` wall (`~13h` 1 PC: `~195` CPU-core-h + `1.0` GPU-h) | **`3,096 ± 70` MLE (`1T vs 1T`, `5+0.05s`, `120g`)**: `83.75%` vs `SF19 2800`, `63.75%` vs `3000`, `37.50%` vs `3190` |
 | **Ours — `V16.3` / `V17` (`8T vs 1T`)** | 16-core CPU + `1× RTX 5080` | `~750k–976k` games | Same (`~195` CPU-core-h + `1.0` GPU-h) | `56.7%–57.5%` (`40–60g`, `8T` vs `1T` SF19 `3190`, `5+0.05s`, CI `±80–90`); `7.5%` (`0W–3D–17L`) vs `Berserk 14 (1T)` |
@@ -106,10 +108,10 @@ zero-softmax-bayesian-chess/
 ├── reproduce.py         # One-command cross-platform runner (--stage engine | fast | bootstrap)
 ├── engine/              # Flagship V17 C++17 UCI engine (AVX-512 VNNI / AVX2), binary loader & openings.epd
 ├── training/            # Deep Zero-Softmax Bayesian NNUE trainer (--quantile-k, Laplace Cholesky), S8 exporter & browser UI
-├── experiments/         # Reproducible H9–H38 experiments (incl. 95s H17 bootstrap, H22 continual habits, H33 D-Optimal, H38 5-seed allocation) & V10–V14 cores
-├── benchmarks/          # Clean-CPU fastchess match harnesses (incl. H39 1T-vs-1T audit) & campaign scripts
-├── results/             # Verified raw JSON audit logs for all H9–H39 & V9–V17 runs
+├── experiments/         # Reproducible H9–H47b experiments (incl. 95s H17, H22 continual habits, H38 5-seed allocation, H47 RatGN 0->2400+ proof) & V10–V14 cores
+├── benchmarks/          # Clean-CPU fastchess match harnesses (incl. H39 1T-vs-1T audit & H45 SF19 curve) & campaign scripts
+├── results/             # Verified raw JSON audit logs for all H9–H47b & V9–V17 runs
 ├── archive/             # Historical V15 snapshots, Colab datagen helpers & verified proof PGNs
 ├── WHITEPAPER.md        # Full research paper, prior-art citations & limitations
-└── EXPERIMENTS.md       # Complete keep/discard/falsified log across all 39 controlled experiments
+└── EXPERIMENTS.md       # Complete keep/discard/falsified log across all 47 controlled experiments
 ```

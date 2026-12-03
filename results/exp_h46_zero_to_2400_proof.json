@@ -1,0 +1,476 @@
+{
+  "experiment": "H46_ZeroTo2400_V14_HalfKAv2_1024",
+  "equation": {
+    "name": "Scale-Invariant Unit-Curvature Rational-Contrast (RatFC_UnitCurv)",
+    "psi": "u / (1 + 1.2 * |u| / sigma_v)",
+    "g_bar": "E[(1 + 1.2 * |v_pv| / sigma_v)^-4]",
+    "alpha_ref": 0.75,
+    "cholesky": "exact unweighted 8-bucket 522x522 mean + 529x529 OOD covariance"
+  },
+  "eval_protocol": "strict 1T vs 1T fastchess, tc=5+0.05, Hash=64, engine/openings.epd paired, bayes_chess_v17_w1024.exe",
+  "seeds": {
+    "601": {
+      "seed": 601,
+      "stage0_sec": 19.15,
+      "stage0_pv5": [
+        0.0394,
+        0.0627,
+        0.081,
+        0.1131,
+        0.2718
+      ],
+      "arms": {
+        "B0_Std_MSE": {
+          "G1": {
+            "datagen": {
+              "n_games": 3072,
+              "n_pos": 260316,
+              "mates": 1407,
+              "draws": 1665,
+              "mate_rate": 0.458,
+              "ref_rate": 0.7823,
+              "nodes": 4107957871,
+              "elapsed_sec": 26.4,
+              "games_per_sec": 116.39
+            },
+            "train": {
+              "train_sec": 12.1,
+              "n_tr": 234285,
+              "n_val": 26031,
+              "best_val_obj": 0.017471,
+              "chol_val_mse": 0.015192,
+              "best_prior": 80000.0,
+              "sigma_v": 1.0,
+              "g_bar": 1.0,
+              "sgd_w_norm": 1.846,
+              "chol_w_norm": 0.646,
+              "emergent_pv5": [
+                0.0177,
+                0.0592,
+                0.0676,
+                0.096,
+                0.2418
+              ]
+            },
+            "cum_wall_sec": 57.74,
+            "cum_wall_min": 0.96,
+            "cum_pos": 260316,
+            "cum_nodes": 4107957871,
+            "bv14": "s601_B0_Std_MSE_G1.bv14"
+          },
+          "G2": {
+            "datagen": {
+              "n_games": 3072,
+              "n_pos": 231438,
+              "mates": 2041,
+              "draws": 1031,
+              "mate_rate": 0.6644,
+              "ref_rate": 0.901,
+              "nodes": 4017361929,
+              "elapsed_sec": 91.05,
+              "games_per_sec": 33.74
+            },
+            "train": {
+              "train_sec": 6.24,
+              "n_tr": 208295,
+              "n_val": 23143,
+              "best_val_obj": 0.017608,
+              "chol_val_mse": 0.016322,
+              "best_prior": 25000.0,
+              "sigma_v": 1.0,
+              "g_bar": 1.0,
+              "sgd_w_norm": 1.757,
+              "chol_w_norm": 1.103,
+              "emergent_pv5": [
+                0.0205,
+                0.088,
+                0.1025,
+                0.1189,
+                0.3042
+              ]
+            },
+            "cum_wall_sec": 155.12,
+            "cum_wall_min": 2.59,
+            "cum_pos": 491754,
+            "cum_nodes": 8125319800,
+            "bv14": "s601_B0_Std_MSE_G2.bv14"
+          },
+          "G3": {
+            "datagen": {
+              "n_games": 3584,
+              "n_pos": 284895,
+              "mates": 2250,
+              "draws": 1334,
+              "mate_rate": 0.6278,
+              "ref_rate": 0.8955,
+              "nodes": 7432124893,
+              "elapsed_sec": 165.62,
+              "games_per_sec": 21.64
+            },
+            "train": {
+              "train_sec": 13.03,
+              "n_tr": 464700,
+              "n_val": 51633,
+              "best_val_obj": 0.01844,
+              "chol_val_mse": 0.017434,
+              "best_prior": 25000.0,
+              "sigma_v": 1.0,
+              "g_bar": 1.0,
+              "sgd_w_norm": 3.348,
+              "chol_w_norm": 1.932,
+              "emergent_pv5": [
+                0.0273,
+                0.1098,
+                0.1338,
+                0.1555,
+                0.3931
+              ]
+            },
+            "cum_wall_sec": 333.85,
+            "cum_wall_min": 5.56,
+            "cum_pos": 776649,
+            "cum_nodes": 15557444693,
+            "bv14": "s601_B0_Std_MSE_G3.bv14"
+          },
+          "G4": {
+            "datagen": {
+              "n_games": 4096,
+              "n_pos": 324228,
+              "mates": 2581,
+              "draws": 1515,
+              "mate_rate": 0.6301,
+              "ref_rate": 0.8949,
+              "nodes": 9200795419,
+              "elapsed_sec": 208.87,
+              "games_per_sec": 19.61
+            },
+            "train": {
+              "train_sec": 15.32,
+              "n_tr": 548211,
+              "n_val": 60912,
+              "best_val_obj": 0.018454,
+              "chol_val_mse": 0.017691,
+              "best_prior": 8000.0,
+              "sigma_v": 1.0,
+              "g_bar": 1.0,
+              "sgd_w_norm": 4.192,
+              "chol_w_norm": 2.816,
+              "emergent_pv5": [
+                0.0357,
+                0.1228,
+                0.1398,
+                0.1633,
+                0.4267
+              ]
+            },
+            "cum_wall_sec": 558.11,
+            "cum_wall_min": 9.3,
+            "cum_pos": 1100877,
+            "cum_nodes": 24758240112,
+            "bv14": "s601_B0_Std_MSE_G4.bv14"
+          }
+        },
+        "RatFC_UnitCurv": {
+          "G1": {
+            "datagen": {
+              "n_games": 3072,
+              "n_pos": 260316,
+              "mates": 1407,
+              "draws": 1665,
+              "mate_rate": 0.458,
+              "ref_rate": 0.7823,
+              "nodes": 4107957871,
+              "elapsed_sec": 26.4,
+              "games_per_sec": 116.39
+            },
+            "train": {
+              "train_sec": 19.62,
+              "n_tr": 234285,
+              "n_val": 26031,
+              "best_val_obj": 0.007571,
+              "chol_val_mse": 0.016026,
+              "best_prior": 25000.0,
+              "sigma_v": 0.2097,
+              "g_bar": 0.3897,
+              "sgd_w_norm": 1.683,
+              "chol_w_norm": 0.827,
+              "emergent_pv5": [
+                0.0197,
+                0.0627,
+                0.0673,
+                0.1064,
+                0.2658
+              ]
+            },
+            "cum_wall_sec": 65.25,
+            "cum_wall_min": 1.09,
+            "cum_pos": 260316,
+            "cum_nodes": 4107957871,
+            "bv14": "s601_RatFC_UnitCurv_G1.bv14"
+          },
+          "G2": {
+            "datagen": {
+              "n_games": 3072,
+              "n_pos": 235537,
+              "mates": 2001,
+              "draws": 1071,
+              "mate_rate": 0.6514,
+              "ref_rate": 0.8927,
+              "nodes": 4360846068,
+              "elapsed_sec": 95.09,
+              "games_per_sec": 32.31
+            },
+            "train": {
+              "train_sec": 9.84,
+              "n_tr": 211984,
+              "n_val": 23553,
+              "best_val_obj": 0.0162,
+              "chol_val_mse": 0.018684,
+              "best_prior": 25000.0,
+              "sigma_v": 0.3117,
+              "g_bar": 0.3782,
+              "sgd_w_norm": 1.898,
+              "chol_w_norm": 0.642,
+              "emergent_pv5": [
+                0.0229,
+                0.0784,
+                0.0876,
+                0.109,
+                0.3218
+              ]
+            },
+            "cum_wall_sec": 170.27,
+            "cum_wall_min": 2.84,
+            "cum_pos": 495853,
+            "cum_nodes": 8468803939,
+            "bv14": "s601_RatFC_UnitCurv_G2.bv14"
+          },
+          "G3": {
+            "datagen": {
+              "n_games": 3584,
+              "n_pos": 280257,
+              "mates": 2265,
+              "draws": 1319,
+              "mate_rate": 0.632,
+              "ref_rate": 0.8572,
+              "nodes": 8377040210,
+              "elapsed_sec": 184.28,
+              "games_per_sec": 19.45
+            },
+            "train": {
+              "train_sec": 20.84,
+              "n_tr": 464215,
+              "n_val": 51579,
+              "best_val_obj": 0.016826,
+              "chol_val_mse": 0.01761,
+              "best_prior": 25000.0,
+              "sigma_v": 0.3201,
+              "g_bar": 0.3728,
+              "sgd_w_norm": 2.456,
+              "chol_w_norm": 1.064,
+              "emergent_pv5": [
+                0.0237,
+                0.0888,
+                0.1024,
+                0.1234,
+                0.3578
+              ]
+            },
+            "cum_wall_sec": 375.47,
+            "cum_wall_min": 6.26,
+            "cum_pos": 776110,
+            "cum_nodes": 16845844149,
+            "bv14": "s601_RatFC_UnitCurv_G3.bv14"
+          },
+          "G4": {
+            "datagen": {
+              "n_games": 4096,
+              "n_pos": 313536,
+              "mates": 2698,
+              "draws": 1398,
+              "mate_rate": 0.6587,
+              "ref_rate": 0.8651,
+              "nodes": 9971826109,
+              "elapsed_sec": 220.86,
+              "games_per_sec": 18.55
+            },
+            "train": {
+              "train_sec": 27.65,
+              "n_tr": 534414,
+              "n_val": 59379,
+              "best_val_obj": 0.017638,
+              "chol_val_mse": 0.017303,
+              "best_prior": 2000.0,
+              "sigma_v": 0.3344,
+              "g_bar": 0.3631,
+              "sgd_w_norm": 2.892,
+              "chol_w_norm": 2.664,
+              "emergent_pv5": [
+                0.0261,
+                0.0978,
+                0.1243,
+                0.1502,
+                0.4196
+              ]
+            },
+            "cum_wall_sec": 624.06,
+            "cum_wall_min": 10.4,
+            "cum_pos": 1089646,
+            "cum_nodes": 26817670258,
+            "bv14": "s601_RatFC_UnitCurv_G4.bv14"
+          }
+        }
+      },
+      "eval": {
+        "sf19_2400": {
+          "G1": {
+            "B0_Std_MSE": {
+              "games": 40,
+              "wins": 14,
+              "losses": 24,
+              "draws": 2,
+              "points": 15.0,
+              "score_pct": 37.5,
+              "elo_diff": -88.74,
+              "elo_err95": 121.97,
+              "los_pct": 5.92,
+              "ptnml": "[8, 1, 7, 1, 3]",
+              "sf_uci_elo": 2400,
+              "est_elo": 2311.3,
+              "elapsed_sec": 163.6
+            },
+            "RatFC_UnitCurv": {
+              "games": 40,
+              "wins": 20,
+              "losses": 18,
+              "draws": 2,
+              "points": 21.0,
+              "score_pct": 52.5,
+              "elo_diff": 17.39,
+              "elo_err95": 114.33,
+              "los_pct": 62.15,
+              "ptnml": "[5, 0, 8, 2, 5]",
+              "sf_uci_elo": 2400,
+              "est_elo": 2417.4,
+              "elapsed_sec": 154.7
+            }
+          },
+          "G2": {
+            "B0_Std_MSE": {
+              "games": 40,
+              "wins": 20,
+              "losses": 18,
+              "draws": 2,
+              "points": 21.0,
+              "score_pct": 52.5,
+              "elo_diff": 17.39,
+              "elo_err95": 108.33,
+              "los_pct": 62.75,
+              "ptnml": "[4, 1, 9, 1, 5]",
+              "sf_uci_elo": 2400,
+              "est_elo": 2417.4,
+              "elapsed_sec": 167.9
+            },
+            "RatFC_UnitCurv": {
+              "games": 40,
+              "wins": 20,
+              "losses": 18,
+              "draws": 2,
+              "points": 21.0,
+              "score_pct": 52.5,
+              "elo_diff": 17.39,
+              "elo_err95": 95.52,
+              "los_pct": 64.3,
+              "ptnml": "[3, 1, 11, 1, 4]",
+              "sf_uci_elo": 2400,
+              "est_elo": 2417.4,
+              "elapsed_sec": 158.7
+            }
+          },
+          "G3": {
+            "B0_Std_MSE": {
+              "games": 40,
+              "wins": 24,
+              "losses": 13,
+              "draws": 3,
+              "points": 25.5,
+              "score_pct": 63.75,
+              "elo_diff": 98.07,
+              "elo_err95": 102.65,
+              "los_pct": 97.95,
+              "ptnml": "[1, 2, 9, 1, 7]",
+              "sf_uci_elo": 2400,
+              "est_elo": 2498.1,
+              "elapsed_sec": 154.7
+            },
+            "RatFC_UnitCurv": {
+              "games": 40,
+              "wins": 24,
+              "losses": 14,
+              "draws": 2,
+              "points": 25.0,
+              "score_pct": 62.5,
+              "elo_diff": 88.74,
+              "elo_err95": 108.35,
+              "los_pct": 95.91,
+              "ptnml": "[2, 1, 9, 1, 7]",
+              "sf_uci_elo": 2400,
+              "est_elo": 2488.7,
+              "elapsed_sec": 162.7
+            }
+          },
+          "G4": {
+            "B0_Std_MSE": {
+              "games": 40,
+              "wins": 22,
+              "losses": 16,
+              "draws": 2,
+              "points": 23.0,
+              "score_pct": 57.5,
+              "elo_diff": 52.51,
+              "elo_err95": 94.94,
+              "los_pct": 87.07,
+              "ptnml": "[2, 1, 11, 1, 5]",
+              "sf_uci_elo": 2400,
+              "est_elo": 2452.5,
+              "elapsed_sec": 165.9
+            },
+            "RatFC_UnitCurv": {
+              "games": 40,
+              "wins": 28,
+              "losses": 11,
+              "draws": 1,
+              "points": 28.5,
+              "score_pct": 71.25,
+              "elo_diff": 157.66,
+              "elo_err95": 112.95,
+              "los_pct": 99.95,
+              "ptnml": "[1, 0, 9, 1, 9]",
+              "sf_uci_elo": 2400,
+              "est_elo": 2557.7,
+              "elapsed_sec": 158.8
+            }
+          }
+        },
+        "h2h_same_gen": {
+          "G1": {
+            "games": 60,
+            "wins": 26,
+            "losses": 22,
+            "draws": 12,
+            "points": 32.0,
+            "score_pct": 53.33,
+            "elo_diff": 23.2,
+            "elo_err95": 64.7,
+            "los_pct": 76.21,
+            "ptnml": "[2, 4, 16, 4, 4]",
+            "engine_a": "s601_RatFC_G1",
+            "engine_b": "s601_B0_G1",
+            "elapsed_sec": 263.8
+          }
+        },
+        "h2h_cross_time": {}
+      }
+    }
+  }
+}

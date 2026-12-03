@@ -1,0 +1,102 @@
+{
+  "seeds": [
+    {
+      "seed": 711,
+      "n_pos": 188221,
+      "train_sec_b0": 14.97,
+      "train_sec_ratgn": 9.19,
+      "h2h": {
+        "wins": 146,
+        "draws": 11,
+        "losses": 43,
+        "cap_draws": 4,
+        "n_pairs": 100,
+        "n_games": 200,
+        "score_pct": 75.75,
+        "se_pct": 3.02,
+        "elo_diff": 197.9,
+        "elo_ci95_lo": 145.7,
+        "elo_ci95_hi": 259.7,
+        "elo_err95": 57.0,
+        "z_score": 8.51,
+        "p_value_two_sided": 0.0,
+        "ptnml": [
+          5,
+          4,
+          29,
+          7,
+          55
+        ]
+      }
+    },
+    {
+      "seed": 712,
+      "n_pos": 193443,
+      "train_sec_b0": 8.17,
+      "train_sec_ratgn": 9.45,
+      "h2h": {
+        "wins": 144,
+        "draws": 14,
+        "losses": 42,
+        "cap_draws": 4,
+        "n_pairs": 100,
+        "n_games": 200,
+        "score_pct": 75.5,
+        "se_pct": 3.1,
+        "elo_diff": 195.5,
+        "elo_ci95_lo": 142.5,
+        "elo_ci95_hi": 258.4,
+        "elo_err95": 58.0,
+        "z_score": 8.23,
+        "p_value_two_sided": 0.0,
+        "ptnml": [
+          6,
+          4,
+          27,
+          8,
+          55
+        ]
+      }
+    },
+    {
+      "seed": 713,
+      "n_pos": 189829,
+      "train_sec_b0": 8.01,
+      "train_sec_ratgn": 8.76,
+      "h2h": {
+        "wins": 154,
+        "draws": 6,
+        "losses": 40,
+        "cap_draws": 1,
+        "n_pairs": 100,
+        "n_games": 200,
+        "score_pct": 78.5,
+        "se_pct": 2.64,
+        "elo_diff": 225.0,
+        "elo_ci95_lo": 175.7,
+        "elo_ci95_hi": 283.8,
+        "elo_err95": 54.0,
+        "z_score": 10.81,
+        "p_value_two_sided": 0.0,
+        "ptnml": [
+          2,
+          0,
+          37,
+          4,
+          57
+        ]
+      }
+    }
+  ],
+  "pooled": {
+    "games": 600,
+    "wins": 444,
+    "draws": 31,
+    "losses": 125,
+    "score_pct": 76.58,
+    "elo": 205.8,
+    "ci95": 31.8,
+    "z": 15.95,
+    "p_val": 2.909e-57
+  }
+}

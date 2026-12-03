@@ -1,0 +1,271 @@
+{
+  "experiment": "H42_fast_8_equation_discovery_lab",
+  "dataset": {
+    "games": 3840,
+    "mates": 2698,
+    "n_tr": 334213,
+    "n_va": 37134
+  },
+  "arms": {
+    "B0_Std_TD80_MSE": {
+      "name": "B0_Std_TD80_MSE",
+      "train_s": 8.97,
+      "val_mse": 0.024379,
+      "mg": [
+        0.0484,
+        0.1547,
+        0.1399,
+        0.1709,
+        0.3861
+      ]
+    },
+    "Q1_ZeroBias_Contrast": {
+      "name": "Q1_ZeroBias_Contrast",
+      "train_s": 5.99,
+      "val_mse": 0.026796,
+      "mg": [
+        0.0483,
+        0.1643,
+        0.146,
+        0.1861,
+        0.3993
+      ]
+    },
+    "Q2a_Blend50_PV_Out": {
+      "name": "Q2a_Blend50_PV_Out",
+      "train_s": 4.49,
+      "val_mse": 0.062973,
+      "mg": [
+        0.0566,
+        0.1862,
+        0.1869,
+        0.233,
+        0.5068
+      ]
+    },
+    "Q2b_Blend75_PV_Out": {
+      "name": "Q2b_Blend75_PV_Out",
+      "train_s": 4.41,
+      "val_mse": 0.026416,
+      "mg": [
+        0.0513,
+        0.1664,
+        0.1575,
+        0.19,
+        0.4176
+      ]
+    },
+    "Q3a_Fisher_Critical": {
+      "name": "Q3a_Fisher_Critical",
+      "train_s": 4.58,
+      "val_mse": 0.025281,
+      "mg": [
+        0.0471,
+        0.148,
+        0.1347,
+        0.1587,
+        0.3203
+      ]
+    },
+    "Q3b_Rational_ValueSpace": {
+      "name": "Q3b_Rational_ValueSpace",
+      "train_s": 4.58,
+      "val_mse": 0.024954,
+      "mg": [
+        0.0498,
+        0.1655,
+        0.1495,
+        0.1861,
+        0.4003
+      ]
+    },
+    "Q4_HierBayes_Shrinkage": {
+      "name": "Q4_HierBayes_Shrinkage",
+      "train_s": 4.85,
+      "val_mse": 0.024311,
+      "mg": [
+        0.0484,
+        0.1532,
+        0.1409,
+        0.1668,
+        0.396
+      ]
+    },
+    "Q5_Joint_EndToEnd": {
+      "name": "Q5_Joint_EndToEnd",
+      "train_s": 5.17,
+      "val_mse": 0.023704,
+      "mg": [
+        0.0457,
+        0.1452,
+        0.1305,
+        0.1599,
+        0.3726
+      ]
+    }
+  },
+  "h2h_vs_B0": {
+    "Q1_ZeroBias_Contrast": {
+      "wins": 99,
+      "draws": 26,
+      "losses": 75,
+      "cap_draws": 4,
+      "n_pairs": 100,
+      "n_games": 200,
+      "score_pct": 56.0,
+      "se_pct": 3.2,
+      "elo_diff": 41.9,
+      "elo_ci95_lo": -1.9,
+      "elo_ci95_hi": 87.1,
+      "elo_err95": 44.5,
+      "z_score": 1.87,
+      "p_value_two_sided": 0.06082,
+      "ptnml": [
+        13,
+        10,
+        40,
+        14,
+        23
+      ]
+    },
+    "Q2a_Blend50_PV_Out": {
+      "wins": 25,
+      "draws": 11,
+      "losses": 164,
+      "cap_draws": 2,
+      "n_pairs": 100,
+      "n_games": 200,
+      "score_pct": 15.25,
+      "se_pct": 2.38,
+      "elo_diff": -297.9,
+      "elo_ci95_lo": -370.7,
+      "elo_ci95_hi": -241.7,
+      "elo_err95": 64.5,
+      "z_score": -14.6,
+      "p_value_two_sided": 0.0,
+      "ptnml": [
+        66,
+        11,
+        21,
+        0,
+        2
+      ]
+    },
+    "Q2b_Blend75_PV_Out": {
+      "wins": 91,
+      "draws": 19,
+      "losses": 90,
+      "cap_draws": 4,
+      "n_pairs": 100,
+      "n_games": 200,
+      "score_pct": 50.25,
+      "se_pct": 3.4,
+      "elo_diff": 1.7,
+      "elo_ci95_lo": -44.8,
+      "elo_ci95_hi": 48.3,
+      "elo_err95": 46.6,
+      "z_score": 0.07,
+      "p_value_two_sided": 0.94137,
+      "ptnml": [
+        19,
+        12,
+        40,
+        7,
+        22
+      ]
+    },
+    "Q3a_Fisher_Critical": {
+      "wins": 130,
+      "draws": 19,
+      "losses": 51,
+      "cap_draws": 1,
+      "n_pairs": 100,
+      "n_games": 200,
+      "score_pct": 69.75,
+      "se_pct": 2.76,
+      "elo_diff": 145.1,
+      "elo_ci95_lo": 102.5,
+      "elo_ci95_hi": 192.3,
+      "elo_err95": 44.9,
+      "z_score": 7.16,
+      "p_value_two_sided": 0.0,
+      "ptnml": [
+        4,
+        3,
+        40,
+        16,
+        37
+      ]
+    },
+    "Q3b_Rational_ValueSpace": {
+      "wins": 116,
+      "draws": 27,
+      "losses": 57,
+      "cap_draws": 7,
+      "n_pairs": 100,
+      "n_games": 200,
+      "score_pct": 64.75,
+      "se_pct": 3.04,
+      "elo_diff": 105.6,
+      "elo_ci95_lo": 61.8,
+      "elo_ci95_hi": 153.1,
+      "elo_err95": 45.6,
+      "z_score": 4.86,
+      "p_value_two_sided": 0.0,
+      "ptnml": [
+        7,
+        7,
+        39,
+        14,
+        33
+      ]
+    },
+    "Q4_HierBayes_Shrinkage": {
+      "wins": 87,
+      "draws": 25,
+      "losses": 88,
+      "cap_draws": 8,
+      "n_pairs": 100,
+      "n_games": 200,
+      "score_pct": 49.75,
+      "se_pct": 3.29,
+      "elo_diff": -1.7,
+      "elo_ci95_lo": -46.8,
+      "elo_ci95_hi": 43.2,
+      "elo_err95": 45.0,
+      "z_score": -0.08,
+      "p_value_two_sided": 0.93935,
+      "ptnml": [
+        18,
+        13,
+        40,
+        10,
+        19
+      ]
+    },
+    "Q5_Joint_EndToEnd": {
+      "wins": 79,
+      "draws": 34,
+      "losses": 87,
+      "cap_draws": 6,
+      "n_pairs": 100,
+      "n_games": 200,
+      "score_pct": 48.0,
+      "se_pct": 3.09,
+      "elo_diff": -13.9,
+      "elo_ci95_lo": -56.5,
+      "elo_ci95_hi": 28.3,
+      "elo_err95": 42.4,
+      "z_score": -0.65,
+      "p_value_two_sided": 0.51763,
+      "ptnml": [
+        19,
+        11,
+        41,
+        17,
+        12
+      ]
+    }
+  },
+  "total_wall_s": 241.1
+}

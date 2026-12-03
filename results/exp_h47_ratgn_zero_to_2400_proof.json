@@ -1,0 +1,1884 @@
+{
+  "experiment": "H47_RatGN_ZeroTo2400_3Seed_Proof",
+  "equation": {
+    "name": "Scale-Invariant Rational Gauss-Newton (RatGN)",
+    "formula": "L(theta) = (1/(g_bar*N)) sum_i (psi(f(s_i)) - psi(y_i))^2 + 0.5 w^T Lambda_0 w",
+    "psi": "u / (1 + c * |u| / sigma_v)",
+    "c_baseline": 0.0,
+    "c_champion": 2.0,
+    "g_bar": "E[(1 + c * |v_i| / sigma_v)^-4]",
+    "cholesky": "Exact closed-form Gauss-Newton 8-bucket Bayesian posterior with induced weight psi'(v_i)^2 / g_bar and constant prior Lambda_0 = 2000"
+  },
+  "eval_protocol": "strict 1T vs 1T fastchess, tc=5+0.05, Hash=64, engine/openings.epd paired, bayes_chess_v17_w1024.exe",
+  "seeds": {
+    "701": {
+      "seed": 701,
+      "stage0_sec": 19.9,
+      "stage0_pv5": [
+        0.0386,
+        0.0579,
+        0.0761,
+        0.1131,
+        0.2563
+      ],
+      "arms": {
+        "B0_Std_MSE": {
+          "G1": {
+            "datagen": {
+              "n_games": 3072,
+              "n_pos": 256357,
+              "mates": 1498,
+              "draws": 1574,
+              "mate_rate": 0.4876,
+              "ref_rate": 1.2174,
+              "nodes": 4097981694,
+              "elapsed_sec": 25.95,
+              "games_per_sec": 118.4
+            },
+            "train": {
+              "train_sec": 11.05,
+              "n_tr": 230722,
+              "n_val": 25635,
+              "best_val_obj": 0.019736,
+              "chol_val_mse": 0.019611,
+              "sigma_v": 1.0,
+              "g_bar": 1.0,
+              "sgd_w_norm": 1.812,
+              "chol_w_norm": 2.609,
+              "emergent_pv5": [
+                0.0204,
+                0.0704,
+                0.0733,
+                0.1048,
+                0.2493
+              ]
+            },
+            "cum_wall_sec": 56.99,
+            "cum_wall_min": 0.95,
+            "cum_pos": 256357,
+            "cum_nodes": 4097981694,
+            "bv14": "s701_B0_Std_MSE_G1.bv14"
+          },
+          "G2": {
+            "datagen": {
+              "n_games": 3072,
+              "n_pos": 231995,
+              "mates": 2060,
+              "draws": 1012,
+              "mate_rate": 0.6706,
+              "ref_rate": 1.1779,
+              "nodes": 3559819621,
+              "elapsed_sec": 85.63,
+              "games_per_sec": 35.87
+            },
+            "train": {
+              "train_sec": 4.97,
+              "n_tr": 208796,
+              "n_val": 23199,
+              "best_val_obj": 0.020384,
+              "chol_val_mse": 0.020631,
+              "sigma_v": 1.0,
+              "g_bar": 1.0,
+              "sgd_w_norm": 1.732,
+              "chol_w_norm": 2.52,
+              "emergent_pv5": [
+                0.0229,
+                0.0922,
+                0.0833,
+                0.1341,
+                0.3028
+              ]
+            },
+            "cum_wall_sec": 147.67,
+            "cum_wall_min": 2.46,
+            "cum_pos": 488352,
+            "cum_nodes": 7657801315,
+            "bv14": "s701_B0_Std_MSE_G2.bv14"
+          },
+          "G3": {
+            "datagen": {
+              "n_games": 3584,
+              "n_pos": 280191,
+              "mates": 2366,
+              "draws": 1218,
+              "mate_rate": 0.6602,
+              "ref_rate": 1.1948,
+              "nodes": 6599267110,
+              "elapsed_sec": 152.5,
+              "games_per_sec": 23.5
+            },
+            "train": {
+              "train_sec": 10.55,
+              "n_tr": 460968,
+              "n_val": 51218,
+              "best_val_obj": 0.019403,
+              "chol_val_mse": 0.019405,
+              "sigma_v": 1.0,
+              "g_bar": 1.0,
+              "sgd_w_norm": 2.056,
+              "chol_w_norm": 2.739,
+              "emergent_pv5": [
+                0.0285,
+                0.098,
+                0.0925,
+                0.1241,
+                0.3255
+              ]
+            },
+            "cum_wall_sec": 310.81,
+            "cum_wall_min": 5.18,
+            "cum_pos": 768543,
+            "cum_nodes": 14257068425,
+            "bv14": "s701_B0_Std_MSE_G3.bv14"
+          }
+        },
+        "RatGN_c20": {
+          "G1": {
+            "datagen": {
+              "n_games": 3072,
+              "n_pos": 256357,
+              "mates": 1498,
+              "draws": 1574,
+              "mate_rate": 0.4876,
+              "ref_rate": 1.2174,
+              "nodes": 4097981694,
+              "elapsed_sec": 25.95,
+              "games_per_sec": 118.4
+            },
+            "train": {
+              "train_sec": 6.87,
+              "n_tr": 230722,
+              "n_val": 25635,
+              "best_val_obj": 0.001951,
+              "chol_val_mse": 0.025149,
+              "sigma_v": 0.2069,
+              "g_bar": 0.3069,
+              "sgd_w_norm": 1.727,
+              "chol_w_norm": 2.029,
+              "emergent_pv5": [
+                0.02,
+                0.0485,
+                0.0635,
+                0.0851,
+                0.2048
+              ]
+            },
+            "cum_wall_sec": 52.8,
+            "cum_wall_min": 0.88,
+            "cum_pos": 256357,
+            "cum_nodes": 4097981694,
+            "bv14": "s701_RatGN_c20_G1.bv14"
+          },
+          "G2": {
+            "datagen": {
+              "n_games": 3072,
+              "n_pos": 223385,
+              "mates": 2153,
+              "draws": 919,
+              "mate_rate": 0.7008,
+              "ref_rate": 1.197,
+              "nodes": 4126461540,
+              "elapsed_sec": 96.06,
+              "games_per_sec": 31.98
+            },
+            "train": {
+              "train_sec": 4.97,
+              "n_tr": 201047,
+              "n_val": 22338,
+              "best_val_obj": 0.002043,
+              "chol_val_mse": 0.021415,
+              "sigma_v": 0.2561,
+              "g_bar": 0.2739,
+              "sgd_w_norm": 1.734,
+              "chol_w_norm": 1.792,
+              "emergent_pv5": [
+                0.0147,
+                0.0569,
+                0.059,
+                0.0672,
+                0.1839
+              ]
+            },
+            "cum_wall_sec": 153.92,
+            "cum_wall_min": 2.57,
+            "cum_pos": 479742,
+            "cum_nodes": 8224443234,
+            "bv14": "s701_RatGN_c20_G2.bv14"
+          },
+          "G3": {
+            "datagen": {
+              "n_games": 3584,
+              "n_pos": 268806,
+              "mates": 2460,
+              "draws": 1124,
+              "mate_rate": 0.6864,
+              "ref_rate": 1.2192,
+              "nodes": 8179130511,
+              "elapsed_sec": 184.51,
+              "games_per_sec": 19.42
+            },
+            "train": {
+              "train_sec": 10.38,
+              "n_tr": 442972,
+              "n_val": 49219,
+              "best_val_obj": 0.001727,
+              "chol_val_mse": 0.017848,
+              "sigma_v": 0.2598,
+              "g_bar": 0.277,
+              "sgd_w_norm": 2.104,
+              "chol_w_norm": 2.276,
+              "emergent_pv5": [
+                0.0169,
+                0.0643,
+                0.0673,
+                0.0675,
+                0.1992
+              ]
+            },
+            "cum_wall_sec": 348.89,
+            "cum_wall_min": 5.81,
+            "cum_pos": 748548,
+            "cum_nodes": 16403573745,
+            "bv14": "s701_RatGN_c20_G3.bv14"
+          }
+        }
+      },
+      "eval": {
+        "openmp_h2h_200g": {
+          "G1_vs_G1": {
+            "wins": 113,
+            "draws": 34,
+            "losses": 53,
+            "cap_draws": 30,
+            "score_pct": 65.0,
+            "elo": 107.5,
+            "ci95": 43.5,
+            "z": 5.2,
+            "p_val": 2.035e-07,
+            "ptnml": [
+              5,
+              8,
+              40,
+              16,
+              31
+            ],
+            "sec": 8.0
+          },
+          "G2_vs_G2": {
+            "wins": 136,
+            "draws": 13,
+            "losses": 51,
+            "cap_draws": 8,
+            "score_pct": 71.25,
+            "elo": 157.7,
+            "ci95": 55.0,
+            "z": 6.51,
+            "p_val": 7.49e-11,
+            "ptnml": [
+              10,
+              1,
+              30,
+              12,
+              47
+            ],
+            "sec": 6.4
+          },
+          "G3_vs_G3": {
+            "wins": 143,
+            "draws": 18,
+            "losses": 39,
+            "cap_draws": 14,
+            "score_pct": 76.0,
+            "elo": 200.2,
+            "ci95": 52.9,
+            "z": 9.3,
+            "p_val": 1.422e-20,
+            "ptnml": [
+              3,
+              4,
+              30,
+              12,
+              51
+            ],
+            "sec": 6.7
+          },
+          "RatGN_G1_vs_B0_G2": {
+            "wins": 75,
+            "draws": 25,
+            "losses": 100,
+            "cap_draws": 24,
+            "score_pct": 43.75,
+            "elo": -43.7,
+            "ci95": 44.9,
+            "z": -1.94,
+            "p_val": 0.05263,
+            "ptnml": [
+              24,
+              13,
+              40,
+              10,
+              13
+            ],
+            "sec": 7.0
+          },
+          "RatGN_G1_vs_B0_G3": {
+            "wins": 37,
+            "draws": 23,
+            "losses": 140,
+            "cap_draws": 20,
+            "score_pct": 24.25,
+            "elo": -197.9,
+            "ci95": 54.9,
+            "z": -8.82,
+            "p_val": 1.111e-18,
+            "ptnml": [
+              48,
+              21,
+              24,
+              0,
+              7
+            ],
+            "sec": 6.6
+          },
+          "RatGN_G2_vs_B0_G3": {
+            "wins": 90,
+            "draws": 16,
+            "losses": 94,
+            "cap_draws": 10,
+            "score_pct": 49.0,
+            "elo": -6.9,
+            "ci95": 49.2,
+            "z": -0.28,
+            "p_val": 0.7804,
+            "ptnml": [
+              24,
+              9,
+              37,
+              7,
+              23
+            ],
+            "sec": 6.6
+          }
+        },
+        "sf19_2400_1t": {
+          "G1": {
+            "B0_Std_MSE": {
+              "games": 40,
+              "wins": 6,
+              "losses": 32,
+              "draws": 2,
+              "points": 7.0,
+              "score_pct": 17.5,
+              "elo_diff": -269.37,
+              "elo_err95": 131.68,
+              "los_pct": 0.0,
+              "ptnml": "[12, 2, 6, 0, 0]",
+              "sf_uci_elo": 2400,
+              "est_elo": 2130.6,
+              "elapsed_sec": 164.6
+            },
+            "RatGN_c20": {
+              "games": 40,
+              "wins": 11,
+              "losses": 27,
+              "draws": 2,
+              "points": 12.0,
+              "score_pct": 30.0,
+              "elo_diff": -147.19,
+              "elo_err95": 106.51,
+              "los_pct": 0.07,
+              "ptnml": "[8, 2, 9, 0, 1]",
+              "sf_uci_elo": 2400,
+              "est_elo": 2252.8,
+              "elapsed_sec": 162.6
+            }
+          },
+          "G2": {
+            "B0_Std_MSE": {
+              "games": 40,
+              "wins": 6,
+              "losses": 34,
+              "draws": 0,
+              "points": 6.0,
+              "score_pct": 15.0,
+              "elo_diff": -301.33,
+              "elo_err95": 324.27,
+              "los_pct": 0.0,
+              "ptnml": "[16, 0, 2, 0, 2]",
+              "sf_uci_elo": 2400,
+              "est_elo": 2098.7,
+              "elapsed_sec": 173.6
+            },
+            "RatGN_c20": {
+              "games": 40,
+              "wins": 19,
+              "losses": 19,
+              "draws": 2,
+              "points": 20.0,
+              "score_pct": 50.0,
+              "elo_diff": -0.0,
+              "elo_err95": 125.57,
+              "los_pct": 50.0,
+              "ptnml": "[6, 1, 6, 1, 6]",
+              "sf_uci_elo": 2400,
+              "est_elo": 2400.0,
+              "elapsed_sec": 170.5
+            }
+          },
+          "G3": {
+            "B0_Std_MSE": {
+              "games": 40,
+              "wins": 14,
+              "losses": 25,
+              "draws": 1,
+              "points": 14.5,
+              "score_pct": 36.25,
+              "elo_diff": -98.07,
+              "elo_err95": 90.7,
+              "los_pct": 1.08,
+              "ptnml": "[6, 1, 12, 0, 1]",
+              "sf_uci_elo": 2400,
+              "est_elo": 2301.9,
+              "elapsed_sec": 170.7
+            },
+            "RatGN_c20": {
+              "games": 40,
+              "wins": 22,
+              "losses": 13,
+              "draws": 5,
+              "points": 24.5,
+              "score_pct": 61.25,
+              "elo_diff": 79.53,
+              "elo_err95": 91.98,
+              "los_pct": 96.42,
+              "ptnml": "[1, 2, 9, 3, 5]",
+              "sf_uci_elo": 2400,
+              "est_elo": 2479.5,
+              "elapsed_sec": 167.6
+            }
+          }
+        },
+        "fastchess_h2h_1t": {
+          "G1_vs_G1": {
+            "games": 40,
+            "wins": 30,
+            "losses": 7,
+            "draws": 3,
+            "points": 31.5,
+            "score_pct": 78.75,
+            "elo_diff": 227.56,
+            "elo_err95": 125.41,
+            "los_pct": 100.0,
+            "ptnml": "[0, 1, 6, 2, 11]",
+            "engine_a": "s701_RatGN_G1",
+            "engine_b": "s701_B0_G1",
+            "elapsed_sec": 161.4
+          },
+          "G2_vs_G2": {
+            "games": 40,
+            "wins": 31,
+            "losses": 5,
+            "draws": 4,
+            "points": 33.0,
+            "score_pct": 82.5,
+            "elo_diff": 269.37,
+            "elo_err95": 141.79,
+            "los_pct": 100.0,
+            "ptnml": "[0, 1, 4, 3, 12]",
+            "engine_a": "s701_RatGN_G2",
+            "engine_b": "s701_B0_G2",
+            "elapsed_sec": 162.5
+          },
+          "G3_vs_G3": {
+            "games": 40,
+            "wins": 31,
+            "losses": 7,
+            "draws": 2,
+            "points": 32.0,
+            "score_pct": 80.0,
+            "elo_diff": 240.82,
+            "elo_err95": 151.44,
+            "los_pct": 100.0,
+            "ptnml": "[1, 0, 5, 2, 12]",
+            "engine_a": "s701_RatGN_G3",
+            "engine_b": "s701_B0_G3",
+            "elapsed_sec": 160.5
+          },
+          "RatGN_G1_vs_B0_G2": {
+            "games": 40,
+            "wins": 14,
+            "losses": 19,
+            "draws": 7,
+            "points": 17.5,
+            "score_pct": 43.75,
+            "elo_diff": -43.66,
+            "elo_err95": 109.96,
+            "los_pct": 20.79,
+            "ptnml": "[4, 6, 5, 1, 4]",
+            "engine_a": "s701_RatGN_G1",
+            "engine_b": "s701_B0_G2",
+            "elapsed_sec": 158.6
+          },
+          "RatGN_G2_vs_B0_G3": {
+            "games": 40,
+            "wins": 20,
+            "losses": 18,
+            "draws": 2,
+            "points": 21.0,
+            "score_pct": 52.5,
+            "elo_diff": 17.39,
+            "elo_err95": 81.14,
+            "los_pct": 66.58,
+            "ptnml": "[2, 1, 13, 1, 3]",
+            "engine_a": "s701_RatGN_G2",
+            "engine_b": "s701_B0_G3",
+            "elapsed_sec": 154.3
+          }
+        },
+        "sf19_ladder_1t": {
+          "2400": {
+            "games": 40,
+            "wins": 22,
+            "losses": 13,
+            "draws": 5,
+            "points": 24.5,
+            "score_pct": 61.25,
+            "elo_diff": 79.53,
+            "elo_err95": 91.98,
+            "los_pct": 96.42,
+            "ptnml": "[1, 2, 9, 3, 5]",
+            "sf_uci_elo": 2400,
+            "est_elo": 2479.5,
+            "elapsed_sec": 167.6
+          },
+          "2500": {
+            "games": 40,
+            "wins": 19,
+            "losses": 18,
+            "draws": 3,
+            "points": 20.5,
+            "score_pct": 51.25,
+            "elo_diff": 8.69,
+            "elo_err95": 103.68,
+            "los_pct": 56.72,
+            "ptnml": "[4, 1, 9, 2, 4]",
+            "sf_uci_elo": 2500,
+            "est_elo": 2508.7,
+            "elapsed_sec": 166.5
+          },
+          "2600": {
+            "games": 40,
+            "wins": 14,
+            "losses": 21,
+            "draws": 5,
+            "points": 16.5,
+            "score_pct": 41.25,
+            "elo_diff": -61.43,
+            "elo_err95": 106.77,
+            "los_pct": 11.68,
+            "ptnml": "[6, 2, 7, 3, 2]",
+            "sf_uci_elo": 2600,
+            "est_elo": 2538.6,
+            "elapsed_sec": 182.8
+          },
+          "mle": {
+            "mle_elo": 2509.2,
+            "ci95": 63.9,
+            "total_games": 120
+          }
+        }
+      }
+    },
+    "702": {
+      "seed": 702,
+      "stage0_sec": 8.99,
+      "stage0_pv5": [
+        0.0316,
+        0.0509,
+        0.0714,
+        0.1014,
+        0.2683
+      ],
+      "arms": {
+        "B0_Std_MSE": {
+          "G1": {
+            "datagen": {
+              "n_games": 3072,
+              "n_pos": 258612,
+              "mates": 1440,
+              "draws": 1632,
+              "mate_rate": 0.4688,
+              "ref_rate": 1.2775,
+              "nodes": 4134788487,
+              "elapsed_sec": 33.05,
+              "games_per_sec": 92.94
+            },
+            "train": {
+              "train_sec": 23.39,
+              "n_tr": 232751,
+              "n_val": 25861,
+              "best_val_obj": 0.018064,
+              "chol_val_mse": 0.017297,
+              "sigma_v": 1.0,
+              "g_bar": 1.0,
+              "sgd_w_norm": 1.37,
+              "chol_w_norm": 2.61,
+              "emergent_pv5": [
+                0.0194,
+                0.0596,
+                0.0832,
+                0.0971,
+                0.255
+              ]
+            },
+            "cum_wall_sec": 65.53,
+            "cum_wall_min": 1.09,
+            "cum_pos": 258612,
+            "cum_nodes": 4134788487,
+            "bv14": "s702_B0_Std_MSE_G1.bv14"
+          },
+          "G2": {
+            "datagen": {
+              "n_games": 3072,
+              "n_pos": 229146,
+              "mates": 2092,
+              "draws": 980,
+              "mate_rate": 0.681,
+              "ref_rate": 1.1705,
+              "nodes": 3623123241,
+              "elapsed_sec": 108.1,
+              "games_per_sec": 28.42
+            },
+            "train": {
+              "train_sec": 18.19,
+              "n_tr": 206232,
+              "n_val": 22914,
+              "best_val_obj": 0.01842,
+              "chol_val_mse": 0.018795,
+              "sigma_v": 1.0,
+              "g_bar": 1.0,
+              "sgd_w_norm": 1.523,
+              "chol_w_norm": 2.656,
+              "emergent_pv5": [
+                0.0189,
+                0.0825,
+                0.0912,
+                0.1267,
+                0.3105
+              ]
+            },
+            "cum_wall_sec": 191.92,
+            "cum_wall_min": 3.2,
+            "cum_pos": 487758,
+            "cum_nodes": 7757911728,
+            "bv14": "s702_B0_Std_MSE_G2.bv14"
+          },
+          "G3": {
+            "datagen": {
+              "n_games": 3584,
+              "n_pos": 273712,
+              "mates": 2438,
+              "draws": 1146,
+              "mate_rate": 0.6802,
+              "ref_rate": 1.2011,
+              "nodes": 6740670729,
+              "elapsed_sec": 203.01,
+              "games_per_sec": 17.65
+            },
+            "train": {
+              "train_sec": 41.57,
+              "n_tr": 452573,
+              "n_val": 50285,
+              "best_val_obj": 0.019037,
+              "chol_val_mse": 0.019123,
+              "sigma_v": 1.0,
+              "g_bar": 1.0,
+              "sgd_w_norm": 1.964,
+              "chol_w_norm": 2.82,
+              "emergent_pv5": [
+                0.0197,
+                0.0927,
+                0.1144,
+                0.1547,
+                0.3697
+              ]
+            },
+            "cum_wall_sec": 436.6,
+            "cum_wall_min": 7.28,
+            "cum_pos": 761470,
+            "cum_nodes": 14498582457,
+            "bv14": "s702_B0_Std_MSE_G3.bv14"
+          }
+        },
+        "RatGN_c20": {
+          "G1": {
+            "datagen": {
+              "n_games": 3072,
+              "n_pos": 258612,
+              "mates": 1440,
+              "draws": 1632,
+              "mate_rate": 0.4688,
+              "ref_rate": 1.2775,
+              "nodes": 4134788487,
+              "elapsed_sec": 33.05,
+              "games_per_sec": 92.94
+            },
+            "train": {
+              "train_sec": 26.52,
+              "n_tr": 232751,
+              "n_val": 25861,
+              "best_val_obj": 0.001889,
+              "chol_val_mse": 0.02232,
+              "sigma_v": 0.1936,
+              "g_bar": 0.2941,
+              "sgd_w_norm": 1.782,
+              "chol_w_norm": 2.175,
+              "emergent_pv5": [
+                0.01,
+                0.0517,
+                0.0645,
+                0.0679,
+                0.1913
+              ]
+            },
+            "cum_wall_sec": 68.65,
+            "cum_wall_min": 1.14,
+            "cum_pos": 258612,
+            "cum_nodes": 4134788487,
+            "bv14": "s702_RatGN_c20_G1.bv14"
+          },
+          "G2": {
+            "datagen": {
+              "n_games": 3072,
+              "n_pos": 222267,
+              "mates": 2212,
+              "draws": 860,
+              "mate_rate": 0.7201,
+              "ref_rate": 1.1832,
+              "nodes": 4161729495,
+              "elapsed_sec": 123.55,
+              "games_per_sec": 24.86
+            },
+            "train": {
+              "train_sec": 20.31,
+              "n_tr": 200041,
+              "n_val": 22226,
+              "best_val_obj": 0.001897,
+              "chol_val_mse": 0.01799,
+              "sigma_v": 0.2466,
+              "g_bar": 0.2718,
+              "sgd_w_norm": 1.788,
+              "chol_w_norm": 1.822,
+              "emergent_pv5": [
+                0.0113,
+                0.0477,
+                0.0554,
+                0.0549,
+                0.164
+              ]
+            },
+            "cum_wall_sec": 212.6,
+            "cum_wall_min": 3.54,
+            "cum_pos": 480879,
+            "cum_nodes": 8296517982,
+            "bv14": "s702_RatGN_c20_G2.bv14"
+          },
+          "G3": {
+            "datagen": {
+              "n_games": 3584,
+              "n_pos": 267573,
+              "mates": 2493,
+              "draws": 1091,
+              "mate_rate": 0.6956,
+              "ref_rate": 1.2094,
+              "nodes": 8107991773,
+              "elapsed_sec": 232.61,
+              "games_per_sec": 15.41
+            },
+            "train": {
+              "train_sec": 40.79,
+              "n_tr": 440856,
+              "n_val": 48984,
+              "best_val_obj": 0.001658,
+              "chol_val_mse": 0.01802,
+              "sigma_v": 0.2557,
+              "g_bar": 0.2788,
+              "sgd_w_norm": 2.154,
+              "chol_w_norm": 2.235,
+              "emergent_pv5": [
+                0.0108,
+                0.0474,
+                0.0566,
+                0.0549,
+                0.1601
+              ]
+            },
+            "cum_wall_sec": 486.11,
+            "cum_wall_min": 8.1,
+            "cum_pos": 748452,
+            "cum_nodes": 16404509755,
+            "bv14": "s702_RatGN_c20_G3.bv14"
+          }
+        }
+      },
+      "eval": {
+        "openmp_h2h_200g": {
+          "G1_vs_G1": {
+            "wins": 108,
+            "draws": 28,
+            "losses": 64,
+            "cap_draws": 24,
+            "score_pct": 61.0,
+            "elo": 77.7,
+            "ci95": 47.0,
+            "z": 3.37,
+            "p_val": 0.0007483,
+            "ptnml": [
+              10,
+              11,
+              35,
+              13,
+              31
+            ],
+            "sec": 9.5
+          },
+          "G2_vs_G2": {
+            "wins": 129,
+            "draws": 26,
+            "losses": 45,
+            "cap_draws": 18,
+            "score_pct": 71.0,
+            "elo": 155.5,
+            "ci95": 49.2,
+            "z": 7.13,
+            "p_val": 1.01e-12,
+            "ptnml": [
+              5,
+              6,
+              30,
+              18,
+              41
+            ],
+            "sec": 8.1
+          },
+          "G3_vs_G3": {
+            "wins": 130,
+            "draws": 20,
+            "losses": 50,
+            "cap_draws": 10,
+            "score_pct": 70.0,
+            "elo": 147.2,
+            "ci95": 48.0,
+            "z": 6.83,
+            "p_val": 8.758e-12,
+            "ptnml": [
+              5,
+              5,
+              35,
+              15,
+              40
+            ],
+            "sec": 8.3
+          },
+          "RatGN_G1_vs_B0_G2": {
+            "wins": 61,
+            "draws": 24,
+            "losses": 115,
+            "cap_draws": 19,
+            "score_pct": 36.5,
+            "elo": -96.2,
+            "ci95": 46.9,
+            "z": -4.26,
+            "p_val": 2.016e-05,
+            "ptnml": [
+              32,
+              16,
+              35,
+              8,
+              9
+            ],
+            "sec": 9.4
+          },
+          "RatGN_G1_vs_B0_G3": {
+            "wins": 50,
+            "draws": 16,
+            "losses": 134,
+            "cap_draws": 11,
+            "score_pct": 29.0,
+            "elo": -155.5,
+            "ci95": 51.0,
+            "z": -6.88,
+            "p_val": 5.853e-12,
+            "ptnml": [
+              46,
+              8,
+              35,
+              6,
+              5
+            ],
+            "sec": 8.7
+          },
+          "RatGN_G2_vs_B0_G3": {
+            "wins": 104,
+            "draws": 24,
+            "losses": 72,
+            "cap_draws": 20,
+            "score_pct": 58.0,
+            "elo": 56.1,
+            "ci95": 40.8,
+            "z": 2.75,
+            "p_val": 0.005905,
+            "ptnml": [
+              11,
+              3,
+              49,
+              17,
+              20
+            ],
+            "sec": 8.6
+          }
+        },
+        "sf19_2400_1t": {
+          "G1": {
+            "B0_Std_MSE": {
+              "games": 40,
+              "wins": 5,
+              "losses": 34,
+              "draws": 1,
+              "points": 5.5,
+              "score_pct": 13.75,
+              "elo_diff": -318.98,
+              "elo_err95": 244.27,
+              "los_pct": 0.0,
+              "ptnml": "[15, 1, 3, 0, 1]",
+              "sf_uci_elo": 2400,
+              "est_elo": 2081.0,
+              "elapsed_sec": 164.5
+            },
+            "RatGN_c20": {
+              "games": 40,
+              "wins": 10,
+              "losses": 27,
+              "draws": 3,
+              "points": 11.5,
+              "score_pct": 28.75,
+              "elo_diff": -157.66,
+              "elo_err95": 108.13,
+              "los_pct": 0.03,
+              "ptnml": "[8, 3, 8, 0, 1]",
+              "sf_uci_elo": 2400,
+              "est_elo": 2242.3,
+              "elapsed_sec": 172.6
+            }
+          },
+          "G2": {
+            "B0_Std_MSE": {
+              "games": 40,
+              "wins": 8,
+              "losses": 30,
+              "draws": 2,
+              "points": 9.0,
+              "score_pct": 22.5,
+              "elo_diff": -214.85,
+              "elo_err95": 109.57,
+              "los_pct": 0.0,
+              "ptnml": "[10, 2, 8, 0, 0]",
+              "sf_uci_elo": 2400,
+              "est_elo": 2185.2,
+              "elapsed_sec": 170.6
+            },
+            "RatGN_c20": {
+              "games": 40,
+              "wins": 15,
+              "losses": 23,
+              "draws": 2,
+              "points": 16.0,
+              "score_pct": 40.0,
+              "elo_diff": -70.44,
+              "elo_err95": 101.56,
+              "los_pct": 7.47,
+              "ptnml": "[6, 1, 10, 1, 2]",
+              "sf_uci_elo": 2400,
+              "est_elo": 2329.6,
+              "elapsed_sec": 178.7
+            }
+          },
+          "G3": {
+            "B0_Std_MSE": {
+              "games": 40,
+              "wins": 11,
+              "losses": 26,
+              "draws": 3,
+              "points": 12.5,
+              "score_pct": 31.25,
+              "elo_diff": -136.97,
+              "elo_err95": 80.64,
+              "los_pct": 0.01,
+              "ptnml": "[6, 3, 11, 0, 0]",
+              "sf_uci_elo": 2400,
+              "est_elo": 2263.0,
+              "elapsed_sec": 179.7
+            },
+            "RatGN_c20": {
+              "games": 40,
+              "wins": 19,
+              "losses": 19,
+              "draws": 2,
+              "points": 20.0,
+              "score_pct": 50.0,
+              "elo_diff": -0.0,
+              "elo_err95": 108.32,
+              "los_pct": 50.0,
+              "ptnml": "[4, 2, 9, 0, 5]",
+              "sf_uci_elo": 2400,
+              "est_elo": 2400.0,
+              "elapsed_sec": 170.6
+            }
+          }
+        },
+        "fastchess_h2h_1t": {
+          "G1_vs_G1": {
+            "games": 40,
+            "wins": 28,
+            "losses": 7,
+            "draws": 5,
+            "points": 30.5,
+            "score_pct": 76.25,
+            "elo_diff": 202.63,
+            "elo_err95": 95.05,
+            "los_pct": 100.0,
+            "ptnml": "[0, 0, 7, 5, 8]",
+            "engine_a": "s702_RatGN_G1",
+            "engine_b": "s702_B0_G1",
+            "elapsed_sec": 162.5
+          },
+          "G2_vs_G2": {
+            "games": 40,
+            "wins": 29,
+            "losses": 8,
+            "draws": 3,
+            "points": 30.5,
+            "score_pct": 76.25,
+            "elo_diff": 202.63,
+            "elo_err95": 127.12,
+            "los_pct": 100.0,
+            "ptnml": "[1, 0, 6, 3, 10]",
+            "engine_a": "s702_RatGN_G2",
+            "engine_b": "s702_B0_G2",
+            "elapsed_sec": 159.4
+          },
+          "G3_vs_G3": {
+            "games": 40,
+            "wins": 31,
+            "losses": 5,
+            "draws": 4,
+            "points": 33.0,
+            "score_pct": 82.5,
+            "elo_diff": 269.37,
+            "elo_err95": 162.08,
+            "los_pct": 100.0,
+            "ptnml": "[1, 0, 3, 4, 12]",
+            "engine_a": "s702_RatGN_G3",
+            "engine_b": "s702_B0_G3",
+            "elapsed_sec": 166.6
+          },
+          "RatGN_G1_vs_B0_G2": {
+            "games": 40,
+            "wins": 14,
+            "losses": 21,
+            "draws": 5,
+            "points": 16.5,
+            "score_pct": 41.25,
+            "elo_diff": -61.43,
+            "elo_err95": 103.42,
+            "los_pct": 10.99,
+            "ptnml": "[6, 1, 9, 2, 2]",
+            "engine_a": "s702_RatGN_G1",
+            "engine_b": "s702_B0_G2",
+            "elapsed_sec": 163.5
+          },
+          "RatGN_G2_vs_B0_G3": {
+            "games": 40,
+            "wins": 29,
+            "losses": 4,
+            "draws": 7,
+            "points": 32.5,
+            "score_pct": 81.25,
+            "elo_diff": 254.73,
+            "elo_err95": 111.38,
+            "los_pct": 100.0,
+            "ptnml": "[0, 0, 5, 5, 10]",
+            "engine_a": "s702_RatGN_G2",
+            "engine_b": "s702_B0_G3",
+            "elapsed_sec": 154.4
+          }
+        },
+        "sf19_ladder_1t": {}
+      }
+    },
+    "703": {
+      "seed": 703,
+      "stage0_sec": 9.43,
+      "stage0_pv5": [
+        0.0335,
+        0.0515,
+        0.0531,
+        0.0956,
+        0.2441
+      ],
+      "arms": {
+        "B0_Std_MSE": {
+          "G1": {
+            "datagen": {
+              "n_games": 3072,
+              "n_pos": 259516,
+              "mates": 1415,
+              "draws": 1657,
+              "mate_rate": 0.4606,
+              "ref_rate": 1.2546,
+              "nodes": 4187467655,
+              "elapsed_sec": 34.5,
+              "games_per_sec": 89.04
+            },
+            "train": {
+              "train_sec": 24.89,
+              "n_tr": 233565,
+              "n_val": 25951,
+              "best_val_obj": 0.017536,
+              "chol_val_mse": 0.017467,
+              "sigma_v": 1.0,
+              "g_bar": 1.0,
+              "sgd_w_norm": 2.441,
+              "chol_w_norm": 2.729,
+              "emergent_pv5": [
+                0.0144,
+                0.0455,
+                0.0505,
+                0.0564,
+                0.1647
+              ]
+            },
+            "cum_wall_sec": 68.91,
+            "cum_wall_min": 1.15,
+            "cum_pos": 259516,
+            "cum_nodes": 4187467655,
+            "bv14": "s703_B0_Std_MSE_G1.bv14"
+          },
+          "G2": {
+            "datagen": {
+              "n_games": 3072,
+              "n_pos": 230971,
+              "mates": 2027,
+              "draws": 1045,
+              "mate_rate": 0.6598,
+              "ref_rate": 1.1603,
+              "nodes": 3630841471,
+              "elapsed_sec": 112.68,
+              "games_per_sec": 27.26
+            },
+            "train": {
+              "train_sec": 16.94,
+              "n_tr": 207874,
+              "n_val": 23097,
+              "best_val_obj": 0.02135,
+              "chol_val_mse": 0.021331,
+              "sigma_v": 1.0,
+              "g_bar": 1.0,
+              "sgd_w_norm": 2.662,
+              "chol_w_norm": 2.832,
+              "emergent_pv5": [
+                0.0161,
+                0.0618,
+                0.0609,
+                0.0703,
+                0.2217
+              ]
+            },
+            "cum_wall_sec": 198.62,
+            "cum_wall_min": 3.31,
+            "cum_pos": 490487,
+            "cum_nodes": 7818309126,
+            "bv14": "s703_B0_Std_MSE_G2.bv14"
+          },
+          "G3": {
+            "datagen": {
+              "n_games": 3584,
+              "n_pos": 280322,
+              "mates": 2365,
+              "draws": 1219,
+              "mate_rate": 0.6599,
+              "ref_rate": 1.1754,
+              "nodes": 6771951036,
+              "elapsed_sec": 198.74,
+              "games_per_sec": 18.03
+            },
+            "train": {
+              "train_sec": 38.7,
+              "n_tr": 460164,
+              "n_val": 51129,
+              "best_val_obj": 0.020812,
+              "chol_val_mse": 0.020431,
+              "sigma_v": 1.0,
+              "g_bar": 1.0,
+              "sgd_w_norm": 3.722,
+              "chol_w_norm": 3.496,
+              "emergent_pv5": [
+                0.0177,
+                0.0696,
+                0.0709,
+                0.0917,
+                0.2626
+              ]
+            },
+            "cum_wall_sec": 436.15,
+            "cum_wall_min": 7.27,
+            "cum_pos": 770809,
+            "cum_nodes": 14590260162,
+            "bv14": "s703_B0_Std_MSE_G3.bv14"
+          }
+        },
+        "RatGN_c20": {
+          "G1": {
+            "datagen": {
+              "n_games": 3072,
+              "n_pos": 259516,
+              "mates": 1415,
+              "draws": 1657,
+              "mate_rate": 0.4606,
+              "ref_rate": 1.2546,
+              "nodes": 4187467655,
+              "elapsed_sec": 34.5,
+              "games_per_sec": 89.04
+            },
+            "train": {
+              "train_sec": 25.81,
+              "n_tr": 233565,
+              "n_val": 25951,
+              "best_val_obj": 0.001671,
+              "chol_val_mse": 0.025051,
+              "sigma_v": 0.1861,
+              "g_bar": 0.2815,
+              "sgd_w_norm": 1.563,
+              "chol_w_norm": 1.951,
+              "emergent_pv5": [
+                0.0144,
+                0.0377,
+                0.0533,
+                0.0597,
+                0.1644
+              ]
+            },
+            "cum_wall_sec": 69.82,
+            "cum_wall_min": 1.16,
+            "cum_pos": 259516,
+            "cum_nodes": 4187467655,
+            "bv14": "s703_RatGN_c20_G1.bv14"
+          },
+          "G2": {
+            "datagen": {
+              "n_games": 3072,
+              "n_pos": 224334,
+              "mates": 2199,
+              "draws": 873,
+              "mate_rate": 0.7158,
+              "ref_rate": 1.1907,
+              "nodes": 4431754090,
+              "elapsed_sec": 130.84,
+              "games_per_sec": 23.48
+            },
+            "train": {
+              "train_sec": 18.01,
+              "n_tr": 201901,
+              "n_val": 22433,
+              "best_val_obj": 0.001439,
+              "chol_val_mse": 0.020489,
+              "sigma_v": 0.2164,
+              "g_bar": 0.2723,
+              "sgd_w_norm": 1.6,
+              "chol_w_norm": 1.586,
+              "emergent_pv5": [
+                0.0144,
+                0.0526,
+                0.0596,
+                0.0659,
+                0.1571
+              ]
+            },
+            "cum_wall_sec": 218.77,
+            "cum_wall_min": 3.65,
+            "cum_pos": 483850,
+            "cum_nodes": 8619221745,
+            "bv14": "s703_RatGN_c20_G2.bv14"
+          },
+          "G3": {
+            "datagen": {
+              "n_games": 3584,
+              "n_pos": 265583,
+              "mates": 2511,
+              "draws": 1073,
+              "mate_rate": 0.7006,
+              "ref_rate": 1.2135,
+              "nodes": 8329042783,
+              "elapsed_sec": 229.57,
+              "games_per_sec": 15.61
+            },
+            "train": {
+              "train_sec": 37.3,
+              "n_tr": 440926,
+              "n_val": 48991,
+              "best_val_obj": 0.001269,
+              "chol_val_mse": 0.015475,
+              "sigma_v": 0.2265,
+              "g_bar": 0.2825,
+              "sgd_w_norm": 2.12,
+              "chol_w_norm": 2.205,
+              "emergent_pv5": [
+                0.0151,
+                0.0542,
+                0.0541,
+                0.0628,
+                0.1668
+              ]
+            },
+            "cum_wall_sec": 485.73,
+            "cum_wall_min": 8.1,
+            "cum_pos": 749433,
+            "cum_nodes": 16948264528,
+            "bv14": "s703_RatGN_c20_G3.bv14"
+          }
+        }
+      },
+      "eval": {
+        "openmp_h2h_200g": {
+          "G1_vs_G1": {
+            "wins": 142,
+            "draws": 18,
+            "losses": 40,
+            "cap_draws": 14,
+            "score_pct": 75.5,
+            "elo": 195.5,
+            "ci95": 50.0,
+            "z": 9.51,
+            "p_val": 1.963e-21,
+            "ptnml": [
+              3,
+              2,
+              32,
+              16,
+              47
+            ],
+            "sec": 9.3
+          },
+          "G2_vs_G2": {
+            "wins": 143,
+            "draws": 15,
+            "losses": 42,
+            "cap_draws": 9,
+            "score_pct": 75.25,
+            "elo": 193.2,
+            "ci95": 52.0,
+            "z": 8.99,
+            "p_val": 2.5e-19,
+            "ptnml": [
+              4,
+              2,
+              32,
+              13,
+              49
+            ],
+            "sec": 8.0
+          },
+          "G3_vs_G3": {
+            "wins": 148,
+            "draws": 15,
+            "losses": 37,
+            "cap_draws": 8,
+            "score_pct": 77.75,
+            "elo": 217.3,
+            "ci95": 59.1,
+            "z": 9.41,
+            "p_val": 5.021e-21,
+            "ptnml": [
+              4,
+              5,
+              25,
+              8,
+              58
+            ],
+            "sec": 7.6
+          },
+          "RatGN_G1_vs_B0_G2": {
+            "wins": 85,
+            "draws": 26,
+            "losses": 89,
+            "cap_draws": 19,
+            "score_pct": 49.0,
+            "elo": -6.9,
+            "ci95": 45.7,
+            "z": -0.3,
+            "p_val": 0.7641,
+            "ptnml": [
+              20,
+              12,
+              38,
+              12,
+              18
+            ],
+            "sec": 8.7
+          },
+          "RatGN_G1_vs_B0_G3": {
+            "wins": 56,
+            "draws": 15,
+            "losses": 129,
+            "cap_draws": 14,
+            "score_pct": 31.75,
+            "elo": -132.9,
+            "ci95": 48.8,
+            "z": -5.94,
+            "p_val": 2.915e-09,
+            "ptnml": [
+              38,
+              15,
+              38,
+              0,
+              9
+            ],
+            "sec": 8.3
+          },
+          "RatGN_G2_vs_B0_G3": {
+            "wins": 122,
+            "draws": 22,
+            "losses": 56,
+            "cap_draws": 13,
+            "score_pct": 66.5,
+            "elo": 119.1,
+            "ci95": 47.2,
+            "z": 5.39,
+            "p_val": 7.047e-08,
+            "ptnml": [
+              6,
+              8,
+              37,
+              12,
+              37
+            ],
+            "sec": 8.1
+          }
+        },
+        "sf19_2400_1t": {
+          "G1": {
+            "B0_Std_MSE": {
+              "games": 40,
+              "wins": 4,
+              "losses": 34,
+              "draws": 2,
+              "points": 5.0,
+              "score_pct": 12.5,
+              "elo_diff": -338.04,
+              "elo_err95": 170.56,
+              "los_pct": 0.0,
+              "ptnml": "[14, 2, 4, 0, 0]",
+              "sf_uci_elo": 2400,
+              "est_elo": 2062.0,
+              "elapsed_sec": 168.6
+            },
+            "RatGN_c20": {
+              "games": 40,
+              "wins": 7,
+              "losses": 33,
+              "draws": 0,
+              "points": 7.0,
+              "score_pct": 17.5,
+              "elo_diff": -269.37,
+              "elo_err95": 183.06,
+              "los_pct": 0.0,
+              "ptnml": "[14, 0, 5, 0, 1]",
+              "sf_uci_elo": 2400,
+              "est_elo": 2130.6,
+              "elapsed_sec": 172.6
+            }
+          },
+          "G2": {
+            "B0_Std_MSE": {
+              "games": 40,
+              "wins": 5,
+              "losses": 33,
+              "draws": 2,
+              "points": 6.0,
+              "score_pct": 15.0,
+              "elo_diff": -301.33,
+              "elo_err95": 205.61,
+              "los_pct": 0.0,
+              "ptnml": "[14, 2, 3, 0, 1]",
+              "sf_uci_elo": 2400,
+              "est_elo": 2098.7,
+              "elapsed_sec": 171.7
+            },
+            "RatGN_c20": {
+              "games": 40,
+              "wins": 16,
+              "losses": 20,
+              "draws": 4,
+              "points": 18.0,
+              "score_pct": 45.0,
+              "elo_diff": -34.86,
+              "elo_err95": 117.43,
+              "los_pct": 27.14,
+              "ptnml": "[6, 2, 6, 2, 4]",
+              "sf_uci_elo": 2400,
+              "est_elo": 2365.1,
+              "elapsed_sec": 166.6
+            }
+          },
+          "G3": {
+            "B0_Std_MSE": {
+              "games": 40,
+              "wins": 9,
+              "losses": 29,
+              "draws": 2,
+              "points": 10.0,
+              "score_pct": 25.0,
+              "elo_diff": -190.85,
+              "elo_err95": 124.56,
+              "los_pct": 0.0,
+              "ptnml": "[10, 2, 7, 0, 1]",
+              "sf_uci_elo": 2400,
+              "est_elo": 2209.2,
+              "elapsed_sec": 170.6
+            },
+            "RatGN_c20": {
+              "games": 40,
+              "wins": 24,
+              "losses": 15,
+              "draws": 1,
+              "points": 24.5,
+              "score_pct": 61.25,
+              "elo_diff": 79.53,
+              "elo_err95": 99.53,
+              "los_pct": 95.28,
+              "ptnml": "[2, 0, 11, 1, 6]",
+              "sf_uci_elo": 2400,
+              "est_elo": 2479.5,
+              "elapsed_sec": 165.6
+            }
+          }
+        },
+        "fastchess_h2h_1t": {
+          "G1_vs_G1": {
+            "games": 40,
+            "wins": 32,
+            "losses": 5,
+            "draws": 3,
+            "points": 33.5,
+            "score_pct": 83.75,
+            "elo_diff": 284.85,
+            "elo_err95": 180.51,
+            "los_pct": 100.0,
+            "ptnml": "[0, 2, 3, 1, 14]",
+            "engine_a": "s703_RatGN_G1",
+            "engine_b": "s703_B0_G1",
+            "elapsed_sec": 154.4
+          },
+          "G2_vs_G2": {
+            "games": 40,
+            "wins": 35,
+            "losses": 2,
+            "draws": 3,
+            "points": 36.5,
+            "score_pct": 91.25,
+            "elo_diff": 407.29,
+            "elo_err95": 213.95,
+            "los_pct": 100.0,
+            "ptnml": "[0, 0, 2, 3, 15]",
+            "engine_a": "s703_RatGN_G2",
+            "engine_b": "s703_B0_G2",
+            "elapsed_sec": 146.4
+          },
+          "G3_vs_G3": {
+            "games": 40,
+            "wins": 33,
+            "losses": 4,
+            "draws": 3,
+            "points": 34.5,
+            "score_pct": 86.25,
+            "elo_diff": 318.98,
+            "elo_err95": 149.88,
+            "los_pct": 100.0,
+            "ptnml": "[0, 0, 4, 3, 13]",
+            "engine_a": "s703_RatGN_G3",
+            "engine_b": "s703_B0_G3",
+            "elapsed_sec": 149.4
+          },
+          "RatGN_G1_vs_B0_G2": {
+            "games": 40,
+            "wins": 19,
+            "losses": 16,
+            "draws": 5,
+            "points": 21.5,
+            "score_pct": 53.75,
+            "elo_diff": 26.11,
+            "elo_err95": 86.61,
+            "los_pct": 72.76,
+            "ptnml": "[1, 4, 10, 1, 4]",
+            "engine_a": "s703_RatGN_G1",
+            "engine_b": "s703_B0_G2",
+            "elapsed_sec": 152.5
+          },
+          "RatGN_G2_vs_B0_G3": {
+            "games": 40,
+            "wins": 30,
+            "losses": 9,
+            "draws": 1,
+            "points": 30.5,
+            "score_pct": 76.25,
+            "elo_diff": 202.63,
+            "elo_err95": 121.04,
+            "los_pct": 100.0,
+            "ptnml": "[0, 1, 8, 0, 11]",
+            "engine_a": "s703_RatGN_G2",
+            "engine_b": "s703_B0_G3",
+            "elapsed_sec": 154.5
+          }
+        },
+        "sf19_ladder_1t": {}
+      }
+    }
+  },
+  "pooled_summary": {
+    "n_seeds": 3,
+    "sf19_2400_pooled": {
+      "G1": {
+        "B0_Std_MSE": {
+          "games": 120,
+          "wins": 15,
+          "draws": 5,
+          "losses": 100,
+          "points": 17.5,
+          "score_pct": 14.58,
+          "elo_diff": -307.1,
+          "ci95": 89.4,
+          "z": -11.44,
+          "p_val": 2.788e-30,
+          "mean_wall_sec": 63.8,
+          "mean_wall_min": 1.06,
+          "est_sf_elo": 2092.9
+        },
+        "RatGN_c20": {
+          "games": 120,
+          "wins": 28,
+          "draws": 5,
+          "losses": 87,
+          "points": 30.5,
+          "score_pct": 25.42,
+          "elo_diff": -187.0,
+          "ci95": 71.4,
+          "z": -6.34,
+          "p_val": 2.36e-10,
+          "mean_wall_sec": 63.8,
+          "mean_wall_min": 1.06,
+          "est_sf_elo": 2213.0
+        }
+      },
+      "G2": {
+        "B0_Std_MSE": {
+          "games": 120,
+          "wins": 19,
+          "draws": 4,
+          "losses": 97,
+          "points": 21.0,
+          "score_pct": 17.5,
+          "elo_diff": -269.4,
+          "ci95": 83.2,
+          "z": -9.61,
+          "p_val": 7.104e-22,
+          "mean_wall_sec": 179.4,
+          "mean_wall_min": 2.99,
+          "est_sf_elo": 2130.6
+        },
+        "RatGN_c20": {
+          "games": 120,
+          "wins": 50,
+          "draws": 8,
+          "losses": 62,
+          "points": 54.0,
+          "score_pct": 45.0,
+          "elo_diff": -34.9,
+          "ci95": 61.2,
+          "z": -1.14,
+          "p_val": 0.2563,
+          "mean_wall_sec": 195.1,
+          "mean_wall_min": 3.25,
+          "est_sf_elo": 2365.1
+        }
+      },
+      "G3": {
+        "B0_Std_MSE": {
+          "games": 120,
+          "wins": 34,
+          "draws": 6,
+          "losses": 80,
+          "points": 37.0,
+          "score_pct": 30.83,
+          "elo_diff": -140.4,
+          "ci95": 66.7,
+          "z": -4.67,
+          "p_val": 3.066e-06,
+          "mean_wall_sec": 394.5,
+          "mean_wall_min": 6.58,
+          "est_sf_elo": 2259.6
+        },
+        "RatGN_c20": {
+          "games": 120,
+          "wins": 65,
+          "draws": 8,
+          "losses": 47,
+          "points": 69.0,
+          "score_pct": 57.5,
+          "elo_diff": 52.5,
+          "ci95": 61.6,
+          "z": 1.71,
+          "p_val": 0.08643,
+          "mean_wall_sec": 440.2,
+          "mean_wall_min": 7.34,
+          "est_sf_elo": 2452.5
+        }
+      }
+    },
+    "fastchess_h2h_pooled": {
+      "G1_vs_G1": {
+        "games": 120,
+        "wins": 90,
+        "draws": 11,
+        "losses": 19,
+        "points": 95.5,
+        "score_pct": 79.58,
+        "elo_diff": 236.3,
+        "ci95": 74.0,
+        "z": 8.64,
+        "p_val": 5.703e-18
+      },
+      "G2_vs_G2": {
+        "games": 120,
+        "wins": 95,
+        "draws": 10,
+        "losses": 15,
+        "points": 100.0,
+        "score_pct": 83.33,
+        "elo_diff": 279.6,
+        "ci95": 80.5,
+        "z": 10.58,
+        "p_val": 3.573e-26
+      },
+      "G3_vs_G3": {
+        "games": 120,
+        "wins": 95,
+        "draws": 9,
+        "losses": 16,
+        "points": 99.5,
+        "score_pct": 82.92,
+        "elo_diff": 274.4,
+        "ci95": 80.4,
+        "z": 10.24,
+        "p_val": 1.276e-24
+      },
+      "RatGN_G1_vs_B0_G2": {
+        "games": 120,
+        "wins": 47,
+        "draws": 17,
+        "losses": 56,
+        "points": 55.5,
+        "score_pct": 46.25,
+        "elo_diff": -26.1,
+        "ci95": 58.5,
+        "z": -0.89,
+        "p_val": 0.3756
+      },
+      "RatGN_G2_vs_B0_G3": {
+        "games": 120,
+        "wins": 79,
+        "draws": 10,
+        "losses": 31,
+        "points": 84.0,
+        "score_pct": 70.0,
+        "elo_diff": 147.2,
+        "ci95": 65.8,
+        "z": 5.02,
+        "p_val": 5.268e-07
+      }
+    },
+    "openmp_h2h_pooled": {
+      "G1_vs_G1": {
+        "games": 600,
+        "wins": 363,
+        "draws": 80,
+        "losses": 157,
+        "points": 403.0,
+        "score_pct": 67.17,
+        "elo_diff": 124.3,
+        "ci95": 27.4,
+        "z": 9.71,
+        "p_val": 2.715e-22
+      },
+      "G2_vs_G2": {
+        "games": 600,
+        "wins": 408,
+        "draws": 54,
+        "losses": 138,
+        "points": 435.0,
+        "score_pct": 72.5,
+        "elo_diff": 168.4,
+        "ci95": 29.5,
+        "z": 13.09,
+        "p_val": 3.577e-39
+      },
+      "G3_vs_G3": {
+        "games": 600,
+        "wins": 421,
+        "draws": 53,
+        "losses": 126,
+        "points": 447.5,
+        "score_pct": 74.58,
+        "elo_diff": 187.0,
+        "ci95": 30.2,
+        "z": 14.7,
+        "p_val": 6.281e-49
+      },
+      "RatGN_G1_vs_B0_G2": {
+        "games": 600,
+        "wins": 221,
+        "draws": 75,
+        "losses": 304,
+        "points": 258.5,
+        "score_pct": 43.08,
+        "elo_diff": -48.4,
+        "ci95": 26.3,
+        "z": -3.66,
+        "p_val": 0.0002526
+      },
+      "RatGN_G1_vs_B0_G3": {
+        "games": 600,
+        "wins": 143,
+        "draws": 54,
+        "losses": 403,
+        "points": 170.0,
+        "score_pct": 28.33,
+        "elo_diff": -161.2,
+        "ci95": 29.2,
+        "z": -12.48,
+        "p_val": 9.649e-36
+      },
+      "RatGN_G2_vs_B0_G3": {
+        "games": 600,
+        "wins": 316,
+        "draws": 62,
+        "losses": 222,
+        "points": 347.0,
+        "score_pct": 57.83,
+        "elo_diff": 54.9,
+        "ci95": 26.7,
+        "z": 4.11,
+        "p_val": 4.029e-05
+      }
+    }
+  }
+}

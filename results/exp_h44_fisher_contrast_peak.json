@@ -1,0 +1,303 @@
+{
+  "experiment": "H44_fisher_contrast_vs_rational_contrast_peak",
+  "arms": {
+    "B0_Std_MSE": {
+      "name": "B0_Std_MSE",
+      "train_s": 20.2,
+      "val": 0.02282,
+      "mg": [
+        0.041,
+        0.1033,
+        0.1552,
+        0.1527,
+        0.3359
+      ]
+    },
+    "FC_Sgd_k12_Q1_a075": {
+      "name": "FC_Sgd_k12_Q1_a075",
+      "train_s": 12.66,
+      "val": 0.012443,
+      "mg": [
+        0.0447,
+        0.1173,
+        0.1751,
+        0.1919,
+        0.4137
+      ]
+    },
+    "FC_Sgd_k25_Q1_a075": {
+      "name": "FC_Sgd_k25_Q1_a075",
+      "train_s": 6.17,
+      "val": 0.011384,
+      "mg": [
+        0.0456,
+        0.1192,
+        0.1782,
+        0.1955,
+        0.4123
+      ]
+    },
+    "FC_Sgd_k12_Q1_a150": {
+      "name": "FC_Sgd_k12_Q1_a150",
+      "train_s": 5.97,
+      "val": 0.014084,
+      "mg": [
+        0.044,
+        0.1167,
+        0.1738,
+        0.1882,
+        0.3972
+      ]
+    },
+    "FC_Jnt_k6_Q1_a075": {
+      "name": "FC_Jnt_k6_Q1_a075",
+      "train_s": 5.81,
+      "val": 0.013504,
+      "mg": [
+        0.0382,
+        0.0929,
+        0.1396,
+        0.1272,
+        0.2444
+      ]
+    },
+    "RatFC_c3_Q1_a075": {
+      "name": "RatFC_c3_Q1_a075",
+      "train_s": 6.19,
+      "val": 0.002883,
+      "mg": [
+        0.0432,
+        0.1121,
+        0.1715,
+        0.1761,
+        0.3457
+      ]
+    },
+    "RatFC_c5_Q1_a100": {
+      "name": "RatFC_c5_Q1_a100",
+      "train_s": 6.17,
+      "val": 0.00178,
+      "mg": [
+        0.0427,
+        0.1121,
+        0.1717,
+        0.174,
+        0.3451
+      ]
+    }
+  },
+  "vs_B0": {
+    "FC_Sgd_k12_Q1_a075": {
+      "wins": 125,
+      "draws": 27,
+      "losses": 48,
+      "cap_draws": 6,
+      "n_pairs": 100,
+      "n_games": 200,
+      "score_pct": 69.25,
+      "se_pct": 3.05,
+      "elo_diff": 141.0,
+      "elo_ci95_lo": 94.4,
+      "elo_ci95_hi": 193.0,
+      "elo_err95": 49.3,
+      "z_score": 6.3,
+      "p_value_two_sided": 0.0,
+      "ptnml": [
+        5,
+        10,
+        28,
+        17,
+        40
+      ]
+    },
+    "FC_Sgd_k25_Q1_a075": {
+      "wins": 100,
+      "draws": 30,
+      "losses": 70,
+      "cap_draws": 9,
+      "n_pairs": 100,
+      "n_games": 200,
+      "score_pct": 57.5,
+      "se_pct": 3.25,
+      "elo_diff": 52.5,
+      "elo_ci95_lo": 7.9,
+      "elo_ci95_hi": 98.9,
+      "elo_err95": 45.5,
+      "z_score": 2.31,
+      "p_value_two_sided": 0.0209,
+      "ptnml": [
+        13,
+        10,
+        35,
+        18,
+        24
+      ]
+    },
+    "FC_Sgd_k12_Q1_a150": {
+      "wins": 107,
+      "draws": 27,
+      "losses": 66,
+      "cap_draws": 7,
+      "n_pairs": 100,
+      "n_games": 200,
+      "score_pct": 60.25,
+      "se_pct": 3.26,
+      "elo_diff": 72.2,
+      "elo_ci95_lo": 26.9,
+      "elo_ci95_hi": 120.2,
+      "elo_err95": 46.6,
+      "z_score": 3.15,
+      "p_value_two_sided": 0.00166,
+      "ptnml": [
+        11,
+        10,
+        35,
+        15,
+        29
+      ]
+    },
+    "FC_Jnt_k6_Q1_a075": {
+      "wins": 115,
+      "draws": 37,
+      "losses": 48,
+      "cap_draws": 6,
+      "n_pairs": 100,
+      "n_games": 200,
+      "score_pct": 66.75,
+      "se_pct": 2.84,
+      "elo_diff": 121.1,
+      "elo_ci95_lo": 79.0,
+      "elo_ci95_hi": 166.9,
+      "elo_err95": 43.9,
+      "z_score": 5.89,
+      "p_value_two_sided": 0.0,
+      "ptnml": [
+        4,
+        8,
+        38,
+        17,
+        33
+      ]
+    },
+    "RatFC_c3_Q1_a075": {
+      "wins": 127,
+      "draws": 23,
+      "losses": 50,
+      "cap_draws": 7,
+      "n_pairs": 100,
+      "n_games": 200,
+      "score_pct": 69.25,
+      "se_pct": 2.77,
+      "elo_diff": 141.0,
+      "elo_ci95_lo": 98.6,
+      "elo_ci95_hi": 187.9,
+      "elo_err95": 44.7,
+      "z_score": 6.94,
+      "p_value_two_sided": 0.0,
+      "ptnml": [
+        3,
+        6,
+        39,
+        15,
+        37
+      ]
+    },
+    "RatFC_c5_Q1_a100": {
+      "wins": 125,
+      "draws": 20,
+      "losses": 55,
+      "cap_draws": 1,
+      "n_pairs": 100,
+      "n_games": 200,
+      "score_pct": 67.5,
+      "se_pct": 3.11,
+      "elo_diff": 127.0,
+      "elo_ci95_lo": 80.7,
+      "elo_ci95_hi": 178.0,
+      "elo_err95": 48.7,
+      "z_score": 5.63,
+      "p_value_two_sided": 0.0,
+      "ptnml": [
+        7,
+        6,
+        36,
+        12,
+        39
+      ]
+    }
+  },
+  "h2h_top": {
+    "FC_Sgd_k12_Q1_a075_vs_RatFC_c3_Q1_a075": {
+      "wins": 73,
+      "draws": 42,
+      "losses": 85,
+      "cap_draws": 6,
+      "n_pairs": 100,
+      "n_games": 200,
+      "score_pct": 47.0,
+      "se_pct": 2.98,
+      "elo_diff": -20.9,
+      "elo_ci95_lo": -62.1,
+      "elo_ci95_hi": 19.7,
+      "elo_err95": 40.9,
+      "z_score": -1.01,
+      "p_value_two_sided": 0.31389,
+      "ptnml": [
+        18,
+        14,
+        39,
+        20,
+        9
+      ]
+    },
+    "FC_Sgd_k12_Q1_a150_vs_RatFC_c3_Q1_a075": {
+      "wins": 86,
+      "draws": 26,
+      "losses": 88,
+      "cap_draws": 4,
+      "n_pairs": 100,
+      "n_games": 200,
+      "score_pct": 49.5,
+      "se_pct": 3.06,
+      "elo_diff": -3.5,
+      "elo_ci95_lo": -45.4,
+      "elo_ci95_hi": 38.3,
+      "elo_err95": 41.8,
+      "z_score": -0.16,
+      "p_value_two_sided": 0.87005,
+      "ptnml": [
+        16,
+        12,
+        45,
+        12,
+        15
+      ]
+    },
+    "FC_Sgd_k12_Q1_a075_vs_FC_Jnt_k6_Q1_a075": {
+      "wins": 61,
+      "draws": 28,
+      "losses": 111,
+      "cap_draws": 9,
+      "n_pairs": 100,
+      "n_games": 200,
+      "score_pct": 37.5,
+      "se_pct": 3.15,
+      "elo_diff": -88.7,
+      "elo_ci95_lo": -136.3,
+      "elo_ci95_hi": -44.2,
+      "elo_err95": 46.1,
+      "z_score": -3.97,
+      "p_value_two_sided": 7e-05,
+      "ptnml": [
+        29,
+        19,
+        35,
+        7,
+        10
+      ]
+    }
+  },
+  "best_arm": "FC_Sgd_k12_Q1_a075",
+  "best_elo_vs_B0": 141.0,
+  "total_wall_s": 308.6
+}
