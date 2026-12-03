@@ -1,0 +1,445 @@
+{
+  "experiment": "H48_MNIST_RatGN_5Seed",
+  "elapsed_sec": 1270.1,
+  "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105
+  ],
+  "regimes": {
+    "clean_60k": {
+      "accuracy": {
+        "Softmax_CE": {
+          "ep1_mean": 98.28,
+          "ep1_std": 0.14,
+          "final_mean": 99.23,
+          "final_std": 0.08,
+          "per_seed": [
+            99.25,
+            99.2,
+            99.1,
+            99.25,
+            99.33
+          ]
+        },
+        "MSE_SGD": {
+          "ep1_mean": 98.47,
+          "ep1_std": 0.15,
+          "final_mean": 99.27,
+          "final_std": 0.03,
+          "per_seed": [
+            99.23,
+            99.27,
+            99.26,
+            99.27,
+            99.31
+          ]
+        },
+        "MSE_Chol": {
+          "ep1_mean": 98.47,
+          "ep1_std": 0.15,
+          "final_mean": 99.24,
+          "final_std": 0.04,
+          "per_seed": [
+            99.2,
+            99.27,
+            99.21,
+            99.23,
+            99.28
+          ]
+        },
+        "RatGN_SGD": {
+          "ep1_mean": 98.89,
+          "ep1_std": 0.12,
+          "final_mean": 99.39,
+          "final_std": 0.05,
+          "per_seed": [
+            99.44,
+            99.45,
+            99.36,
+            99.33,
+            99.37
+          ]
+        },
+        "RatGN_Chol": {
+          "ep1_mean": 98.89,
+          "ep1_std": 0.12,
+          "final_mean": 99.4,
+          "final_std": 0.05,
+          "per_seed": [
+            99.41,
+            99.47,
+            99.37,
+            99.35,
+            99.42
+          ]
+        }
+      },
+      "ood": {
+        "Softmax_CE": {
+          "msp_auroc": "97.60 +/- 0.73",
+          "ent_auroc": "97.74 +/- 0.71"
+        },
+        "MSE_Chol": {
+          "var_auroc": "99.85 +/- 0.09"
+        },
+        "RatGN_Chol": {
+          "mean_var_auroc": "98.89 +/- 0.24",
+          "pred_var_auroc": "99.11 +/- 0.26"
+        }
+      }
+    },
+    "lowdata_500": {
+      "accuracy": {
+        "Softmax_CE": {
+          "ep1_mean": 50.5,
+          "ep1_std": 10.17,
+          "final_mean": 90.79,
+          "final_std": 0.82,
+          "per_seed": [
+            89.42,
+            91.33,
+            90.67,
+            91.12,
+            91.43
+          ]
+        },
+        "MSE_SGD": {
+          "ep1_mean": 23.43,
+          "ep1_std": 6.53,
+          "final_mean": 92.44,
+          "final_std": 0.6,
+          "per_seed": [
+            91.64,
+            93.0,
+            91.97,
+            92.89,
+            92.69
+          ]
+        },
+        "MSE_Chol": {
+          "ep1_mean": 23.43,
+          "ep1_std": 6.53,
+          "final_mean": 93.12,
+          "final_std": 0.46,
+          "per_seed": [
+            92.49,
+            93.56,
+            92.9,
+            93.59,
+            93.05
+          ]
+        },
+        "RatGN_SGD": {
+          "ep1_mean": 22.7,
+          "ep1_std": 10.24,
+          "final_mean": 93.99,
+          "final_std": 0.73,
+          "per_seed": [
+            92.68,
+            94.29,
+            94.41,
+            94.23,
+            94.33
+          ]
+        },
+        "RatGN_Chol": {
+          "ep1_mean": 22.7,
+          "ep1_std": 10.24,
+          "final_mean": 94.09,
+          "final_std": 0.68,
+          "per_seed": [
+            92.9,
+            94.52,
+            94.39,
+            94.5,
+            94.13
+          ]
+        }
+      },
+      "ood": {}
+    },
+    "lowdata_2000": {
+      "accuracy": {
+        "Softmax_CE": {
+          "ep1_mean": 81.41,
+          "ep1_std": 3.46,
+          "final_mean": 96.38,
+          "final_std": 0.28,
+          "per_seed": [
+            96.43,
+            96.13,
+            96.06,
+            96.57,
+            96.72
+          ]
+        },
+        "MSE_SGD": {
+          "ep1_mean": 69.08,
+          "ep1_std": 8.02,
+          "final_mean": 97.23,
+          "final_std": 0.18,
+          "per_seed": [
+            97.0,
+            97.28,
+            97.13,
+            97.49,
+            97.25
+          ]
+        },
+        "MSE_Chol": {
+          "ep1_mean": 69.08,
+          "ep1_std": 8.02,
+          "final_mean": 97.34,
+          "final_std": 0.19,
+          "per_seed": [
+            97.08,
+            97.35,
+            97.28,
+            97.6,
+            97.38
+          ]
+        },
+        "RatGN_SGD": {
+          "ep1_mean": 73.19,
+          "ep1_std": 4.77,
+          "final_mean": 97.65,
+          "final_std": 0.17,
+          "per_seed": [
+            97.56,
+            97.52,
+            97.55,
+            97.93,
+            97.71
+          ]
+        },
+        "RatGN_Chol": {
+          "ep1_mean": 73.19,
+          "ep1_std": 4.77,
+          "final_mean": 97.7,
+          "final_std": 0.21,
+          "per_seed": [
+            97.73,
+            97.49,
+            97.56,
+            98.03,
+            97.68
+          ]
+        }
+      },
+      "ood": {}
+    },
+    "lowdata_5000": {
+      "accuracy": {
+        "Softmax_CE": {
+          "ep1_mean": 90.89,
+          "ep1_std": 0.79,
+          "final_mean": 97.79,
+          "final_std": 0.2,
+          "per_seed": [
+            97.82,
+            98.11,
+            97.67,
+            97.77,
+            97.58
+          ]
+        },
+        "MSE_SGD": {
+          "ep1_mean": 89.61,
+          "ep1_std": 1.63,
+          "final_mean": 98.23,
+          "final_std": 0.1,
+          "per_seed": [
+            98.27,
+            98.19,
+            98.08,
+            98.36,
+            98.24
+          ]
+        },
+        "MSE_Chol": {
+          "ep1_mean": 89.61,
+          "ep1_std": 1.63,
+          "final_mean": 98.29,
+          "final_std": 0.04,
+          "per_seed": [
+            98.26,
+            98.31,
+            98.27,
+            98.34,
+            98.25
+          ]
+        },
+        "RatGN_SGD": {
+          "ep1_mean": 91.68,
+          "ep1_std": 2.11,
+          "final_mean": 98.54,
+          "final_std": 0.09,
+          "per_seed": [
+            98.49,
+            98.6,
+            98.48,
+            98.68,
+            98.47
+          ]
+        },
+        "RatGN_Chol": {
+          "ep1_mean": 91.68,
+          "ep1_std": 2.11,
+          "final_mean": 98.54,
+          "final_std": 0.15,
+          "per_seed": [
+            98.44,
+            98.67,
+            98.35,
+            98.71,
+            98.51
+          ]
+        }
+      },
+      "ood": {}
+    },
+    "noise_20pct": {
+      "accuracy": {
+        "Softmax_CE": {
+          "ep1_mean": 97.96,
+          "ep1_std": 0.31,
+          "final_mean": 98.67,
+          "final_std": 0.14,
+          "per_seed": [
+            98.73,
+            98.77,
+            98.78,
+            98.63,
+            98.45
+          ]
+        },
+        "MSE_SGD": {
+          "ep1_mean": 97.8,
+          "ep1_std": 0.19,
+          "final_mean": 99.02,
+          "final_std": 0.06,
+          "per_seed": [
+            99.06,
+            98.95,
+            99.02,
+            98.98,
+            99.11
+          ]
+        },
+        "MSE_Chol": {
+          "ep1_mean": 97.8,
+          "ep1_std": 0.19,
+          "final_mean": 99.03,
+          "final_std": 0.05,
+          "per_seed": [
+            99.06,
+            98.97,
+            98.98,
+            99.03,
+            99.1
+          ]
+        },
+        "RatGN_SGD": {
+          "ep1_mean": 98.16,
+          "ep1_std": 0.24,
+          "final_mean": 98.97,
+          "final_std": 0.05,
+          "per_seed": [
+            99.01,
+            98.96,
+            99.03,
+            98.9,
+            98.96
+          ]
+        },
+        "RatGN_Chol": {
+          "ep1_mean": 98.16,
+          "ep1_std": 0.24,
+          "final_mean": 98.84,
+          "final_std": 0.1,
+          "per_seed": [
+            98.85,
+            98.89,
+            98.95,
+            98.67,
+            98.82
+          ]
+        }
+      },
+      "ood": {}
+    },
+    "noise_40pct": {
+      "accuracy": {
+        "Softmax_CE": {
+          "ep1_mean": 97.63,
+          "ep1_std": 0.1,
+          "final_mean": 98.09,
+          "final_std": 0.2,
+          "per_seed": [
+            98.26,
+            98.15,
+            98.12,
+            97.75,
+            98.17
+          ]
+        },
+        "MSE_SGD": {
+          "ep1_mean": 97.2,
+          "ep1_std": 0.25,
+          "final_mean": 98.73,
+          "final_std": 0.05,
+          "per_seed": [
+            98.66,
+            98.77,
+            98.75,
+            98.7,
+            98.78
+          ]
+        },
+        "MSE_Chol": {
+          "ep1_mean": 97.2,
+          "ep1_std": 0.25,
+          "final_mean": 98.71,
+          "final_std": 0.07,
+          "per_seed": [
+            98.67,
+            98.78,
+            98.75,
+            98.61,
+            98.76
+          ]
+        },
+        "RatGN_SGD": {
+          "ep1_mean": 97.54,
+          "ep1_std": 0.33,
+          "final_mean": 98.58,
+          "final_std": 0.04,
+          "per_seed": [
+            98.61,
+            98.58,
+            98.6,
+            98.59,
+            98.5
+          ]
+        },
+        "RatGN_Chol": {
+          "ep1_mean": 97.54,
+          "ep1_std": 0.33,
+          "final_mean": 98.23,
+          "final_std": 0.12,
+          "per_seed": [
+            98.33,
+            98.28,
+            98.33,
+            98.17,
+            98.04
+          ]
+        }
+      },
+      "ood": {}
+    }
+  }
+}

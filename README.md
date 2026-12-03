@@ -29,6 +29,7 @@ with $\sigma_v = \max(\operatorname{RMS}(v_i), 0.05)$, $\bar{g} = \mathbb{E}[\ps
 - **Cross-Time Speedup (`RatGN G2` at `3.25m` vs `B0 G3` at `6.58m`, `2.02×` longer):** `RatGN` at half the wall-clock time beat `B0_Std_MSE` **`79W–10D–31L` (`70.0%`, `+147.2 ± 65.8` Elo, $p = 5.3 \times 10^{-7}$)** in `1T vs 1T` `fastchess` (`120g`).
 - **3-Anchor `1T vs 1T` SF19 MLE (`Seed 701 RatGN G3`, `5.81m`, `120g`):** **`2,509.2 ± 63.9` Elo** (`61.25%` vs `2400`, `51.25%` vs `2500`, `41.25%` vs `2600`).
 - **Cross-Architecture Replication (`H47b`, `V13 HalfKP-256`, 3 Seeds `711–713`, `600g`, [results/exp_h47b_v13_ratgn_3seed.json](results/exp_h47b_v13_ratgn_3seed.json)):** Exact same `c = 2.0` equation with zero retuning scored **`444W–31D–125L` (`76.58%`, `+205.8 ± 31.8` Elo, `z = +15.95`, $p = 2.91 \times 10^{-57}$)**.
+- **Zero-Shot Non-Chess Transfer (`H48`, `MNIST`, 5 Seeds, [results/exp_h48_mnist_ratgn.json](results/exp_h48_mnist_ratgn.json)):** Exact same `c = 2.0` equation beat both `Softmax_CE` and `MSE` on clean 60k (`99.40% ± 0.05` vs `99.23%` / `99.27%`; **`2.27×–2.53×` fewer gradient steps** to `99.0%–99.3%` at matched `lr=1e-3`), low-data (`N=500`: `94.09%` vs `90.79%` Softmax), and Fashion-MNIST OOD AUROC (`99.11%` vs `97.60%` MSP). Under `40%` uniform label noise, both `MSE` (`98.73%`) and `RatGN_SGD` (`98.58%`) beat `Softmax_CE` (`98.09%`).
 
 ```bash
 # Reproduce the 3-seed V14/V17 0 -> 2,400+ RatGN vs MSE proof (H47)
@@ -36,6 +37,9 @@ python experiments/exp_h47_ratgn_zero_to_2400_proof.py --seeds 701,702,703 --gen
 
 # Reproduce the 3-seed V13 HalfKP-256 cross-architecture confirmation (H47b, ~2 min)
 python experiments/exp_h47b_v13_ratgn_3seed.py
+
+# Reproduce the 5-seed MNIST non-chess transfer benchmark (H48)
+python experiments/exp_h48_mnist_ratgn.py
 ```
 
 ---
