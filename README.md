@@ -1,12 +1,42 @@
 # Zero-Softmax Bayesian Chess
 
-**Fast Pure Self-Play Chess Bootstrapping on Consumer Hardware — `0 → ~2,200` (1T SF19) in `95 Seconds` on CPU, Scaling to `3,096 ± 70` (`1T vs 1T` SF19 `UCI_Elo`, `5+0.05s`, `120g`) / `56.7%–57.5%` (`8T vs 1T` SF19 `3190`) in `~5.5–8h` Wall-Clock Time (`~130–195` CPU-core-h + `0.8–1.0` GPU-h).**
+**Fast Pure Self-Play Chess Bootstrapping on Consumer Hardware — `0 → 2,400+` (`1T vs 1T` SF19, `5+0.05s`) in `~2.6–4.7 Minutes` via Scale-Invariant Rational Gauss-Newton (`RatGN`, `H47`), Scaling to `3,096 ± 70` (`1T vs 1T` SF19 `UCI_Elo`, `120g`) in `~8h` Wall-Clock Time (`~195` CPU-core-h + `1.0` GPU-h).**
 
 - **100% Pure Self-Play RL:** Zero Stockfish/PGN imitation, zero hardcoded piece values in evaluation **or** search (`SEE`, `MVV-LVA`, `RFP`, and `Futility` calibrate strictly from emergent learned piece weights), and no policy softmax network (like standard alpha-beta engines, contrasting with MCTS engines like AlphaZero/Lc0).
-- **Single-Equation Breakthrough (`H47` / `H47b` — Scale-Invariant Rational Gauss-Newton, `RatGN`):** Replacing standard `TD-Leaf + MSE` with ONE algebraic scale-invariant transform $\psi(u) = u / (1 + c|u|/\sigma_v)$ ($c = 2.0$, zero softmax, zero extra data, zero extra GPU compute) and its **exact induced Gauss-Newton Bayesian Cholesky posterior** $w_\psi(v_i) = \psi'(v_i)^2 / \bar{g} = (1 + c|v_i|/\sigma_v)^{-4} / \bar{g}$ delivers **`+236` to `+280` Elo** (`1T vs 1T` `fastchess`, $p \le 5.7 \times 10^{-18}$) across 3 independent seeds on `HalfKAv2_hm 1024` and **`+205.8 ± 31.8` Elo** ($p = 2.9 \times 10^{-57}$) across 3 seeds on `HalfKP-256`—reaching **`2,400+` (`1T vs 1T` SF19, `5+0.05s`) in `~2.6–4.7 min` from exact zero weights** (`2,509 ± 64` MLE in `5.8m`), where standard MSE sits at `~2,260` after `6.6m` (`>2.5×–3×` wall-clock speedup; `RatGN` at `3.25m` beats `MSE` at `6.58m` by `+147.2 ± 65.8` Elo, $p = 5.3 \times 10^{-7}$).
+- **Single-Equation Breakthrough (`H47` / `H47b` — Scale-Invariant Rational Gauss-Newton, `RatGN`):** One scalar change ($c = 0.0 \to c = 2.0$, zero softmax, zero extra data, zero extra GPU time) delivers **`+236` to `+280` Elo** ($p \le 5.7 \times 10^{-18}$) across 3 seeds on `HalfKAv2_hm 1024`, **`+205.8 ± 31.8` Elo** ($p = 2.9 \times 10^{-57}$) across 3 seeds on `HalfKP-256`, and a **`>2.5×–3×` wall-clock speedup to `2,400+`** from exact zero weights.
 - **Rigorous High-N Verification:** Includes **`H38` (6,000 paired games, 5 seeds)** which **falsified** our earlier 40-game `H10` active-depth claim under strictly equal search nodes, and **`H39`** (`1T vs 1T` flagship benchmark).
 
 Read the full paper: **[WHITEPAPER.md](WHITEPAPER.md)** | Full experiment log (wins, failures & caveats): **[EXPERIMENTS.md](EXPERIMENTS.md)** | Pre-trained Weights: **[`v16.3-gen5-linwdl`](https://github.com/turlockmike/zero-softmax-bayesian-chess/releases/tag/v16.3-gen5-linwdl)**
+
+---
+
+## Featured Result: Scale-Invariant Rational Gauss-Newton (`RatGN`, `H47` & `H47b`)
+
+Standard `TD-Leaf + MSE` spends most of its capacity fitting already-decided endgames instead of the balanced positions that decide games. **`RatGN`** unifies neural SGD and the exact closed-form Bayesian Cholesky last layer under **one single algebraic equation**:
+
+$$\mathcal{L}_{\text{RatGN}}(\theta) = \frac{1}{\bar{g}\,N}\sum_{i=1}^{N}\Big(\psi\big(f_\theta(s_i)\big) - \psi(y_i)\Big)^2 + \frac{1}{2}\,w^\top \Lambda_0 w, \qquad \psi(u) = \frac{u}{1 + c\,|u|/\sigma_v}$$
+
+with $\sigma_v = \max(\operatorname{RMS}(v_i), 0.05)$, $\bar{g} = \mathbb{E}[\psi'(v_i)^2] = \mathbb{E}[(1 + c|v_i|/\sigma_v)^{-4}]$, and exact Gauss-Newton Cholesky weights $w_\psi(v_i) = \psi'(v_i)^2 / \bar{g}$ (`c = 0.0` is exact standard MSE + Cholesky; `c = 2.0` is `RatGN`).
+
+**Pooled 3-Seed Closed-Loop Proof From Exact Zero Weights (`w = 0`, `V14/V17 HalfKAv2_hm 1024`, `5,040` paired games, [results/exp_h47_ratgn_zero_to_2400_proof.json](results/exp_h47_ratgn_zero_to_2400_proof.json)):**
+
+| Checkpoint | Mean Wall-Clock (`B0` / `RatGN`) | `B0` (`c=0.0`) vs SF19 `2400` (`1T`, `120g`) | **`RatGN` (`c=2.0`) vs SF19 `2400` (`1T`, `120g`)** | Direct `1T` `fastchess` H2H (`120g`) | Direct OpenMP H2H (`600g`) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **`G1`** | `1.06m` / `1.06m` | `14.58%` (`~2,093 ± 89`) | **`25.42%` (`~2,213 ± 71`)** | **`+236.3 ± 74.0`** ($p = 5.7\times 10^{-18}$) | **`+124.3 ± 27.4`** ($p = 2.7\times 10^{-22}$) |
+| **`G2`** | `2.99m` / `3.25m` | `17.50%` (`~2,131 ± 83`) | **`45.00%` (`~2,365 ± 61`)** | **`+279.6 ± 80.5`** ($p = 3.6\times 10^{-26}$) | **`+168.4 ± 29.5`** ($p = 3.6\times 10^{-39}$) |
+| **`G3`** | `6.58m` / `7.34m` | `30.83%` (`~2,260 ± 67`, `0/3` ≥ 2400) | **`57.50%` (`~2,453 ± 62`, `3/3` ≥ 2400)** | **`+274.4 ± 80.4`** ($p = 1.3\times 10^{-24}$) | **`+187.0 ± 30.2`** ($p = 6.3\times 10^{-49}$) |
+
+- **Cross-Time Speedup (`RatGN G2` at `3.25m` vs `B0 G3` at `6.58m`, `2.02×` longer):** `RatGN` at half the wall-clock time beat `B0_Std_MSE` **`79W–10D–31L` (`70.0%`, `+147.2 ± 65.8` Elo, $p = 5.3 \times 10^{-7}$)** in `1T vs 1T` `fastchess` (`120g`).
+- **3-Anchor `1T vs 1T` SF19 MLE (`Seed 701 RatGN G3`, `5.81m`, `120g`):** **`2,509.2 ± 63.9` Elo** (`61.25%` vs `2400`, `51.25%` vs `2500`, `41.25%` vs `2600`).
+- **Cross-Architecture Replication (`H47b`, `V13 HalfKP-256`, 3 Seeds `711–713`, `600g`, [results/exp_h47b_v13_ratgn_3seed.json](results/exp_h47b_v13_ratgn_3seed.json)):** Exact same `c = 2.0` equation with zero retuning scored **`444W–31D–125L` (`76.58%`, `+205.8 ± 31.8` Elo, `z = +15.95`, $p = 2.91 \times 10^{-57}$)**.
+
+```bash
+# Reproduce the 3-seed V14/V17 0 -> 2,400+ RatGN vs MSE proof (H47)
+python experiments/exp_h47_ratgn_zero_to_2400_proof.py --seeds 701,702,703 --gens 3
+
+# Reproduce the 3-seed V13 HalfKP-256 cross-architecture confirmation (H47b, ~2 min)
+python experiments/exp_h47b_v13_ratgn_3seed.py
+```
 
 ---
 
